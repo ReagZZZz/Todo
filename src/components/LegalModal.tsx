@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { X } from 'lucide-react';
 import { PRACTICE } from '../data/practice';
 
 export type LegalTab = 'mentions' | 'confidentialite' | 'cookies' | null;
@@ -41,17 +40,17 @@ export function LegalModal({
       <div className="modal-dialog">
         <div className="modal-header">
           <div>
-            <span className="eyebrow" style={{ marginBottom: 4 }}>
-              Conformité légale française
+            <span className="kicker" style={{ marginBottom: 4 }}>
+              Informations légales
             </span>
-            <h2 id="legal-modal-title" style={{ fontSize: '1.6rem' }}>
+            <h2 id="legal-modal-title" style={{ fontSize: '1.55rem' }}>
               {activeTab === 'mentions' && 'Mentions légales'}
               {activeTab === 'confidentialite' && 'Politique de confidentialité (RGPD)'}
               {activeTab === 'cookies' && 'Gestion des cookies'}
             </h2>
           </div>
           <button type="button" className="modal-close" aria-label="Fermer la fenêtre" onClick={onClose}>
-            <X size={18} aria-hidden="true" />
+            ✕
           </button>
         </div>
 
@@ -154,21 +153,21 @@ export function LegalModal({
               <strong style={{ color: 'var(--ink-primary)' }}>aucun cookie publicitaire ni traceur marketing</strong>{' '}
               n’est déposé.
             </p>
-            <div style={{ padding: 16, borderRadius: 12, background: 'var(--bg-linen)', border: '1px solid var(--border-subtle)' }}>
-              <strong style={{ color: 'var(--ink-primary)' }}>Cookies strictement nécessaires (toujours actifs)</strong>
+            <div style={{ padding: 14, borderRadius: 8, background: 'var(--paper)', border: '1px solid var(--rule)' }}>
+              <strong style={{ color: 'var(--ink)' }}>Cookies strictement nécessaires (toujours actifs)</strong>
               <p style={{ margin: '4px 0 0', fontSize: '0.88rem' }}>
                 Mémorisation de votre choix de confidentialité et bon fonctionnement de la navigation.
               </p>
             </div>
-            <div style={{ padding: 16, borderRadius: 12, background: 'var(--bg-linen)', border: '1px solid var(--border-subtle)' }}>
-              <strong style={{ color: 'var(--ink-primary)' }}>Services tiers (carte interactive)</strong>
+            <div style={{ padding: 14, borderRadius: 8, background: 'var(--paper)', border: '1px solid var(--rule)' }}>
+              <strong style={{ color: 'var(--ink)' }}>Services tiers (carte interactive)</strong>
               <p style={{ margin: '4px 0 0', fontSize: '0.88rem' }}>
                 Affichage du plan d’accès Google Maps Platform (soumis aux règles de confidentialité de Google).
               </p>
             </div>
             <p style={{ margin: 0, fontSize: '0.86rem' }}>
               Préférence actuelle :{' '}
-              <strong style={{ color: 'var(--sage-deep)' }}>
+              <strong style={{ color: 'var(--olive)' }}>
                 {cookieChoice === 'all'
                   ? 'Essentiels + services tiers autorisés'
                   : cookieChoice === 'essential'
@@ -189,7 +188,7 @@ export function LegalModal({
               </button>
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className="btn btn-outline btn-sm"
                 onClick={() => {
                   onSaveCookieChoice('essential');
                   onClose();

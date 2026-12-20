@@ -1,28 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  Activity,
-  Award,
-  Baby,
-  Calendar,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  Clock,
-  Dumbbell,
-  GraduationCap,
-  HeartHandshake,
-  Leaf,
-  Mail,
-  MapPin,
-  Menu,
-  ShieldCheck,
-  Sparkles,
-  Video,
-  X,
-} from 'lucide-react';
-import {
   CONSULTATION_MOTIFS,
   CREDENTIALS,
   DEROULEMENT_STEPS,
@@ -30,24 +7,14 @@ import {
   PRACTICE,
   PRICING_FORMULAS,
 } from './data/practice';
-import { OrientationWidget } from './components/OrientationWidget';
 import { CabinetMap } from './components/CabinetMap';
 import { ContactSection } from './components/ContactSection';
 import { LegalModal, type LegalTab } from './components/LegalModal';
 
-const MOTIF_ICONS: Record<string, typeof Leaf> = {
-  poids: Leaf,
-  digestion: Sparkles,
-  grossesse: HeartHandshake,
-  sport: Dumbbell,
-  metabolique: Activity,
-  pediatrie: Baby,
-};
-
 export function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expandedMotifId, setExpandedMotifId] = useState<string | null>(CONSULTATION_MOTIFS[0].id);
-  const [reviewIndex, setReviewIndex] = useState(0);
+  const [helperMotifId, setHelperMotifId] = useState<string | null>(null);
   const [preselectedMotif, setPreselectedMotif] = useState(CONSULTATION_MOTIFS[0].bookingMotif);
   const [preselectedModality, setPreselectedModality] = useState(`Au cabinet (${PRACTICE.district})`);
   const [legalTab, setLegalTab] = useState<LegalTab>(null);
@@ -75,7 +42,7 @@ export function App() {
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.1 }
     );
     nodes.forEach((n) => observer.observe(n));
     return () => observer.disconnect();
@@ -86,18 +53,17 @@ export function App() {
     try {
       window.localStorage.setItem('cabinet_cookie_pref', choice);
     } catch {
-      // Ignore storage errors in restricted browsing contexts
+      // Ignore storage errors
     }
   };
 
-  const jumpToContactWithMotif = (motifLabel: string, modalityLabel?: string) => {
-    setPreselectedMotif(motifLabel);
+  const jumpToContact = (motifLabel?: string, modalityLabel?: string) => {
+    if (motifLabel) setPreselectedMotif(motifLabel);
     if (modalityLabel) setPreselectedModality(modalityLabel);
-    const el = document.getElementById('contact');
-    el?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const currentReview = PATIENT_REVIEWS[reviewIndex];
+  const helperMotif = CONSULTATION_MOTIFS.find((m) => m.id === helperMotifId) || null;
 
   return (
     <>
@@ -105,12 +71,11 @@ export function App() {
         Aller au contenu principal
       </a>
 
-      {/* Header sticky */}
+      {/* En-tête sobre */}
       <header className="site-header">
         <div className="container header-inner">
-          <a href="#top" className="brand-link" aria-label={`${PRACTICE.fullName} — Accueil`}>
-            <span className="brand-name">{PRACTICE.fullName}</span>
-            <span className="brand-sub">Diététicienne-Nutritionniste · {PRACTICE.district} &amp; Visio</span>
+          <a href="#top" className="brand-link">
+            {PRACTICE.fullName}
           </a>
 
           <nav className="desktop-nav" aria-label="Navigation principale">
@@ -121,18 +86,16 @@ export function App() {
           </nav>
 
           <div className="header-actions">
-            <a href="#contact" className="btn btn-secondary btn-sm header-cta-desktop">
-              <Mail size={15} aria-hidden="true" />
+            <a href="#contact" className="header-contact-link header-desktop-only">
               Me contacter
             </a>
             <a
               href={PRACTICE.bookingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-primary btn-sm header-cta-desktop"
+              className="btn btn-primary btn-sm header-desktop-only"
             >
-              <Calendar size={15} aria-hidden="true" />
-              Prendre RDV
+              Prendre rendez-vous
             </a>
             <button
               type="button"
@@ -142,7 +105,7 @@ export function App() {
               aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
               onClick={() => setMobileMenuOpen((v) => !v)}
             >
-              {mobileMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+              {mobileMenuOpen ? '✕' : '☰'}
             </button>
           </div>
         </div>
@@ -155,8 +118,8 @@ export function App() {
           {[
             ['#pour-qui', 'Pour qui ?'],
             ['#deroulement', 'Déroulement'],
-            ['#tarifs', 'Consultations & Tarifs'],
-            ['#acces', 'Cabinet & Horaires'],
+            ['#tarifs', 'Tarifs'],
+            ['#acces', 'Accès & horaires'],
             ['#contact', 'Me contacter'],
           ].map(([href, label]) => (
             <a key={href} href={href} onClick={() => setMobileMenuOpen(false)}>
@@ -170,27 +133,24 @@ export function App() {
             className="btn btn-primary"
             style={{ marginTop: 8, textAlign: 'center', borderBottom: 'none' }}
           >
-            <Calendar size={17} aria-hidden="true" />
-            Prendre rendez-vous ({PRACTICE.bookingPlatform})
+            Prendre rendez-vous
           </a>
         </nav>
       </header>
 
       <main id="main-content">
-        {/* 1. HERO SECTION */}
+        {/* 1. ACCUEIL */}
         <section id="top" className="hero">
           <div className="container hero-grid">
             <div>
-              <p className="hero-kicker">
-                Diététicienne-Nutritionniste D.E. · {PRACTICE.district} &amp; Visio
+              <p className="hero-place">
+                Diététicienne-nutritionniste · {PRACTICE.district} &amp; téléconsultation
               </p>
-              <h1>
-                Manger équilibré, <span className="serif-italic">sans régime</span> et sans culpabilité
-              </h1>
-              <p className="hero-subtitle">
-                Je vous reçois au cabinet à <strong>{PRACTICE.district}</strong> ou en visio partout en France pour
-                faire le point sur votre alimentation. Un suivi concret, basé sur la science et adapté à votre vrai
-                quotidien.
+              <h1>Retrouver un équilibre alimentaire simple, sans régime et sans pression.</h1>
+              <p className="hero-text">
+                Je suis {PRACTICE.fullName}, diététicienne-nutritionniste diplômée d’État. Je vous reçois au cabinet
+                à {PRACTICE.district} ou en visio pour faire le point sur votre alimentation, sans interdits et en
+                partant de votre quotidien.
               </p>
 
               <div className="hero-actions">
@@ -200,110 +160,117 @@ export function App() {
                   rel="noopener noreferrer"
                   className="btn btn-primary"
                 >
-                  <Calendar size={18} aria-hidden="true" />
                   Prendre rendez-vous
                 </a>
-                <a href="#contact" className="btn btn-secondary">
-                  <Mail size={17} aria-hidden="true" />
+                <a href="#contact" className="btn btn-outline">
                   Me contacter
                 </a>
               </div>
 
-              <div className="hero-trust-strip" aria-label="Informations clés">
-                <div className="trust-item">
-                  <strong>Diplômée d’État</strong>
-                  <span>N° RPPS {PRACTICE.rpps}</span>
-                </div>
-                <div className="trust-item">
-                  <strong>Remboursement mutuelles</strong>
-                  <span>Facture remise après chaque séance</span>
-                </div>
-                <div className="trust-item">
-                  <strong>Cabinet &amp; Visio</strong>
-                  <span>{PRACTICE.district} · Horaires modulables</span>
-                </div>
+              <div className="hero-footnote">
+                <span>N° RPPS {PRACTICE.rpps}</span>
+                <span>·</span>
+                <span>Sans ordonnance</span>
+                <span>·</span>
+                <span>Facture mutuelle fournie</span>
               </div>
             </div>
 
-            <div className="hero-media">
-              <div className="hero-portrait-frame">
+            <figure className="hero-figure">
+              <div className="hero-photo">
                 <img
                   src="/images/portrait-dieteticienne.jpg"
                   alt={`Portrait de ${PRACTICE.fullName}, diététicienne-nutritionniste à ${PRACTICE.district}`}
                   fetchPriority="high"
                   width={600}
-                  height={800}
+                  height={750}
                 />
               </div>
-              <div className="hero-caption-card">
-                <strong>{PRACTICE.fullName}</strong>
-                <span>Diététicienne-Nutritionniste · {PRACTICE.district}</span>
-              </div>
-            </div>
+              <figcaption className="hero-caption">
+                <span>{PRACTICE.fullName}</span>
+                <span>{PRACTICE.streetAddress}, {PRACTICE.district}</span>
+              </figcaption>
+            </figure>
           </div>
         </section>
 
-        {/* 2. ORIENTATION RAPIDE EN 2 CLICS */}
-        <OrientationWidget
-          onSelectRecommendation={(motifLabel, modalityLabel) =>
-            jumpToContactWithMotif(motifLabel, modalityLabel)
-          }
-        />
-
-        {/* 3. POUR QUI ? */}
-        <section id="pour-qui" className="section section-surface">
-          <div className="container">
-            <div className="section-header reveal">
-              <span className="eyebrow">Pour qui ?</span>
-              <h2>Les motifs de consultation au cabinet et en visio</h2>
-              <p>
-                Cliquez sur ce qui correspond à votre situation pour voir comment on travaille ensemble.
+        {/* 2. POUR QUI ? (Liste éditoriale + aide discrète) */}
+        <section id="pour-qui" className="band band-white">
+          <div className="container split-layout">
+            <div className="split-sticky reveal">
+              <span className="kicker">Pour qui ?</span>
+              <h2>Quand venir consulter ?</h2>
+              <p className="split-intro">
+                Il n’y a pas besoin d’attendre un gros souci de santé pour faire le point. On peut se voir pour un
+                objectif précis comme pour poser quelques questions sur vos repas.
               </p>
-            </div>
 
-            <div className="motifs-grid">
-              {CONSULTATION_MOTIFS.map((motif) => {
-                const Icon = MOTIF_ICONS[motif.id] || Leaf;
-                const isExpanded = expandedMotifId === motif.id;
-                return (
-                  <article
-                    key={motif.id}
-                    className={`motif-card reveal ${isExpanded ? 'is-expanded' : ''}`}
-                  >
+              <div className="helper-box">
+                <span className="helper-label">Quel est votre besoin principal ?</span>
+                <div className="helper-chips" role="group" aria-label="Choisir un besoin pour voir la consultation conseillée">
+                  {CONSULTATION_MOTIFS.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className={`helper-chip ${helperMotifId === m.id ? 'active' : ''}`}
+                      aria-pressed={helperMotifId === m.id}
+                      onClick={() => setHelperMotifId(helperMotifId === m.id ? null : m.id)}
+                    >
+                      {m.shortTitle}
+                    </button>
+                  ))}
+                </div>
+                {helperMotif && (
+                  <div className="helper-answer" aria-live="polite">
+                    {helperMotif.recommendedFormula}{' '}
                     <button
                       type="button"
-                      className="motif-trigger"
-                      aria-expanded={isExpanded}
-                      aria-controls={`motif-panel-${motif.id}`}
-                      onClick={() => setExpandedMotifId(isExpanded ? null : motif.id)}
+                      className="text-link"
+                      style={{ fontSize: 'inherit' }}
+                      onClick={() => jumpToContact(helperMotif.bookingMotif)}
                     >
-                      <div className="motif-top">
-                        <span className="motif-icon" aria-hidden="true">
-                          <Icon size={19} />
-                        </span>
-                        <span className="motif-toggle-label">
-                          {isExpanded ? 'Fermer' : 'Voir plus'}
-                          {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                        </span>
-                      </div>
-                      <h3>{motif.title}</h3>
-                      <p className="motif-tagline">{motif.tagline}</p>
+                      Me contacter à ce sujet →
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="editorial-list reveal">
+              {CONSULTATION_MOTIFS.map((motif) => {
+                const isOpen = expandedMotifId === motif.id;
+                return (
+                  <article key={motif.id} className="editorial-row">
+                    <button
+                      type="button"
+                      className="editorial-row-btn"
+                      aria-expanded={isOpen}
+                      aria-controls={`motif-${motif.id}`}
+                      onClick={() => setExpandedMotifId(isOpen ? null : motif.id)}
+                    >
+                      <span>
+                        <span className="editorial-row-title">{motif.title}</span>
+                        <span className="editorial-row-sub">{motif.tagline}</span>
+                      </span>
+                      <span className="editorial-row-toggle" aria-hidden="true">
+                        {isOpen ? '−' : '+'}
+                      </span>
                     </button>
 
-                    {isExpanded && (
-                      <div id={`motif-panel-${motif.id}`} className="motif-panel">
+                    {isOpen && (
+                      <div id={`motif-${motif.id}`} className="editorial-row-body">
                         <p>{motif.detail}</p>
-                        <ul>
+                        <ul className="editorial-row-points">
                           {motif.highlights.map((h) => (
                             <li key={h}>{h}</li>
                           ))}
                         </ul>
                         <button
                           type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => jumpToContactWithMotif(motif.bookingMotif)}
+                          className="text-link"
+                          onClick={() => jumpToContact(motif.bookingMotif)}
                         >
-                          Me contacter à ce sujet
+                          Me contacter pour en discuter →
                         </button>
                       </div>
                     )}
@@ -314,26 +281,26 @@ export function App() {
           </div>
         </section>
 
-        {/* 4. DÉROULEMENT */}
-        <section id="deroulement" className="section">
+        {/* 3. DÉROULEMENT */}
+        <section id="deroulement" className="band">
           <div className="container">
-            <div className="section-header reveal">
-              <span className="eyebrow">Déroulement</span>
+            <div className="reveal" style={{ maxWidth: 600 }}>
+              <span className="kicker">Déroulement</span>
               <h2>Comment se passent les consultations ?</h2>
-              <p>
-                Pas de feuille de régime toute faite ni d’interdits. On avance étape par étape, à partir de votre
-                rythme et de ce que vous aimez manger.
+              <p className="split-intro" style={{ maxWidth: 560 }}>
+                Chaque suivi est différent, mais on garde toujours la même base : de l’écoute, des explications
+                claires et des changements progressifs.
               </p>
             </div>
 
-            <div className="steps-grid">
+            <div className="steps-row">
               {DEROULEMENT_STEPS.map((step) => (
-                <article key={step.number} className="step-card reveal">
-                  <span className="step-number" aria-hidden="true">
+                <article key={step.number} className="step-col reveal">
+                  <span className="step-col-num" aria-hidden="true">
                     {step.number}
                   </span>
                   <h3>{step.title}</h3>
-                  <span className="step-duration">{step.duration}</span>
+                  <span className="step-col-meta">{step.duration}</span>
                   <p>{step.description}</p>
                 </article>
               ))}
@@ -341,231 +308,140 @@ export function App() {
           </div>
         </section>
 
-        {/* 5. FORMATIONS, AVIS PATIENTS & MUTUELLES */}
-        <section className="section section-sand" aria-labelledby="credibilite-heading">
-          <div className="container">
-            <div className="section-header reveal">
-              <span className="eyebrow">Parcours &amp; retours patients</span>
-              <h2 id="credibilite-heading">Diplômes, formations et avis de patients</h2>
-            </div>
+        {/* 4. PARCOURS & MOTS DE PATIENTS */}
+        <section className="band band-alt" aria-labelledby="parcours-heading">
+          <div className="container split-layout">
+            <div className="reveal">
+              <span className="kicker">Formations &amp; mutuelles</span>
+              <h2 id="parcours-heading">Diplômes et remboursement</h2>
 
-            <div className="proof-grid">
-              <div>
-                <h3 style={{ marginBottom: 18 }}>Diplômes et formations</h3>
-                <ul className="credentials-list">
-                  {CREDENTIALS.map((cred) => (
-                    <li key={cred.title} className="credential-item reveal">
-                      <Award size={20} className="credential-icon" aria-hidden="true" />
-                      <div>
-                        <strong>{cred.title}</strong>
-                        <span>{cred.detail}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <ul className="credentials-plain">
+                {CREDENTIALS.map((cred) => (
+                  <li key={cred.title}>
+                    <strong>{cred.title}</strong>
+                    <span>{cred.detail}</span>
+                  </li>
+                ))}
+              </ul>
 
-              <div>
-                <h3 style={{ marginBottom: 18 }}>Avis patients</h3>
-                <div
-                  className="reviews-carousel reveal"
-                  role="region"
-                  aria-roledescription="carrousel"
-                  aria-label="Avis patients"
-                >
-                  <span className="eyebrow" style={{ marginBottom: 4 }}>
-                    {currentReview.modality}
-                  </span>
-                  <blockquote className="review-quote">« {currentReview.quote} »</blockquote>
-
-                  <div className="review-meta">
-                    <div className="review-author">
-                      <strong>{currentReview.author}</strong>
-                      <span>{currentReview.context}</span>
-                    </div>
-                    <div className="carousel-controls">
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        aria-label="Avis précédent"
-                        onClick={() =>
-                          setReviewIndex((i) => (i === 0 ? PATIENT_REVIEWS.length - 1 : i - 1))
-                        }
-                      >
-                        <ChevronLeft size={18} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        aria-label="Avis suivant"
-                        onClick={() => setReviewIndex((i) => (i + 1) % PATIENT_REVIEWS.length)}
-                      >
-                        <ChevronRight size={18} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="carousel-dots" role="tablist" aria-label="Choisir un avis">
-                    {PATIENT_REVIEWS.map((rev, idx) => (
-                      <button
-                        key={rev.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={idx === reviewIndex}
-                        aria-label={`Afficher l’avis de ${rev.author}`}
-                        className={`carousel-dot ${idx === reviewIndex ? 'active' : ''}`}
-                        onClick={() => setReviewIndex(idx)}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mutuelle-banner reveal">
-              <div
-                style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 12,
-                  background: 'var(--sage-deep)',
-                  color: '#ffffff',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                aria-hidden="true"
-              >
-                <ShieldCheck size={24} />
-              </div>
-              <div>
-                <h3>Remboursement par les mutuelles</h3>
-                <p>
-                  Les consultations de diététique ne sont <strong>pas remboursées par la Sécurité sociale</strong>,
-                  mais la plupart des mutuelles proposent un forfait annuel ou par séance (souvent entre 30 € et
-                  200 €/an). Je vous remets une facture avec mon numéro RPPS ({PRACTICE.rpps}) après chaque
-                  consultation pour l’envoyer facilement à votre mutuelle.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 6. CONSULTATIONS & TARIFS (avec Tarif étudiant, sans Duo) */}
-        <section id="tarifs" className="section section-surface">
-          <div className="container">
-            <div className="section-header reveal">
-              <span className="eyebrow">Consultations &amp; Tarifs</span>
-              <h2>Tarifs au cabinet à {PRACTICE.city} et en visio</h2>
-              <p>
-                Les durées et tarifs sont les mêmes au cabinet et en téléconsultation. Aucune ordonnance n’est
-                demandée pour consulter.
+              <p className="mutuelle-note">
+                <strong>Remboursement mutuelles :</strong> les séances de diététique ne sont pas remboursées par la
+                Sécurité sociale, mais la majorité des mutuelles proposent un forfait annuel (souvent entre 30 € et
+                200 €/an). Une facture nominative avec mon n° RPPS vous est remise à chaque séance.
               </p>
             </div>
 
-            <div className="pricing-grid">
-              {PRICING_FORMULAS.map((formula) => (
-                <article
-                  key={formula.id}
-                  className={`pricing-card reveal ${formula.highlighted ? 'is-highlighted' : ''}`}
-                >
-                  {formula.badge && <span className="pricing-badge">{formula.badge}</span>}
-                  <span className="pricing-duration">{formula.duration}</span>
-                  <h3>{formula.name}</h3>
-                  <div className="price-row">
-                    <span className="price-amount">{formula.price}</span>
-                    {formula.unit && <span className="price-unit">{formula.unit}</span>}
-                  </div>
-                  <p className="pricing-desc">{formula.description}</p>
-                  <ul className="pricing-includes">
-                    {formula.includes.map((inc) => (
-                      <li key={inc}>
-                        <Check size={16} style={{ flexShrink: 0, marginTop: 3 }} aria-hidden="true" />
-                        <span>{inc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <a
-                    href={PRACTICE.bookingUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`btn ${formula.highlighted ? 'btn-secondary' : 'btn-primary'} btn-sm`}
-                    style={{ width: '100%' }}
-                  >
-                    Prendre rendez-vous
-                  </a>
-                </article>
+            <div className="quotes-stack reveal">
+              <span className="kicker" style={{ marginBottom: -8 }}>
+                Quelques retours de patients
+              </span>
+              {PATIENT_REVIEWS.map((rev) => (
+                <figure key={rev.id} className="quote-entry" style={{ margin: 0 }}>
+                  <blockquote>« {rev.quote} »</blockquote>
+                  <figcaption>
+                    {rev.author} — {rev.context}
+                  </figcaption>
+                </figure>
               ))}
             </div>
+          </div>
+        </section>
 
-            <div className="pricing-footnote reveal">
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <Video size={17} color="var(--sage-deep)" aria-hidden="true" />
-                <strong>Téléconsultation :</strong> lien visio envoyé par e-mail avant la séance, rien à installer.
-              </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <GraduationCap size={17} color="var(--sage-deep)" aria-hidden="true" />
-                Le tarif étudiant s’applique sur simple présentation de la carte étudiante en cours de validité.
-              </span>
+        {/* 5. TARIFS (Grille éditoriale sobre, avec Tarif étudiant, sans Duo) */}
+        <section id="tarifs" className="band band-white">
+          <div className="container split-layout">
+            <div className="split-sticky reveal">
+              <span className="kicker">Honoraires</span>
+              <h2>Tarifs des consultations</h2>
+              <p className="split-intro">
+                Les durées et tarifs sont les mêmes au cabinet à {PRACTICE.district} et en visio. Aucune ordonnance
+                n’est nécessaire pour prendre rendez-vous.
+              </p>
+              <div style={{ marginTop: 24, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                <a
+                  href={PRACTICE.bookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary btn-sm"
+                >
+                  Prendre rendez-vous
+                </a>
+                <a href="#contact" className="btn btn-outline btn-sm">
+                  Me contacter
+                </a>
+              </div>
+            </div>
+
+            <div className="reveal">
+              <div className="tariff-table">
+                {PRICING_FORMULAS.map((formula) => (
+                  <div
+                    key={formula.id}
+                    className={`tariff-row ${formula.isStudent ? 'is-student' : ''}`}
+                  >
+                    <div>
+                      <div className="tariff-name-line">
+                        <h3>{formula.name}</h3>
+                        <span className="tariff-duration">· {formula.duration}</span>
+                      </div>
+                      <p className="tariff-desc">{formula.description}</p>
+                    </div>
+                    <div className="tariff-price">
+                      <strong>{formula.price}</strong>
+                      {formula.unit && <span>{formula.unit}</span>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="tariff-footer">
+                <span>Règlement par carte bancaire, chèque, espèces ou virement (visio).</span>
+                <span>Facture RPPS remise à chaque séance.</span>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 7. ACCÈS CABINET & HORAIRES + CARTE INTERACTIVE */}
-        <section id="acces" className="section section-sand">
+        {/* 6. ACCÈS & HORAIRES */}
+        <section id="acces" className="band band-alt">
           <div className="container">
-            <div className="section-header reveal">
-              <span className="eyebrow">Accès &amp; horaires</span>
+            <div className="reveal" style={{ marginBottom: 38 }}>
+              <span className="kicker">Accès &amp; horaires</span>
               <h2>Venir au cabinet à {PRACTICE.district}</h2>
-              <p>
-                Accessible facilement en métro, bus ou vélo, avec une entrée de plain-pied (normes PMR).
-              </p>
             </div>
 
             <div className="access-grid">
-              <div className="access-info-card reveal">
-                <div>
-                  <span className="eyebrow" style={{ marginBottom: 6 }}>
-                    Adresse
-                  </span>
-                  <p className="access-address">
-                    {PRACTICE.streetAddress}
-                    <br />
-                    {PRACTICE.postalCode} {PRACTICE.city}
-                  </p>
-                </div>
+              <div className="reveal">
+                <p className="access-address">
+                  {PRACTICE.streetAddress}
+                  <br />
+                  {PRACTICE.postalCode} {PRACTICE.city}
+                </p>
 
-                <ul className="access-list">
+                <ul className="access-plain-list">
                   {PRACTICE.accessNotes.map((note) => (
-                    <li key={note}>
-                      <MapPin size={17} color="var(--terracotta-dark)" style={{ flexShrink: 0, marginTop: 3 }} aria-hidden="true" />
-                      <span>{note}</span>
-                    </li>
+                    <li key={note}>— {note}</li>
                   ))}
                 </ul>
 
-                <div>
-                  <span
-                    className="eyebrow"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 8 }}
-                  >
-                    <Clock size={14} aria-hidden="true" />
-                    Horaires d’ouverture (sur rendez-vous)
-                  </span>
-                  <table className="hours-table">
-                    <tbody>
-                      {PRACTICE.openingHours.map((row) => (
-                        <tr key={row.days}>
-                          <td>{row.days}</td>
-                          <td>{row.hours}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <p className="hours-flex-note">
-                    <strong>Horaires modulables sur demande :</strong> {PRACTICE.hoursFlexibilityNote.replace(/^Mes horaires sont modulables sur demande\s*:\s*/i, '')}
-                  </p>
-                </div>
+                <span className="kicker" style={{ marginBottom: 8 }}>
+                  Horaires habituels (sur rendez-vous)
+                </span>
+                <table className="hours-table">
+                  <tbody>
+                    {PRACTICE.openingHours.map((row) => (
+                      <tr key={row.days}>
+                        <td>{row.days}</td>
+                        <td>{row.hours}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+
+                <p className="hours-flex-note">
+                  <strong>Mes horaires sont modulables sur demande :</strong>{' '}
+                  {PRACTICE.hoursFlexibilityNote.replace(/^Mes horaires sont modulables sur demande\s*:\s*/i, '')}
+                </p>
               </div>
 
               <CabinetMap />
@@ -573,7 +449,7 @@ export function App() {
           </div>
         </section>
 
-        {/* 8. CONTACT & PRISE DE RDV */}
+        {/* 7. CONTACT */}
         <ContactSection
           preselectedMotif={preselectedMotif}
           preselectedModality={preselectedModality}
@@ -581,33 +457,33 @@ export function App() {
         />
       </main>
 
-      {/* FOOTER CONFORME LÉGISLATION FRANÇAISE */}
+      {/* PIED DE PAGE */}
       <footer className="site-footer">
         <div className="container">
-          <div className="footer-grid">
+          <div className="footer-top">
             <div>
-              <div className="footer-brand">{PRACTICE.fullName}</div>
-              <p style={{ margin: '0 0 12px', fontSize: '0.9rem', maxWidth: 380 }}>
+              <div className="footer-name">{PRACTICE.fullName}</div>
+              <p style={{ margin: '0 0 8px', maxWidth: 340 }}>
                 {PRACTICE.title} à {PRACTICE.district} et en visio partout en France.
               </p>
-              <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--sand-accent)' }}>
-                N° RPPS / ADELI : {PRACTICE.rpps} · SIRET : {PRACTICE.siret}
+              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+                N° RPPS : {PRACTICE.rpps} · SIRET : {PRACTICE.siret}
               </p>
             </div>
 
             <div>
-              <h4>Navigation</h4>
+              <p className="footer-col-title">Sur le site</p>
               <ul className="footer-links">
                 <li><a href="#pour-qui">Pour qui ?</a></li>
                 <li><a href="#deroulement">Déroulement</a></li>
-                <li><a href="#tarifs">Consultations &amp; Tarifs</a></li>
-                <li><a href="#acces">Accès &amp; Horaires</a></li>
+                <li><a href="#tarifs">Tarifs</a></li>
+                <li><a href="#acces">Accès &amp; horaires</a></li>
                 <li><a href="#contact">Me contacter</a></li>
               </ul>
             </div>
 
             <div>
-              <h4>Informations légales</h4>
+              <p className="footer-col-title">Informations légales</p>
               <ul className="footer-links">
                 <li>
                   <button type="button" className="footer-link-btn" onClick={() => setLegalTab('mentions')}>
@@ -624,20 +500,13 @@ export function App() {
                     Gestion des cookies
                   </button>
                 </li>
-                <li>
-                  <a href={PRACTICE.phoneHref}>{PRACTICE.phoneDisplay}</a>
-                </li>
-                <li>
-                  <a href={`mailto:${PRACTICE.email}`}>{PRACTICE.email}</a>
-                </li>
+                <li><a href={PRACTICE.phoneHref}>{PRACTICE.phoneDisplay}</a></li>
               </ul>
             </div>
           </div>
 
           <div className="footer-bottom">
-            <span>
-              © {new Date().getFullYear()} {PRACTICE.fullName} — Diététicienne-Nutritionniste à {PRACTICE.district}.
-            </span>
+            <span>© {new Date().getFullYear()} {PRACTICE.fullName} — {PRACTICE.district}</span>
             <span>Les informations présentes sur ce site ne remplacent pas un avis médical.</span>
           </div>
         </div>
@@ -651,11 +520,9 @@ export function App() {
           rel="noopener noreferrer"
           className="btn btn-primary"
         >
-          <Calendar size={17} aria-hidden="true" />
           Prendre RDV
         </a>
-        <a href="#contact" className="btn-call">
-          <Mail size={16} aria-hidden="true" />
+        <a href="#contact" className="btn btn-outline">
           Me contacter
         </a>
       </div>
@@ -663,33 +530,20 @@ export function App() {
       {/* BANDEAU COOKIES */}
       {cookieChoice === null && (
         <aside className="cookie-banner" role="region" aria-label="Préférences de cookies">
-          <h4>Cookies et vie privée</h4>
+          <h4>Cookies</h4>
           <p>
-            Aucun cookie publicitaire sur ce site. Seuls les cookies essentiels (et le plan d’accès Google Maps si
-            vous l’acceptez) sont utilisés.
+            Aucun cookie publicitaire ici. Seuls les cookies essentiels et le plan Google Maps (si vous l’acceptez)
+            sont utilisés.
           </p>
           <div className="cookie-actions">
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => handleSaveCookieChoice('all')}
-            >
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => handleSaveCookieChoice('all')}>
               Accepter
             </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => handleSaveCookieChoice('essential')}
-            >
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => handleSaveCookieChoice('essential')}>
               Essentiels seuls
             </button>
-            <button
-              type="button"
-              className="footer-link-btn"
-              style={{ color: 'var(--ink-secondary)', fontSize: '0.84rem', padding: '0 6px' }}
-              onClick={() => setLegalTab('cookies')}
-            >
-              Personnaliser
+            <button type="button" className="text-link" style={{ fontSize: '0.84rem', marginLeft: 4 }} onClick={() => setLegalTab('cookies')}>
+              En savoir plus
             </button>
           </div>
         </aside>

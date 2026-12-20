@@ -7,7 +7,6 @@ import {
   InfoWindow,
   useAdvancedMarkerRef,
 } from '@vis.gl/react-google-maps';
-import { AlertCircle, ExternalLink, MapPin } from 'lucide-react';
 import { PRACTICE } from '../data/practice';
 
 function CabinetMarkerWithInfo() {
@@ -22,19 +21,19 @@ function CabinetMarkerWithInfo() {
         title={`Cabinet de ${PRACTICE.fullName} — ${PRACTICE.district}`}
         onClick={() => setInfoOpen((prev) => !prev)}
       >
-        <Pin background="#334E3F" borderColor="#1F2B24" glyphColor="#F8F5F0" scale={1.15} />
+        <Pin background="#354A3A" borderColor="#253629" glyphColor="#FAF7F2" scale={1.1} />
       </AdvancedMarker>
       {infoOpen && marker && (
         <InfoWindow
           anchor={marker}
-          maxWidth={250}
+          maxWidth={240}
           onCloseClick={() => setInfoOpen(false)}
         >
-          <div style={{ padding: '4px 2px', color: '#1F2421' }}>
-            <strong style={{ display: 'block', fontSize: '0.95rem', marginBottom: 4 }}>
-              Cabinet {PRACTICE.fullName}
+          <div style={{ padding: '4px 2px', color: '#22201D' }}>
+            <strong style={{ display: 'block', fontSize: '0.94rem', marginBottom: 3 }}>
+              {PRACTICE.fullName}
             </strong>
-            <span style={{ display: 'block', fontSize: '0.84rem', color: '#4E5852' }}>
+            <span style={{ display: 'block', fontSize: '0.84rem', color: '#54514B' }}>
               {PRACTICE.streetAddress}
               <br />
               {PRACTICE.postalCode} {PRACTICE.city}
@@ -55,7 +54,7 @@ export function CabinetMap() {
     const win = window as unknown as { gm_authFailure?: () => void };
     win.gm_authFailure = () => {
       setAuthError(
-        'La carte interactive n’a pas pu s’authentifier auprès de Google Maps Platform. Vérifiez la restriction de votre clé API Client et l’activation de Maps JavaScript API.'
+        'La carte Google Maps n’a pas pu se charger. Vérifiez votre clé API Client et les restrictions associées.'
       );
     };
     return () => {
@@ -71,40 +70,22 @@ export function CabinetMap() {
     return (
       <div className="map-container-box">
         <div className="map-alert-banner" role="alert">
-          <span className="map-alert-badge">
-            <AlertCircle size={18} aria-hidden="true" />
-            Carte interactive Google Maps en attente de clé API
-          </span>
-          <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
+          <span className="map-alert-badge">Plan du cabinet · {PRACTICE.district}</span>
+          <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-soft)' }}>
             {authError ??
-              'Pour afficher la carte interactive du cabinet, renseignez une clé Client restreinte dans VITE_GOOGLE_MAPS_API_KEY (fichier .env). Aucune donnée de localisation n’est simulée.'}
+              'La carte interactive Google Maps s’affichera ici dès que votre clé Client sera renseignée dans VITE_GOOGLE_MAPS_API_KEY.'}
           </p>
-          <div
-            style={{
-              padding: '14px 16px',
-              background: '#ffffff',
-              borderRadius: '10px',
-              border: '1px solid var(--border-subtle)',
-              fontSize: '0.9rem',
-            }}
-          >
-            <strong style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--sage-deep)' }}>
-              <MapPin size={16} aria-hidden="true" />
-              {PRACTICE.streetAddress}, {PRACTICE.postalCode} {PRACTICE.city}
-            </strong>
-            <span style={{ display: 'block', marginTop: 4, color: 'var(--ink-muted)', fontSize: '0.84rem' }}>
-              Quartier Foch · Accès PMR de plain-pied · Métro A Foch (2 min)
-            </span>
-          </div>
+          <p style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: '1.18rem', color: 'var(--ink)' }}>
+            {PRACTICE.streetAddress}, {PRACTICE.postalCode} {PRACTICE.city}
+          </p>
           <div>
             <a
               href={directionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-secondary btn-sm"
+              className="btn btn-outline btn-sm"
             >
-              Ouvrir l’itinéraire sur Google Maps
-              <ExternalLink size={15} aria-hidden="true" />
+              Ouvrir l’itinéraire sur Google Maps ↗
             </a>
           </div>
         </div>

@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Calendar, CheckCircle2, Mail, Phone, Send, ShieldCheck } from 'lucide-react';
 import { CONSULTATION_MOTIFS, PRACTICE } from '../data/practice';
 
 interface ContactSectionProps {
@@ -39,7 +38,7 @@ export function ContactSection({
     if (!rgpdConsent) {
       setFeedback({
         type: 'error',
-        text: 'Merci de cocher la case de consentement avant d’envoyer votre message.',
+        text: 'Pensez à cocher la case de consentement avant d’envoyer votre message.',
       });
       return;
     }
@@ -63,12 +62,12 @@ export function ContactSection({
       if (!res.ok) {
         setFeedback({
           type: 'error',
-          text: data?.error || 'Impossible d’envoyer le message pour le moment. Vous pouvez aussi m’appeler directement.',
+          text: data?.error || 'Le message n’a pas pu partir. Vous pouvez m’appeler directement au cabinet.',
         });
       } else {
         setFeedback({
           type: 'success',
-          text: data?.summary || 'Message bien reçu. Je vous réponds sous 24 à 48h ouvrées.',
+          text: data?.summary || 'Merci, votre message est bien arrivé. Je vous réponds sous 24 à 48h.',
         });
         setFullName('');
         setEmail('');
@@ -79,7 +78,7 @@ export function ContactSection({
     } catch {
       setFeedback({
         type: 'error',
-        text: 'Connexion indisponible. Vous pouvez appeler le cabinet ou réserver directement sur Doctolib.',
+        text: 'Problème de connexion. Vous pouvez m’appeler ou réserver directement sur Doctolib.',
       });
     } finally {
       setSubmitting(false);
@@ -87,75 +86,59 @@ export function ContactSection({
   };
 
   return (
-    <section id="contact" className="section">
+    <section id="contact" className="band">
       <div className="container">
-        <div className="section-header reveal">
-          <span className="eyebrow">Contact</span>
-          <h2>Me contacter ou prendre rendez-vous</h2>
-          <p>
-            Une question avant de réserver, ou besoin d’un créneau en dehors des horaires affichés ? Écrivez-moi
-            ici ou appelez directement le cabinet.
-          </p>
-        </div>
-
         <div className="contact-grid">
-          <aside className="contact-direct-card reveal">
+          <div className="contact-details reveal">
             <div>
-              <h3>Prendre rendez-vous en ligne</h3>
-              <p style={{ marginTop: 8 }}>
-                Les créneaux au cabinet ({PRACTICE.district}) et en visio sont mis à jour en temps réel sur{' '}
-                {PRACTICE.bookingPlatform}.
+              <span className="kicker">Contact</span>
+              <h2>Me contacter</h2>
+              <p className="split-intro">
+                Une question avant de vous lancer, ou besoin d’un créneau hors horaires habituels ? Écrivez-moi
+                simplement ou passez un coup de fil.
               </p>
             </div>
 
-            <a
-              href={PRACTICE.bookingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-terracotta"
-              style={{ width: '100%' }}
-            >
-              <Calendar size={18} aria-hidden="true" />
-              Réserver sur {PRACTICE.bookingPlatform}
-            </a>
-
-            <div className="direct-links">
-              <a href={PRACTICE.phoneHref} className="direct-link-row">
-                <Phone size={18} aria-hidden="true" />
-                <span>
-                  <strong style={{ display: 'block' }}>{PRACTICE.phoneDisplay}</strong>
-                  <small style={{ opacity: 0.8 }}>Laissez un message si je suis en consultation</small>
-                </span>
-              </a>
-              <a href={`mailto:${PRACTICE.email}`} className="direct-link-row">
-                <Mail size={18} aria-hidden="true" />
-                <span style={{ wordBreak: 'break-word' }}>
-                  <strong style={{ display: 'block' }}>{PRACTICE.email}</strong>
-                  <small style={{ opacity: 0.8 }}>Réponse sous 24 à 48h ouvrées</small>
-                </span>
+            <div style={{ marginTop: 4 }}>
+              <a
+                href={PRACTICE.bookingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+              >
+                Prendre rendez-vous sur {PRACTICE.bookingPlatform}
               </a>
             </div>
 
-            <p style={{ fontSize: '0.82rem', opacity: 0.82, display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-              <ShieldCheck size={16} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
-              <span>
-                Merci de ne pas envoyer de résultats médicaux ou d’ordonnances par formulaire : nous les regarderons
-                ensemble en consultation.
-              </span>
-            </p>
-          </aside>
+            <div className="contact-direct-block">
+              <a href={PRACTICE.phoneHref}>{PRACTICE.phoneDisplay}</a>
+              <p>
+                Si je ne décroche pas, c’est que je suis en consultation : laissez-moi un message et je vous
+                rappelle dans la journée.
+              </p>
+            </div>
 
-          <form className="contact-form-card reveal" onSubmit={handleSubmit} noValidate>
-            <h3 style={{ marginBottom: 18 }}>M’écrire un message</h3>
+            <div className="contact-direct-block">
+              <a href={`mailto:${PRACTICE.email}`} style={{ fontSize: '1.12rem', wordBreak: 'break-word' }}>
+                {PRACTICE.email}
+              </a>
+              <p>Je réponds en général sous 24 à 48h ouvrées.</p>
+            </div>
+
+            <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--ink-muted)' }}>
+              Pour préserver votre secret médical, n’envoyez pas de résultats d’examens ou d’ordonnances par
+              formulaire : nous les regarderons ensemble en séance.
+            </p>
+          </div>
+
+          <form className="contact-form reveal" onSubmit={handleSubmit} noValidate>
+            <h3 style={{ marginBottom: 20 }}>M’écrire un message</h3>
 
             {feedback && (
               <div
                 className={`form-feedback ${feedback.type}`}
                 role={feedback.type === 'error' ? 'alert' : 'status'}
               >
-                {feedback.type === 'success' && (
-                  <CheckCircle2 size={16} style={{ display: 'inline', verticalAlign: '-3px', marginRight: 6 }} aria-hidden="true" />
-                )}
                 {feedback.text}
               </div>
             )}
@@ -169,21 +152,21 @@ export function ContactSection({
                   type="text"
                   required
                   autoComplete="name"
-                  placeholder="Ex. Camille Laurent"
+                  placeholder="Votre prénom et nom"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                 />
               </div>
 
               <div className="form-field">
-                <label htmlFor="contact-email">Adresse e-mail *</label>
+                <label htmlFor="contact-email">E-mail *</label>
                 <input
                   id="contact-email"
                   name="email"
                   type="email"
                   required
                   autoComplete="email"
-                  placeholder="camille@exemple.fr"
+                  placeholder="vous@exemple.fr"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -192,13 +175,13 @@ export function ContactSection({
 
             <div className="form-grid">
               <div className="form-field">
-                <label htmlFor="contact-phone">Téléphone (optionnel)</label>
+                <label htmlFor="contact-phone">Téléphone (facultatif)</label>
                 <input
                   id="contact-phone"
                   name="phone"
                   type="tel"
                   autoComplete="tel"
-                  placeholder="06 12 34 56 78"
+                  placeholder="06 ..."
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                 />
@@ -220,7 +203,7 @@ export function ContactSection({
             </div>
 
             <div className="form-field">
-              <label htmlFor="contact-motif">Sujet de votre demande *</label>
+              <label htmlFor="contact-motif">Sujet *</label>
               <select
                 id="contact-motif"
                 name="motif"
@@ -233,7 +216,9 @@ export function ContactSection({
                   </option>
                 ))}
                 <option value="Demande de créneau sur mesure">Demande de créneau sur mesure</option>
-                <option value="Question sur le tarif étudiant / mutuelle">Question sur le tarif étudiant / mutuelle</option>
+                <option value="Question sur le tarif étudiant ou la mutuelle">
+                  Question sur le tarif étudiant ou la mutuelle
+                </option>
               </select>
             </div>
 
@@ -244,7 +229,7 @@ export function ContactSection({
                 name="message"
                 rows={4}
                 required
-                placeholder="Dites-moi en quelques mots ce que vous recherchez ou les créneaux qui vous arrangent."
+                placeholder="Expliquez-moi en quelques lignes ce que vous recherchez ou les horaires qui vous arrangent."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
               />
@@ -260,28 +245,15 @@ export function ContactSection({
               />
               <span>
                 J’accepte que mes coordonnées soient utilisées uniquement par {PRACTICE.fullName} pour répondre à
-                ma demande, conformément à la{' '}
-                <button
-                  type="button"
-                  onClick={onOpenPrivacy}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    padding: 0,
-                    color: 'var(--sage-deep)',
-                    textDecoration: 'underline',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  politique de confidentialité (RGPD)
+                ma demande, selon la{' '}
+                <button type="button" className="text-link" style={{ fontSize: 'inherit' }} onClick={onOpenPrivacy}>
+                  politique de confidentialité
                 </button>
                 . *
               </span>
             </label>
 
             <button type="submit" className="btn btn-primary" disabled={submitting}>
-              <Send size={16} aria-hidden="true" />
               {submitting ? 'Envoi en cours…' : 'Envoyer mon message'}
             </button>
           </form>

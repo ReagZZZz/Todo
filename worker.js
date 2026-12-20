@@ -70,7 +70,7 @@ export default {
           ok: true,
           reference,
           receivedAt: new Date().toISOString(),
-          summary: `Votre message a bien été transmis (réf. ${reference}). Une réponse vous sera apportée sous 24 à 48h ouvrées.`,
+          summary: 'Merci, votre message est bien parti. Je vous réponds sous 24 à 48h ouvrées.',
         },
         201
       );

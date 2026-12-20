@@ -1,6 +1,5 @@
 /**
- * Informations du cabinet à personnaliser facilement
- * (prénom, nom, n° RPPS, adresse, téléphone, e-mail et lien Doctolib).
+ * Coordonnées et contenus du cabinet — tout est centralisé ici pour personnaliser facilement.
  */
 
 export interface PracticeProfile {
@@ -28,7 +27,7 @@ export interface PracticeProfile {
 export const PRACTICE: PracticeProfile = {
   fullName: 'Claire Delacroix',
   firstName: 'Claire',
-  title: 'Diététicienne-Nutritionniste diplômée d’État',
+  title: 'Diététicienne-nutritionniste diplômée d’État',
   rpps: '10008472915',
   adeliNote: 'Inscrite au répertoire RPPS (ex-ADELI), ARS Auvergne-Rhône-Alpes',
   siret: '894 312 054 00028',
@@ -43,18 +42,18 @@ export const PRACTICE: PracticeProfile = {
   bookingUrl: 'https://www.doctolib.fr/',
   bookingPlatform: 'Doctolib',
   accessNotes: [
-    'Métro A, arrêt Foch (2 min à pied), bus C6 et 27',
-    'Cabinet en rez-de-cour, accès de plain-pied (PMR et poussettes)',
-    'Parking public Parc Morand à 180 m et arceaux vélos devant l’immeuble',
-    'Téléconsultations en visio partout en France',
+    'Métro A, arrêt Foch (2 minutes à pied), bus C6 et 27.',
+    'Rez-de-cour avec accès de plain-pied (accessible PMR et poussettes).',
+    'Parking Parc Morand à 180 m et arceaux vélos devant l’immeuble.',
+    'Consultations également possibles en visio, où que vous soyez en France.',
   ],
   openingHours: [
-    { days: 'Lundi – Vendredi', hours: '08h30 – 19h30' },
-    { days: 'Samedi', hours: '09h00 – 13h00' },
+    { days: 'Lundi au vendredi', hours: '8h30 – 19h30' },
+    { days: 'Samedi', hours: '9h00 – 13h00' },
     { days: 'Dimanche', hours: 'Fermé' },
   ],
   hoursFlexibilityNote:
-    'Mes horaires sont modulables sur demande : si vous avez besoin d’un créneau tôt le matin, sur votre pause déjeuner ou en fin de journée, écrivez-moi ou appelez-moi directement.',
+    'Mes horaires sont modulables sur demande : si aucun créneau en ligne ne colle à votre emploi du temps (tôt le matin, sur la pause de midi ou plus tard en soirée), appelez-moi ou envoyez-moi un message.',
 };
 
 export interface ConsultationMotif {
@@ -65,9 +64,7 @@ export interface ConsultationMotif {
   detail: string;
   highlights: string[];
   recommendedFormula: string;
-  recommendedPrice: string;
   bookingMotif: string;
-  mutuelleTip: string;
 }
 
 export const CONSULTATION_MOTIFS: ConsultationMotif[] = [
@@ -75,145 +72,133 @@ export const CONSULTATION_MOTIFS: ConsultationMotif[] = [
     id: 'poids',
     shortTitle: 'Poids et équilibre',
     title: 'Perte ou gestion de poids sans régime',
-    tagline: 'Sortir des régimes yo-yo et retrouver une alimentation qui tient dans la durée.',
+    tagline: 'En finir avec les régimes yo-yo et manger sans culpabiliser.',
     detail:
-      'On repart de vos habitudes réelles, de votre appétit et de votre rythme de vie. Pas de liste d’aliments interdits ni de pesée obligatoire : on ajuste progressivement ce qui compte vraiment pour vous.',
+      'On part de ce que vous mangez vraiment aujourd’hui, de votre appétit et de vos horaires. Je ne donne pas de liste d’aliments interdits et la pesée n’est jamais obligatoire.',
     highlights: [
-      'Travail sur la faim, la satiété et les grignotages du soir',
-      'Repères simples pour les déjeuners au travail et les sorties',
-      'Des habitudes tenables sur le long terme',
+      'Comprendre sa faim, sa satiété et les envies du soir',
+      'Trouver des repas simples pour le bureau et les sorties',
+      'Avancer à un rythme qui tient dans le temps',
     ],
-    recommendedFormula: 'Bilan initial (1h) ou Forfait 3 mois',
-    recommendedPrice: '65 € (50 € tarif étudiant)',
+    recommendedFormula: 'On commence par un bilan d’1 heure (65 €, ou 50 € au tarif étudiant).',
     bookingMotif: 'Bilan initial : gestion du poids',
-    mutuelleTip: 'Une facture avec mon n° RPPS vous est remise pour votre mutuelle.',
   },
   {
     id: 'digestion',
-    shortTitle: 'Troubles digestifs',
-    title: 'Confort digestif, intestin irritable et FODMAPs',
-    tagline: 'Soulager les ballonnements, douleurs abdominales, reflux ou troubles du transit.',
+    shortTitle: 'Digestion & SII',
+    title: 'Ballonnements, intestin irritable et confort digestif',
+    tagline: 'Comprendre ce qui vous gêne sans tout supprimer de votre assiette.',
     detail:
-      'L’idée n’est pas de supprimer la moitié de vos aliments, mais de repérer précisément ce qui vous gêne. Si c’est pertinent, on met en place un protocole pauvre en FODMAPs encadré et limité dans le temps.',
+      'Quand on a mal au ventre tous les jours, on finit souvent par enlever trop d’aliments. On prend le temps d’observer vos symptômes et, si c’est adapté, on teste le protocole FODMAPs de façon encadrée et temporaire.',
     highlights: [
-      'Repérage concret des aliments et rythmes qui déclenchent vos symptômes',
-      'Protocole FODMAPs étape par étape avec réintroduction',
-      'On garde un maximum de variété dans l’assiette',
+      'Identifier ce qui déclenche vraiment vos douleurs ou ballonnements',
+      'Mettre en place puis réintroduire les FODMAPs sans stress',
+      'Garder une alimentation variée et agréable',
     ],
-    recommendedFormula: 'Bilan initial (1h)',
-    recommendedPrice: '65 € (50 € tarif étudiant)',
+    recommendedFormula: 'Bilan initial d’1 heure (65 €, ou 50 € étudiant). Pensez à vos comptes-rendus médicaux si vous en avez.',
     bookingMotif: 'Bilan initial : troubles digestifs',
-    mutuelleTip: 'Si vous avez un compte-rendu de gastro-entérologue, pensez à l’apporter.',
   },
   {
     id: 'grossesse',
-    shortTitle: 'Grossesse et post-partum',
-    title: 'Grossesse, allaitement et après-accouchement',
-    tagline: 'Couvrir vos besoins sans stress, du début de grossesse au retour à la maison.',
+    shortTitle: 'Grossesse',
+    title: 'Grossesse, allaitement et post-partum',
+    tagline: 'Couvrir vos besoins et ceux de bébé sans vous ajouter de charge mentale.',
     detail:
-      'Prévention des carences (fer, folates, oméga-3), diabète gestationnel, nausées ou grosse fatigue : on trouve des solutions pratiques qui ne vous rajoutent pas de charge mentale.',
+      'Diabète gestationnel, nausées, fatigue ou questions sur ce qu’on peut manger enceinte : on fait simple et rassurant, en lien avec votre sage-femme si besoin.',
     highlights: [
-      'Suivi du diabète gestationnel en lien avec votre sage-femme',
-      'Règles d’hygiène alimentaire expliquées clairement, sans panique',
-      'Idées de repas rapides pour le post-partum et l’allaitement',
+      'Suivi du diabète gestationnel sans manger triste',
+      'Point clair sur la toxoplasmose, la listériose et les carences (fer, folates)',
+      'Repas rapides pensés pour le retour à la maison',
     ],
-    recommendedFormula: 'Bilan grossesse / maternité (1h)',
-    recommendedPrice: '65 €',
+    recommendedFormula: 'Bilan maternité d’1 heure (65 €). Pensez à vérifier si votre mutuelle a un forfait grossesse.',
     bookingMotif: 'Bilan initial : grossesse & post-partum',
-    mutuelleTip: 'Vérifiez votre contrat : plusieurs mutuelles incluent un forfait maternité.',
   },
   {
     id: 'sport',
-    shortTitle: 'Nutrition du sportif',
-    title: 'Sport, endurance et récupération',
-    tagline: 'Caler votre alimentation sur vos entraînements, en loisir comme en préparation de course.',
+    shortTitle: 'Sport',
+    title: 'Alimentation du sportif',
+    tagline: 'Manger en accord avec vos entraînements et bien récupérer.',
     detail:
-      'Quoi manger avant une séance, comment gérer l’hydratation et les ravitaillements sans maux de ventre, et comment bien récupérer entre deux entraînements, avec des vrais aliments avant tout.',
+      'Que vous courriez pour le plaisir ou que vous prépariez un marathon ou un trail, on ajuste vos repas autour des séances et on teste vos ravitaillements pour éviter les troubles digestifs le jour J.',
     highlights: [
-      'Plan alimentaire adapté à votre volume d’entraînement',
-      'Test des ravitaillements pour le trail, le marathon ou le triathlon',
-      'Prévention de la fatigue chronique et des blessures',
+      'Adapter les apports à votre semaine d’entraînement',
+      'Préparer l’hydratation et la nutrition de course',
+      'Limiter la fatigue et mieux récupérer',
     ],
-    recommendedFormula: 'Bilan nutrition du sportif (1h)',
-    recommendedPrice: '65 € (50 € tarif étudiant)',
+    recommendedFormula: 'Bilan sportif d’1 heure (65 €, ou 50 € au tarif étudiant).',
     bookingMotif: 'Bilan initial : nutrition du sportif',
-    mutuelleTip: 'Notez vos jours d’entraînement et vos prochaines échéances avant le bilan.',
   },
   {
     id: 'metabolique',
-    shortTitle: 'Pathologies métaboliques',
-    title: 'Diabète, cholestérol, SOPK et thyroïde',
-    tagline: 'Adapter vos repas suite à un bilan sanguin ou un diagnostic médical.',
+    shortTitle: 'Diabète & bilans',
+    title: 'Diabète, cholestérol, SOPK ou thyroïde',
+    tagline: 'Adapter vos courses et vos plats suite à une prise de sang.',
     detail:
-      'On traduit les recommandations médicales en changements concrets dans vos courses et vos plats de tous les jours : diabète de type 2, cholestérol, tension, SOPK ou endométriose.',
+      'Quand un médecin demande de « faire attention au sucre ou au cholestérol », on ne sait pas toujours par où commencer. On traduit ça concrètement dans votre cuisine de tous les jours.',
     highlights: [
-      'Gestion de la glycémie sans manger fade',
-      'Repères clairs sur les graisses, les fibres et les étiquettes',
-      'Lien possible avec votre médecin traitant si vous le souhaitez',
+      'Équilibrer la glycémie tout en gardant du plaisir',
+      'Savoir lire les étiquettes simplement et choisir les bonnes graisses',
+      'Possibilité d’échanger avec votre médecin traitant',
     ],
-    recommendedFormula: 'Bilan thérapeutique initial (1h)',
-    recommendedPrice: '65 €',
+    recommendedFormula: 'Bilan initial d’1 heure (65 €). Si vous avez une prise de sang récente, apportez-la.',
     bookingMotif: 'Bilan initial : pathologie métabolique',
-    mutuelleTip: 'Un bilan sanguin de moins de 6 mois est utile si vous en avez un.',
   },
   {
     id: 'pediatrie',
-    shortTitle: 'Enfants et ados',
-    title: 'Pédiatrie et diversification alimentaire',
-    tagline: 'Démarrer la diversification sereinement ou apaiser les repas avec votre enfant.',
+    shortTitle: 'Enfants & ados',
+    title: 'Diversification alimentaire, enfants et ados',
+    tagline: 'Des repas plus détendus à la maison, sans bras de fer.',
     detail:
-      'Diversification classique ou DME, enfant très sélectif, croissance ou alimentation de l’adolescent : on avance au rythme de la famille, sans bras de fer à table.',
+      'Début de diversification (purées ou DME), enfant qui trie son assiette ou questions autour de la croissance d’un ado : on avance tranquillement avec toute la famille.',
     highlights: [
-      'Repères d’âge pour la diversification et les textures',
-      'Conseils pratiques face au refus des légumes',
-      'Suivi respectueux de la croissance chez l’enfant et l’ado',
+      'Repères simples par âge pour la diversification',
+      'Pistes concrètes quand un enfant refuse les légumes',
+      'Suivi bienveillant chez l’enfant et l’adolescent',
     ],
-    recommendedFormula: 'Bilan pédiatrique (1h)',
-    recommendedPrice: '65 €',
+    recommendedFormula: 'Bilan pédiatrique d’1 heure (65 €). Pensez au carnet de santé.',
     bookingMotif: 'Bilan initial : pédiatrie / enfant',
-    mutuelleTip: 'Pensez au carnet de santé pour consulter les courbes de croissance.',
   },
 ];
 
 export const DEROULEMENT_STEPS = [
   {
-    number: '01',
+    number: '1.',
     title: 'Le premier bilan',
     duration: '1 heure · Cabinet ou visio',
     description:
-      'On prend le temps de faire connaissance. On parle de vos journées types, de ce que vous aimez cuisiner ou non, de votre santé et de vos attentes. La balance n’est jamais obligatoire. Vous repartez déjà avec 2 ou 3 pistes concrètes.',
+      'On prend une heure pour discuter tranquillement : vos journées, ce que vous aimez manger, vos contraintes, votre santé et ce que vous attendez du suivi. Pas besoin de monter sur la balance si vous ne voulez pas. On pose déjà deux ou trois pistes concrètes ensemble.',
   },
   {
-    number: '02',
-    title: 'Votre récapitulatif personnalisé',
-    duration: 'Envoyé sous 48h',
+    number: '2.',
+    title: 'Vos repères par écrit',
+    duration: 'Dans les 48 heures',
     description:
-      'Pas de menu photocopié à suivre au gramme près. Je vous envoie un document clair avec vos repères, des idées de repas simples et des astuces adaptées à votre budget, votre temps et vos sorties.',
+      'Je vous envoie par mail un récapitulatif personnalisé : pas un régime strict à suivre au gramme près, mais des idées de repas simples et des repères qui collent à votre budget, votre temps de cuisine et vos habitudes.',
   },
   {
-    number: '03',
+    number: '3.',
     title: 'Les séances de suivi',
-    duration: '40 min · À votre rythme',
+    duration: '40 minutes · À votre rythme',
     description:
-      'On se revoit 3 à 5 semaines plus tard pour voir ce qui a bien fonctionné et ce qui a été plus compliqué. On ajuste tranquillement, puis on espace les rendez-vous jusqu’à ce que vous n’ayez plus besoin de moi.',
+      'On se revoit 3 à 5 semaines plus tard pour débriefer ce qui a bien marché et ce qui a été moins évident. On ajuste au fur et à mesure, puis on espace les séances jusqu’à ce que vous soyez à l’aise en autonomie.',
   },
 ];
 
 export const CREDENTIALS = [
   {
-    title: 'Diplôme d’État de Diététicienne-Nutritionniste',
-    detail: 'Profession de santé réglementée · N° RPPS 10008472915',
+    title: 'Diplôme d’État de diététicienne-nutritionniste',
+    detail: 'N° RPPS 10008472915',
   },
   {
-    title: 'DU Nutrition Clinique & Métabolisme',
+    title: 'DU Nutrition clinique et métabolisme',
     detail: 'Université Claude Bernard Lyon 1',
   },
   {
     title: 'Formation approche psycho-comportementale',
-    detail: 'Sensations alimentaires et accompagnement sans restriction',
+    detail: 'Sensations alimentaires et suivi sans restriction',
   },
   {
-    title: 'Formation troubles digestifs & FODMAPs',
+    title: 'Formation troubles digestifs et FODMAPs',
     detail: 'Protocole clinique Monash University',
   },
 ];
@@ -222,7 +207,6 @@ export interface PatientReview {
   id: string;
   author: string;
   context: string;
-  modality: string;
   quote: string;
 }
 
@@ -230,34 +214,23 @@ export const PATIENT_REVIEWS: PatientReview[] = [
   {
     id: 'rev-1',
     author: 'Sophie M.',
-    context: 'Rééquilibrage alimentaire',
-    modality: 'Cabinet Lyon 6e',
+    context: 'Cabinet Lyon 6e',
     quote:
       'Enfin quelqu’un qui écoute sans faire la morale. On a changé quelques habitudes petit à petit, mes grignotages du soir se sont calmés et je ne me sens plus au régime.',
   },
   {
     id: 'rev-2',
     author: 'Julien R.',
-    context: 'Intestin irritable',
-    modality: 'Téléconsultation',
+    context: 'Téléconsultation · Intestin irritable',
     quote:
-      'Très pédagogue sur les FODMAPs. J’ai enfin compris quels aliments me posaient vraiment problème, je remange au restaurant sans appréhension.',
+      'Très claire sur les FODMAPs. J’ai compris quels aliments me posaient vraiment problème et je retourne au restaurant beaucoup plus sereinement.',
   },
   {
     id: 'rev-3',
-    author: 'Camille L.',
-    context: 'Diabète gestationnel',
-    modality: 'Téléconsultation',
-    quote:
-      'Suivi rassurant pendant ma grossesse. Les explications étaient claires, mes glycémies se sont vite stabilisées et j’ai gardé du plaisir à manger.',
-  },
-  {
-    id: 'rev-4',
     author: 'Lucas B.',
-    context: 'Étudiant · Nutrition sportive',
-    modality: 'Cabinet Lyon 6e',
+    context: 'Étudiant · Cabinet Lyon 6e',
     quote:
-      'Super rapport qualité-prix avec le tarif étudiant. Des conseils réalistes pour manger mieux avec un petit budget et préparer mon semi-marathon.',
+      'Super content du tarif étudiant. Des conseils réalistes pour manger mieux avec un petit budget et préparer mon semi-marathon.',
   },
 ];
 
@@ -267,64 +240,44 @@ export interface PricingFormula {
   duration: string;
   price: string;
   unit?: string;
-  badge?: string;
   description: string;
-  includes: string[];
-  highlighted?: boolean;
+  isStudent?: boolean;
 }
 
 export const PRICING_FORMULAS: PricingFormula[] = [
   {
     id: 'bilan',
     name: 'Bilan initial',
-    duration: '60 min',
+    duration: '1 heure',
     price: '65 €',
-    description: 'La première consultation pour faire le point complet et définir vos objectifs.',
-    includes: [
-      'Point complet sur vos habitudes et votre santé',
-      'Récapitulatif écrit personnalisé envoyé sous 48h',
-      'Facture avec n° RPPS pour votre mutuelle',
-    ],
+    description:
+      'Point complet sur vos habitudes, vos objectifs et votre santé. Récapitulatif écrit envoyé sous 48h.',
   },
   {
     id: 'suivi',
     name: 'Consultation de suivi',
-    duration: '40 min',
+    duration: '40 minutes',
     price: '45 €',
-    description: 'Pour faire le point sur ce qui fonctionne, ajuster vos repères et avancer à votre rythme.',
-    includes: [
-      'Bilan des dernières semaines et ajustements',
-      'Idées de repas et outils concrets selon vos besoins',
-      'Réponse par message entre deux rendez-vous',
-    ],
+    description:
+      'On fait le point sur les dernières semaines, on ajuste ensemble et je reste joignable par message entre deux rendez-vous.',
   },
   {
     id: 'forfait',
     name: 'Forfait 3 mois',
     duration: '1 bilan + 3 suivis',
     price: '185 €',
-    unit: 'au lieu de 200 €',
-    badge: 'Le plus choisi',
-    highlighted: true,
-    description: 'Un accompagnement suivi sur un trimestre pour installer vos nouvelles habitudes.',
-    includes: [
-      '1 bilan initial (1h) + 3 suivis (40 min)',
-      'Supports pratiques adaptés à votre quotidien',
-      'Règlement possible en 2 fois, factures mutuelles incluses',
-    ],
+    unit: 'au lieu de 200 € · réglable en 2 fois',
+    description:
+      'Pour être accompagné(e) sur un trimestre complet, avec la même souplesse sur le rythme des séances.',
   },
   {
     id: 'etudiant',
     name: 'Tarif étudiant',
-    duration: 'Sur carte étudiante',
-    price: '50 €',
-    unit: 'bilan · 35 € suivi',
-    badge: 'Tarif réduit',
-    description: 'Honoraires adaptés aux étudiants (et demandeurs d’emploi), au cabinet comme en visio.',
-    includes: [
-      'Bilan initial 1h à 50 € · Suivi 40 min à 35 €',
-      'Conseils pensés pour les petits budgets et peu d’équipement',
-      'Facture RPPS fournie pour remboursement mutuelle',
-    ],
+    duration: 'Sur carte étudiante · Cabinet ou visio',
+    price: '50 € / 35 €',
+    unit: '50 € le bilan (1h) · 35 € le suivi (40 min)',
+    description:
+      'Tarif réduit pour les étudiants (et demandeurs d’emploi), avec des conseils pensés pour les petits budgets et peu d’équipement.',
+    isStudent: true,
   },
 ];
