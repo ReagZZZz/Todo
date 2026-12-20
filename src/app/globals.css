@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-jakarta: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-fraunces: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    --bg-canvas: #FAF9F6;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F4F1EA;
+    --text-primary: #182621;
+    --text-secondary: #4D5E57;
+    --border-subtle: #E5E0D5;
+  }
+
+  .dark {
+    --bg-canvas: #0F1715;
+    --bg-surface: #16221F;
+    --bg-subtle: #1D2C28;
+    --text-primary: #EEF4F1;
+    --text-secondary: #9FB2AA;
+    --border-subtle: #283B36;
+  }
+
+  html {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    @apply antialiased selection:bg-sage-200 selection:text-sage-900 dark:selection:bg-sage-800 dark:selection:text-sage-50;
+  }
+}
+
+@layer components {
+  .clinical-card {
+    @apply bg-white dark:bg-[#16221F] border border-[#E5E0D5] dark:border-[#283B36] rounded-2xl shadow-card transition-colors;
+  }
+
+  .clinical-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-sage-600 hover:bg-sage-700 active:bg-sage-800 text-white font-medium text-sm px-4 py-2.5 transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-sage-500 focus:ring-offset-2 dark:focus:ring-offset-[#0F1715] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .clinical-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-[#1D2C28] hover:bg-sand-100 dark:hover:bg-[#243631] text-[#182621] dark:text-[#EEF4F1] border border-[#E5E0D5] dark:border-[#2E433D] font-medium text-sm px-3.5 py-2 transition-all focus:outline-none focus:ring-2 focus:ring-sage-500;
+  }
+
+  .clinical-input {
+    @apply w-full rounded-xl border border-[#DDD7C9] dark:border-[#2E433D] bg-white dark:bg-[#111B18] px-3.5 py-2 text-sm text-[#182621] dark:text-[#EEF4F1] placeholder:text-[#7E8F88] focus:border-sage-500 focus:outline-none focus:ring-2 focus:ring-sage-500/20 transition-all;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(110, 140, 128, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 140, 128, 0.45);
+}
+
+/* Print styling for branded PDF exports (Meal Plans & Invoices) */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #182621 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-container {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+}
