@@ -11,28 +11,26 @@ import {
   ChevronUp,
   Clock,
   Dumbbell,
+  GraduationCap,
   HeartHandshake,
   Leaf,
+  Mail,
   MapPin,
   Menu,
-  Phone,
   ShieldCheck,
   Sparkles,
-  Users,
   Video,
   X,
 } from 'lucide-react';
 import {
   CONSULTATION_MOTIFS,
   CREDENTIALS,
-  METHOD_STEPS,
+  DEROULEMENT_STEPS,
   PATIENT_REVIEWS,
   PRACTICE,
   PRICING_FORMULAS,
 } from './data/practice';
 import { OrientationWidget } from './components/OrientationWidget';
-import { ResourcesSection } from './components/ResourcesSection';
-import { FaqAccordion } from './components/FaqAccordion';
 import { CabinetMap } from './components/CabinetMap';
 import { ContactSection } from './components/ContactSection';
 import { LegalModal, type LegalTab } from './components/LegalModal';
@@ -43,7 +41,7 @@ const MOTIF_ICONS: Record<string, typeof Leaf> = {
   grossesse: HeartHandshake,
   sport: Dumbbell,
   metabolique: Activity,
-  famille: Baby,
+  pediatrie: Baby,
 };
 
 export function App() {
@@ -62,7 +60,6 @@ export function App() {
     }
   });
 
-  // Apparition douce au scroll (respectueuse de prefers-reduced-motion)
   useEffect(() => {
     const nodes = document.querySelectorAll('.reveal');
     if (typeof IntersectionObserver === 'undefined') {
@@ -105,10 +102,10 @@ export function App() {
   return (
     <>
       <a className="skip-link" href="#main-content">
-        Aller directement au contenu principal
+        Aller au contenu principal
       </a>
 
-      {/* Header sticky sobre */}
+      {/* Header sticky */}
       <header className="site-header">
         <div className="container header-inner">
           <a href="#top" className="brand-link" aria-label={`${PRACTICE.fullName} — Accueil`}>
@@ -118,23 +115,24 @@ export function App() {
 
           <nav className="desktop-nav" aria-label="Navigation principale">
             <a href="#pour-qui">Pour qui ?</a>
-            <a href="#methode">Méthode</a>
-            <a href="#a-propos">À propos</a>
+            <a href="#deroulement">Déroulement</a>
             <a href="#tarifs">Tarifs</a>
-            <a href="#ressources">Ressources</a>
-            <a href="#faq">FAQ</a>
             <a href="#acces">Accès</a>
           </nav>
 
           <div className="header-actions">
+            <a href="#contact" className="btn btn-secondary btn-sm header-cta-desktop">
+              <Mail size={15} aria-hidden="true" />
+              Me contacter
+            </a>
             <a
               href={PRACTICE.bookingUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-primary btn-sm header-cta-desktop"
             >
-              <Calendar size={16} aria-hidden="true" />
-              Prendre rendez-vous
+              <Calendar size={15} aria-hidden="true" />
+              Prendre RDV
             </a>
             <button
               type="button"
@@ -156,13 +154,10 @@ export function App() {
         >
           {[
             ['#pour-qui', 'Pour qui ?'],
-            ['#methode', 'Ma méthode'],
-            ['#a-propos', 'À propos'],
+            ['#deroulement', 'Déroulement'],
             ['#tarifs', 'Consultations & Tarifs'],
-            ['#ressources', 'Ressources & Recettes'],
-            ['#faq', 'Questions fréquentes'],
-            ['#acces', 'Cabinet & Accès'],
-            ['#contact', 'Contact'],
+            ['#acces', 'Cabinet & Horaires'],
+            ['#contact', 'Me contacter'],
           ].map(([href, label]) => (
             <a key={href} href={href} onClick={() => setMobileMenuOpen(false)}>
               {label}
@@ -187,16 +182,15 @@ export function App() {
           <div className="container hero-grid">
             <div>
               <p className="hero-kicker">
-                Diététicienne-Nutritionniste D.E. · {PRACTICE.district} &amp; Téléconsultation
+                Diététicienne-Nutritionniste D.E. · {PRACTICE.district} &amp; Visio
               </p>
               <h1>
-                Retrouvez une relation <span className="serif-italic">sereine</span> et durable avec votre
-                alimentation
+                Manger équilibré, <span className="serif-italic">sans régime</span> et sans culpabilité
               </h1>
               <p className="hero-subtitle">
-                Un accompagnement nutritionnel fondé sur la science, personnalisé et profondément bienveillant —
-                sans régime restrictif ni culpabilisation. Au cabinet à <strong>{PRACTICE.district}</strong> ou
-                en visio partout en France.
+                Je vous reçois au cabinet à <strong>{PRACTICE.district}</strong> ou en visio partout en France pour
+                faire le point sur votre alimentation. Un suivi concret, basé sur la science et adapté à votre vrai
+                quotidien.
               </p>
 
               <div className="hero-actions">
@@ -209,23 +203,24 @@ export function App() {
                   <Calendar size={18} aria-hidden="true" />
                   Prendre rendez-vous
                 </a>
-                <a href="#methode" className="btn btn-secondary">
-                  Découvrir mon approche
+                <a href="#contact" className="btn btn-secondary">
+                  <Mail size={17} aria-hidden="true" />
+                  Me contacter
                 </a>
               </div>
 
-              <div className="hero-trust-strip" aria-label="Repères de confiance">
+              <div className="hero-trust-strip" aria-label="Informations clés">
                 <div className="trust-item">
                   <strong>Diplômée d’État</strong>
                   <span>N° RPPS {PRACTICE.rpps}</span>
                 </div>
                 <div className="trust-item">
-                  <strong>Prise en charge mutuelles</strong>
-                  <span>Facture nominative fournie</span>
+                  <strong>Remboursement mutuelles</strong>
+                  <span>Facture remise après chaque séance</span>
                 </div>
                 <div className="trust-item">
                   <strong>Cabinet &amp; Visio</strong>
-                  <span>{PRACTICE.district} · Toute la France</span>
+                  <span>{PRACTICE.district} · Horaires modulables</span>
                 </div>
               </div>
             </div>
@@ -242,28 +237,27 @@ export function App() {
               </div>
               <div className="hero-caption-card">
                 <strong>{PRACTICE.fullName}</strong>
-                <span>Diététicienne-Nutritionniste · Approche clinique &amp; psycho-comportementale</span>
+                <span>Diététicienne-Nutritionniste · {PRACTICE.district}</span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 2. MINI-SIMULATEUR / ORIENTATION RAPIDE WEB 5.0 */}
+        {/* 2. ORIENTATION RAPIDE EN 2 CLICS */}
         <OrientationWidget
           onSelectRecommendation={(motifLabel, modalityLabel) =>
             jumpToContactWithMotif(motifLabel, modalityLabel)
           }
         />
 
-        {/* 3. POUR QUI ? (PROBLÉMATIQUES TRAITÉES) */}
+        {/* 3. POUR QUI ? */}
         <section id="pour-qui" className="section section-surface">
           <div className="container">
             <div className="section-header reveal">
-              <span className="eyebrow">Motifs de consultation</span>
-              <h2>Pour qui ? Des accompagnements adaptés à chaque étape de vie</h2>
+              <span className="eyebrow">Pour qui ?</span>
+              <h2>Les motifs de consultation au cabinet et en visio</h2>
               <p>
-                Cliquez sur la thématique qui vous concerne pour découvrir comment se construit votre suivi
-                diététique au cabinet à {PRACTICE.city} ou en téléconsultation.
+                Cliquez sur ce qui correspond à votre situation pour voir comment on travaille ensemble.
               </p>
             </div>
 
@@ -288,7 +282,7 @@ export function App() {
                           <Icon size={19} />
                         </span>
                         <span className="motif-toggle-label">
-                          {isExpanded ? 'Réduire' : 'Détail'}
+                          {isExpanded ? 'Fermer' : 'Voir plus'}
                           {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                         </span>
                       </div>
@@ -309,7 +303,7 @@ export function App() {
                           className="btn btn-secondary btn-sm"
                           onClick={() => jumpToContactWithMotif(motif.bookingMotif)}
                         >
-                          En parler lors d’un bilan
+                          Me contacter à ce sujet
                         </button>
                       </div>
                     )}
@@ -320,20 +314,20 @@ export function App() {
           </div>
         </section>
 
-        {/* 4. MA MÉTHODE EN 3 ÉTAPES */}
-        <section id="methode" className="section">
+        {/* 4. DÉROULEMENT */}
+        <section id="deroulement" className="section">
           <div className="container">
             <div className="section-header reveal">
-              <span className="eyebrow">Ma méthode</span>
-              <h2>Un chemin clair, progressif et respectueux de votre rythme</h2>
+              <span className="eyebrow">Déroulement</span>
+              <h2>Comment se passent les consultations ?</h2>
               <p>
-                Pas de menu rigide imposé ni d’aliments diabolisés : nous construisons ensemble une organisation
-                alimentaire tenable sur le long terme, appuyée sur les recommandations scientifiques actuelles.
+                Pas de feuille de régime toute faite ni d’interdits. On avance étape par étape, à partir de votre
+                rythme et de ce que vous aimez manger.
               </p>
             </div>
 
             <div className="steps-grid">
-              {METHOD_STEPS.map((step) => (
+              {DEROULEMENT_STEPS.map((step) => (
                 <article key={step.number} className="step-card reveal">
                   <span className="step-number" aria-hidden="true">
                     {step.number}
@@ -347,17 +341,17 @@ export function App() {
           </div>
         </section>
 
-        {/* 5. PREUVE SOCIALE, CRÉDIBILITÉ & MUTUELLES */}
+        {/* 5. FORMATIONS, AVIS PATIENTS & MUTUELLES */}
         <section className="section section-sand" aria-labelledby="credibilite-heading">
           <div className="container">
             <div className="section-header reveal">
-              <span className="eyebrow">Crédibilité &amp; Retours patients</span>
-              <h2 id="credibilite-heading">Rigueur scientifique, formation continue et écoute humaine</h2>
+              <span className="eyebrow">Parcours &amp; retours patients</span>
+              <h2 id="credibilite-heading">Diplômes, formations et avis de patients</h2>
             </div>
 
             <div className="proof-grid">
               <div>
-                <h3 style={{ marginBottom: 18 }}>Diplômes &amp; certifications</h3>
+                <h3 style={{ marginBottom: 18 }}>Diplômes et formations</h3>
                 <ul className="credentials-list">
                   {CREDENTIALS.map((cred) => (
                     <li key={cred.title} className="credential-item reveal">
@@ -372,22 +366,22 @@ export function App() {
               </div>
 
               <div>
-                <h3 style={{ marginBottom: 18 }}>Avis de patients accompagnés</h3>
+                <h3 style={{ marginBottom: 18 }}>Avis patients</h3>
                 <div
                   className="reviews-carousel reveal"
                   role="region"
                   aria-roledescription="carrousel"
-                  aria-label="Avis patients vérifiés"
+                  aria-label="Avis patients"
                 >
                   <span className="eyebrow" style={{ marginBottom: 4 }}>
-                    Témoignage vérifié · {currentReview.modality}
+                    {currentReview.modality}
                   </span>
                   <blockquote className="review-quote">« {currentReview.quote} »</blockquote>
 
                   <div className="review-meta">
                     <div className="review-author">
                       <strong>{currentReview.author}</strong>
-                      <span>Suivi : {currentReview.context}</span>
+                      <span>{currentReview.context}</span>
                     </div>
                     <div className="carousel-controls">
                       <button
@@ -411,7 +405,7 @@ export function App() {
                     </div>
                   </div>
 
-                  <div className="carousel-dots" role="tablist" aria-label="Choisir un témoignage">
+                  <div className="carousel-dots" role="tablist" aria-label="Choisir un avis">
                     {PATIENT_REVIEWS.map((rev, idx) => (
                       <button
                         key={rev.id}
@@ -445,80 +439,27 @@ export function App() {
                 <ShieldCheck size={24} />
               </div>
               <div>
-                <h3>Remboursement par les mutuelles complémentaires</h3>
+                <h3>Remboursement par les mutuelles</h3>
                 <p>
-                  Les consultations de diététique en libéral ne sont <strong>pas remboursées par la Sécurité sociale</strong>{' '}
-                  (Assurance Maladie). Toutefois, la grande majorité des mutuelles proposent aujourd’hui un{' '}
-                  <strong>forfait diététique annuel ou par séance</strong> (souvent de 30 € à 200 €/an). Une facture
-                  nominative portant mon numéro RPPS ({PRACTICE.rpps}) vous est remise à la fin de chaque consultation
-                  pour une demande de remboursement en quelques clics.
+                  Les consultations de diététique ne sont <strong>pas remboursées par la Sécurité sociale</strong>,
+                  mais la plupart des mutuelles proposent un forfait annuel ou par séance (souvent entre 30 € et
+                  200 €/an). Je vous remets une facture avec mon numéro RPPS ({PRACTICE.rpps}) après chaque
+                  consultation pour l’envoyer facilement à votre mutuelle.
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 6. À PROPOS */}
-        <section id="a-propos" className="section section-surface">
-          <div className="container about-grid">
-            <figure className="about-photo-frame reveal" style={{ margin: 0 }}>
-              <img
-                src="/images/cabinet-consultation.jpg"
-                alt={`Intérieur lumineux du cabinet de diététique de ${PRACTICE.fullName} à ${PRACTICE.district}`}
-                loading="lazy"
-                decoding="async"
-                width={800}
-                height={600}
-              />
-              <figcaption className="about-photo-caption">
-                Le cabinet de consultation, {PRACTICE.streetAddress} ({PRACTICE.district}) — un lieu calme et
-                lumineux pensé pour échanger sereinement.
-              </figcaption>
-            </figure>
-
-            <div className="about-copy reveal">
-              <span className="eyebrow">À propos</span>
-              <h2>Une vision apaisée de la nutrition, loin des injonctions</h2>
-              <p>
-                Diététicienne-nutritionniste diplômée d’État, j’ai d’abord exercé en milieu hospitalier en
-                endocrinologie et gastro-entérologie avant d’ouvrir mon cabinet libéral à {PRACTICE.district}. Ces
-                années de pratique clinique m’ont convaincue d’une évidence : la nutrition ne fonctionne jamais dans
-                la contrainte ni la culpabilité.
-              </p>
-              <p>
-                Chaque personne arrive avec son histoire, sa culture culinaire, sa charge mentale et son budget.
-                Mon rôle consiste à traduire les données scientifiques les plus récentes en repères simples,
-                concrets et vivables au quotidien — afin que l’alimentation redevienne une source d’énergie et de
-                plaisir partagé.
-              </p>
-
-              <div className="values-row">
-                <div className="value-pillar">
-                  <strong>Science à jour</strong>
-                  <span>Recommandations HAS, ANSES et formation continue annuelle.</span>
-                </div>
-                <div className="value-pillar">
-                  <strong>Zéro jugement</strong>
-                  <span>Un espace confidentiel, bienveillant et respectueux de votre corps.</span>
-                </div>
-                <div className="value-pillar">
-                  <strong>Plaisir intact</strong>
-                  <span>Des repas savoureux compatibles avec vos sorties et votre famille.</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 7. CONSULTATIONS & TARIFS */}
-        <section id="tarifs" className="section">
+        {/* 6. CONSULTATIONS & TARIFS (avec Tarif étudiant, sans Duo) */}
+        <section id="tarifs" className="section section-surface">
           <div className="container">
             <div className="section-header reveal">
               <span className="eyebrow">Consultations &amp; Tarifs</span>
-              <h2>Des honoraires transparents, au cabinet à {PRACTICE.city} comme en visio</h2>
+              <h2>Tarifs au cabinet à {PRACTICE.city} et en visio</h2>
               <p>
-                Les tarifs et durées sont identiques au cabinet et en téléconsultation sécurisée. Aucune avance de
-                frais cachée : la facture nominative RPPS est remise à chaque séance.
+                Les durées et tarifs sont les mêmes au cabinet et en téléconsultation. Aucune ordonnance n’est
+                demandée pour consulter.
               </p>
             </div>
 
@@ -551,7 +492,7 @@ export function App() {
                     className={`btn ${formula.highlighted ? 'btn-secondary' : 'btn-primary'} btn-sm`}
                     style={{ width: '100%' }}
                   >
-                    Choisir cette formule
+                    Prendre rendez-vous
                   </a>
                 </article>
               ))}
@@ -560,45 +501,24 @@ export function App() {
             <div className="pricing-footnote reveal">
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 <Video size={17} color="var(--sage-deep)" aria-hidden="true" />
-                <strong>Téléconsultation partout en France :</strong> lien visio sécurisé envoyé par e-mail avant la
-                séance, sans logiciel à installer.
+                <strong>Téléconsultation :</strong> lien visio envoyé par e-mail avant la séance, rien à installer.
               </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <Users size={17} color="var(--sage-deep)" aria-hidden="true" />
-                Tarif réduit étudiants &amp; demandeurs d’emploi (-15 % sur justificatif).
+                <GraduationCap size={17} color="var(--sage-deep)" aria-hidden="true" />
+                Le tarif étudiant s’applique sur simple présentation de la carte étudiante en cours de validité.
               </span>
             </div>
           </div>
         </section>
 
-        {/* 8. ESPACE RESSOURCES & RECETTES */}
-        <ResourcesSection />
-
-        {/* 9. FAQ INTERACTIVE */}
-        <section id="faq" className="section section-surface">
-          <div className="container">
-            <div className="section-header reveal">
-              <span className="eyebrow">Questions fréquentes</span>
-              <h2>Tout savoir avant votre première consultation</h2>
-              <p>
-                Ordonnance, mutuelle, déroulement du bilan ou gestion d’un imprévu : retrouvez les réponses aux
-                questions les plus posées.
-              </p>
-            </div>
-
-            <FaqAccordion />
-          </div>
-        </section>
-
-        {/* 10. ACCÈS RAPIDE CABINET & HORAIRES + CARTE INTERACTIVE */}
+        {/* 7. ACCÈS CABINET & HORAIRES + CARTE INTERACTIVE */}
         <section id="acces" className="section section-sand">
           <div className="container">
             <div className="section-header reveal">
-              <span className="eyebrow">Accès cabinet &amp; horaires</span>
-              <h2>Consulter au cabinet à {PRACTICE.district}</h2>
+              <span className="eyebrow">Accès &amp; horaires</span>
+              <h2>Venir au cabinet à {PRACTICE.district}</h2>
               <p>
-                Facile d’accès en métro, bus ou vélo, le cabinet accueille les personnes à mobilité réduite
-                (accès PMR de plain-pied) ainsi que les poussettes.
+                Accessible facilement en métro, bus ou vélo, avec une entrée de plain-pied (normes PMR).
               </p>
             </div>
 
@@ -606,7 +526,7 @@ export function App() {
               <div className="access-info-card reveal">
                 <div>
                   <span className="eyebrow" style={{ marginBottom: 6 }}>
-                    Adresse du cabinet
+                    Adresse
                   </span>
                   <p className="access-address">
                     {PRACTICE.streetAddress}
@@ -642,6 +562,9 @@ export function App() {
                       ))}
                     </tbody>
                   </table>
+                  <p className="hours-flex-note">
+                    <strong>Horaires modulables sur demande :</strong> {PRACTICE.hoursFlexibilityNote.replace(/^Mes horaires sont modulables sur demande\s*:\s*/i, '')}
+                  </p>
                 </div>
               </div>
 
@@ -650,7 +573,7 @@ export function App() {
           </div>
         </section>
 
-        {/* 11. CONTACT & PRISE DE RDV */}
+        {/* 8. CONTACT & PRISE DE RDV */}
         <ContactSection
           preselectedMotif={preselectedMotif}
           preselectedModality={preselectedModality}
@@ -658,15 +581,14 @@ export function App() {
         />
       </main>
 
-      {/* FOOTER COMPLET CONFORME LÉGISLATION FRANÇAISE */}
+      {/* FOOTER CONFORME LÉGISLATION FRANÇAISE */}
       <footer className="site-footer">
         <div className="container">
           <div className="footer-grid">
             <div>
               <div className="footer-brand">{PRACTICE.fullName}</div>
               <p style={{ margin: '0 0 12px', fontSize: '0.9rem', maxWidth: 380 }}>
-                {PRACTICE.title} à {PRACTICE.district} et en téléconsultation partout en France. Accompagnement
-                nutritionnel scientifique, bienveillant et durable.
+                {PRACTICE.title} à {PRACTICE.district} et en visio partout en France.
               </p>
               <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--sand-accent)' }}>
                 N° RPPS / ADELI : {PRACTICE.rpps} · SIRET : {PRACTICE.siret}
@@ -676,12 +598,11 @@ export function App() {
             <div>
               <h4>Navigation</h4>
               <ul className="footer-links">
-                <li><a href="#pour-qui">Motifs de consultation</a></li>
-                <li><a href="#methode">Ma méthode en 3 étapes</a></li>
+                <li><a href="#pour-qui">Pour qui ?</a></li>
+                <li><a href="#deroulement">Déroulement</a></li>
                 <li><a href="#tarifs">Consultations &amp; Tarifs</a></li>
-                <li><a href="#ressources">Recettes &amp; Ressources</a></li>
-                <li><a href="#faq">Questions fréquentes</a></li>
-                <li><a href="#contact">Contact &amp; RDV</a></li>
+                <li><a href="#acces">Accès &amp; Horaires</a></li>
+                <li><a href="#contact">Me contacter</a></li>
               </ul>
             </div>
 
@@ -716,15 +637,14 @@ export function App() {
           <div className="footer-bottom">
             <span>
               © {new Date().getFullYear()} {PRACTICE.fullName} — Diététicienne-Nutritionniste à {PRACTICE.district}.
-              Tous droits réservés.
             </span>
-            <span>Les conseils délivrés sur ce site ne remplacent pas une consultation médicale.</span>
+            <span>Les informations présentes sur ce site ne remplacent pas un avis médical.</span>
           </div>
         </div>
       </footer>
 
-      {/* BARRE DE RDV FLOTTANTE SUR MOBILE */}
-      <div className="mobile-floating-bar" role="region" aria-label="Actions rapides de rendez-vous">
+      {/* BARRE FLOTTANTE MOBILE */}
+      <div className="mobile-floating-bar" role="region" aria-label="Actions rapides">
         <a
           href={PRACTICE.bookingUrl}
           target="_blank"
@@ -734,19 +654,19 @@ export function App() {
           <Calendar size={17} aria-hidden="true" />
           Prendre RDV
         </a>
-        <a href={PRACTICE.phoneHref} className="btn-call" aria-label={`Appeler le ${PRACTICE.phoneDisplay}`}>
-          <Phone size={16} aria-hidden="true" />
-          Appeler
+        <a href="#contact" className="btn-call">
+          <Mail size={16} aria-hidden="true" />
+          Me contacter
         </a>
       </div>
 
-      {/* BANDEAU COOKIES DISCRET */}
+      {/* BANDEAU COOKIES */}
       {cookieChoice === null && (
         <aside className="cookie-banner" role="region" aria-label="Préférences de cookies">
-          <h4>Respect de votre vie privée</h4>
+          <h4>Cookies et vie privée</h4>
           <p>
-            Ce site n’utilise aucun cookie publicitaire. Seuls les cookies essentiels (et le plan d’accès Google
-            Maps si vous l’autorisez) sont utilisés.
+            Aucun cookie publicitaire sur ce site. Seuls les cookies essentiels (et le plan d’accès Google Maps si
+            vous l’acceptez) sont utilisés.
           </p>
           <div className="cookie-actions">
             <button

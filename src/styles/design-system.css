@@ -1465,6 +1465,17 @@ h3 {
   color: var(--sage-deep);
 }
 
+.hours-flex-note {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sage-soft);
+  border-left: 3px solid var(--sage-deep);
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: var(--ink-primary);
+}
+
 .map-container-box {
   border-radius: var(--radius-lg);
   overflow: hidden;

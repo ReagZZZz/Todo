@@ -88,7 +88,7 @@ export function LegalModal({
             <div>
               <strong style={{ color: 'var(--ink-primary)' }}>Propriété intellectuelle</strong>
               <p style={{ margin: '4px 0 0' }}>
-                L’ensemble des textes, fiches conseils, recettes et éléments graphiques présents sur ce site sont la
+                L’ensemble des textes, photographies et éléments graphiques présents sur ce site sont la
                 propriété exclusive de {PRACTICE.fullName}. Toute reproduction sans autorisation préalable est
                 interdite.
               </p>

@@ -39,7 +39,7 @@ export function ContactSection({
     if (!rgpdConsent) {
       setFeedback({
         type: 'error',
-        text: 'Merci de cocher la case de consentement RGPD avant d’envoyer votre message.',
+        text: 'Merci de cocher la case de consentement avant d’envoyer votre message.',
       });
       return;
     }
@@ -63,12 +63,12 @@ export function ContactSection({
       if (!res.ok) {
         setFeedback({
           type: 'error',
-          text: data?.error || 'Une erreur est survenue lors de l’envoi. Vous pouvez aussi me joindre par téléphone.',
+          text: data?.error || 'Impossible d’envoyer le message pour le moment. Vous pouvez aussi m’appeler directement.',
         });
       } else {
         setFeedback({
           type: 'success',
-          text: data?.summary || 'Votre demande a bien été transmise. Je vous répondrai sous 24 à 48h ouvrées.',
+          text: data?.summary || 'Message bien reçu. Je vous réponds sous 24 à 48h ouvrées.',
         });
         setFullName('');
         setEmail('');
@@ -79,7 +79,7 @@ export function ContactSection({
     } catch {
       setFeedback({
         type: 'error',
-        text: 'Connexion momentanément indisponible. Vous pouvez appeler directement le cabinet ou réserver sur Doctolib.',
+        text: 'Connexion indisponible. Vous pouvez appeler le cabinet ou réserver directement sur Doctolib.',
       });
     } finally {
       setSubmitting(false);
@@ -90,21 +90,21 @@ export function ContactSection({
     <section id="contact" className="section">
       <div className="container">
         <div className="section-header reveal">
-          <span className="eyebrow">Contact &amp; Prise de rendez-vous</span>
-          <h2>Prenons le temps d’échanger sur vos besoins</h2>
+          <span className="eyebrow">Contact</span>
+          <h2>Me contacter ou prendre rendez-vous</h2>
           <p>
-            Réservez directement votre créneau en ligne en 1 minute, ou envoyez-moi une question préalable
-            sur le déroulement d’un bilan.
+            Une question avant de réserver, ou besoin d’un créneau en dehors des horaires affichés ? Écrivez-moi
+            ici ou appelez directement le cabinet.
           </p>
         </div>
 
         <div className="contact-grid">
           <aside className="contact-direct-card reveal">
             <div>
-              <h3>Réservation rapide en ligne</h3>
+              <h3>Prendre rendez-vous en ligne</h3>
               <p style={{ marginTop: 8 }}>
-                Accédez aux disponibilités en temps réel au cabinet ({PRACTICE.district}) ou en téléconsultation
-                partout en France.
+                Les créneaux au cabinet ({PRACTICE.district}) et en visio sont mis à jour en temps réel sur{' '}
+                {PRACTICE.bookingPlatform}.
               </p>
             </div>
 
@@ -116,7 +116,7 @@ export function ContactSection({
               style={{ width: '100%' }}
             >
               <Calendar size={18} aria-hidden="true" />
-              Prendre rendez-vous sur {PRACTICE.bookingPlatform}
+              Réserver sur {PRACTICE.bookingPlatform}
             </a>
 
             <div className="direct-links">
@@ -124,7 +124,7 @@ export function ContactSection({
                 <Phone size={18} aria-hidden="true" />
                 <span>
                   <strong style={{ display: 'block' }}>{PRACTICE.phoneDisplay}</strong>
-                  <small style={{ opacity: 0.8 }}>Ligne directe du cabinet (appel cliquable)</small>
+                  <small style={{ opacity: 0.8 }}>Laissez un message si je suis en consultation</small>
                 </span>
               </a>
               <a href={`mailto:${PRACTICE.email}`} className="direct-link-row">
@@ -139,14 +139,14 @@ export function ContactSection({
             <p style={{ fontSize: '0.82rem', opacity: 0.82, display: 'flex', gap: 8, alignItems: 'flex-start' }}>
               <ShieldCheck size={16} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
               <span>
-                Confidentialité médicale : merci de ne pas transmettre de résultats d’examens ou de données médicales
-                sensibles par formulaire ou e-mail non chiffré.
+                Merci de ne pas envoyer de résultats médicaux ou d’ordonnances par formulaire : nous les regarderons
+                ensemble en consultation.
               </span>
             </p>
           </aside>
 
           <form className="contact-form-card reveal" onSubmit={handleSubmit} noValidate>
-            <h3 style={{ marginBottom: 18 }}>Envoyer un message au cabinet</h3>
+            <h3 style={{ marginBottom: 18 }}>M’écrire un message</h3>
 
             {feedback && (
               <div
@@ -213,14 +213,14 @@ export function ContactSection({
                   onChange={(e) => setModality(e.target.value)}
                 >
                   <option value={`Au cabinet (${PRACTICE.district})`}>Au cabinet ({PRACTICE.district})</option>
-                  <option value="En téléconsultation (visio)">En téléconsultation (visio)</option>
-                  <option value="Peu m’importe / mixte">Peu m’importe / mixte</option>
+                  <option value="En visio">En visio</option>
+                  <option value="Peu importe">Peu importe</option>
                 </select>
               </div>
             </div>
 
             <div className="form-field">
-              <label htmlFor="contact-motif">Motif de votre demande *</label>
+              <label htmlFor="contact-motif">Sujet de votre demande *</label>
               <select
                 id="contact-motif"
                 name="motif"
@@ -232,7 +232,8 @@ export function ContactSection({
                     {m.bookingMotif}
                   </option>
                 ))}
-                <option value="Question générale / Mutuelle">Question générale / Mutuelle</option>
+                <option value="Demande de créneau sur mesure">Demande de créneau sur mesure</option>
+                <option value="Question sur le tarif étudiant / mutuelle">Question sur le tarif étudiant / mutuelle</option>
               </select>
             </div>
 
@@ -243,7 +244,7 @@ export function ContactSection({
                 name="message"
                 rows={4}
                 required
-                placeholder="Précisez en quelques lignes votre objectif ou vos disponibilités souhaitées (sans données médicales détaillées)."
+                placeholder="Dites-moi en quelques mots ce que vous recherchez ou les créneaux qui vous arrangent."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
               />
@@ -258,8 +259,8 @@ export function ContactSection({
                 required
               />
               <span>
-                J’accepte que les informations saisies soient utilisées uniquement par {PRACTICE.fullName} pour
-                répondre à ma demande de contact, conformément à la{' '}
+                J’accepte que mes coordonnées soient utilisées uniquement par {PRACTICE.fullName} pour répondre à
+                ma demande, conformément à la{' '}
                 <button
                   type="button"
                   onClick={onOpenPrivacy}
@@ -281,7 +282,7 @@ export function ContactSection({
 
             <button type="submit" className="btn btn-primary" disabled={submitting}>
               <Send size={16} aria-hidden="true" />
-              {submitting ? 'Envoi en cours…' : 'Envoyer ma demande'}
+              {submitting ? 'Envoi en cours…' : 'Envoyer mon message'}
             </button>
           </form>
         </div>
