@@ -1,27 +1,28 @@
 {
-  "name": "dietia-saas",
+  "name": "cabinet-dietetique-web5",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev -p 8080",
-    "build": "next build",
-    "start": "node server.mjs",
+    "dev": "vite",
+    "server": "node server.js --port=3001",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "node server.js",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "lucide-react": "^0.475.0",
-    "next": "14.2.25",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "recharts": "^2.15.1"
+    "@vis.gl/react-google-maps": "^1.5.5",
+    "express": "^5.1.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "@types/node": "^22.13.0",
-    "@types/react": "^18.3.18",
-    "@types/react-dom": "^18.3.5",
-    "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.49",
-    "tailwindcss": "^3.4.17",
-    "typescript": "^5.7.3"
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
   }
 }
