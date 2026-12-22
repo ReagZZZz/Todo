@@ -1,89 +1,108 @@
-# Diétia — Architecture Logicielle & Produit (Web App 5.0)
+# Le site du cabinet et Diétia
 
-Application SaaS e-santé conçue pour les **diététiciens-nutritionnistes en libéral en France** (cabinet physique, téléconsultation ou exercice mixte), avec **Portail Patient** sécurisé et **Copilote IA à validation praticien obligatoire**.
+Un seul site, servi par un seul Worker Cloudflare (`dietia`).
 
----
+| Adresse | Ce qu'on y trouve | Qui entre |
+| --- | --- | --- |
+| `/` | La vitrine : consultations, tarifs, plan, formulaire | tout le monde |
+| `/mentions-legales`, `/confidentialite` | Les textes obligatoires | tout le monde |
+| `/gestion` | Diétia : agenda, dossiers, plans, honoraires, messages | mot de passe et code du téléphone |
 
-## 1. Arborescence des écrans
+## Où sont les données
 
-```text
-/ (Espace Praticien — Shell persistent avec barre latérale, raccourcis clavier, Cmd+K et Copilote IA)
-├── / (Ma journée — Tableau de bord)
-│   ├── Rendez-vous du jour (présentiel / visio, accès direct dossier & démarrage consultation)
-│   ├── Tâches prioritaires (bilans à envoyer, factures impayées, messages patients)
-│   ├── Alertes de suivi (patients inactifs > 30 jours, rappels automatisés)
-│   └── Indicateurs rapides du mois (consultations, CA encaissé sans TVA, taux de présence)
-│
-├── /patients (CRM Santé — Liste des patients)
-│   ├── Recherche instantanée, filtres par statut (Actif, À relancer >30j, Nouveau, Archivé), motif, téléconsultation
-│   ├── Création rapide de patient avec consentement RGPD
-│   └── /patients/[id] (Fiche Patient complète — 0 clic superflu)
-│       ├── En-tête clinique (état civil, allergènes critiques en alerte, dernier poids/IMC, bouton Copilote IA & Nouvelle note)
-│       ├── Onglet 1 : Bilan & Antécédents (état civil, pathologies, bilans biologiques, allergies/intolérances, objectifs SMART)
-│       ├── Onglet 2 : Suivi & Mesures (graphiques interactifs Poids / IMC / Masse grasse & maigre / Tour de taille + journal de consultation local-first à sauvegarde automatique instantanée)
-│       ├── Onglet 3 : Plans & Conseils (plans assignés, journées types, fiches pédagogiques envoyées, accès éditeur Ciqual)
-│       └── Onglet 4 : Facturation (notes d'honoraires exonérées de TVA — Art. 261-4-1° CGI, statuts de paiement, relances, export PDF/CSV)
-│
-├── /agenda (Agenda & Prise de rendez-vous)
-│   ├── Vue semaine / jour (créneaux présentiel & visio, code couleur par type : Bilan initial, Suivi, Couple/Famille)
-│   ├── Gestion des absences (no-show), annulations et rappels automatiques (Email / SMS J-2 & H-2)
-│   └── Création / modification rapide de créneau
-│
-├── /plans (Bibliothèque & Éditeur de Plans Alimentaires — Base Ciqual)
-│   ├── Bibliothèque de modèles (journées types, menus hebdomadaires, recettes, fiches conseils) avec duplication 1-clic
-│   ├── Éditeur de plan alimentaire interactif :
-│   │   ├── Recherche Ciqual intégrée (kcal, protéines, glucides, lipides, fibres, fer, calcium, vit. D, oméga-3)
-│   │   ├── Ajustement instantané des portions (grammes / unités) avec recalcul temps réel vs objectifs patient
-│   │   └── Prévisualisation & Export PDF imprimable brandé au logo, RPPS/ADELI et coordonnées du praticien
-│
-├── /facturation (Facturation & Comptabilité BNC / Micro-entreprise)
-│   ├── Registre des notes d'honoraires conformes (mention légale Art. 261-4-1° du CGI, sans TVA)
-│   ├── Suivi des paiements (CB, virement, espèces, chèque, mutuelle), relances impayés
-│   └── Export comptable CSV (livre des recettes BNC / micro-BNC) & impression PDF
-│
-├── /automatisations (Automatisations & Suivi inter-consultations)
-│   ├── Scénarios programmables : Questionnaire pré-consultation (J-3), Bilan intermédiaire (J+15), Enquête de satisfaction (M+2), Alerte inactivité (>30j)
-│   └── Journal des envois automatiques et taux de réponse
-│
-├── /portail-patient (Aperçu interactif mobile-first du Portail Patient)
-│   ├── Mes menus du jour & Liste de courses générée automatiquement
-│   ├── Fiches conseils personnalisées & Journal alimentaire (texte + photo)
-│   ├── Suivi quotidien Hydratation (ml) & Sommeil (heures / qualité)
-│   └── Messagerie asynchrone sécurisée avec affichage des horaires de disponibilité du praticien
-│
-└── /conformite (Conformité RGPD, Hébergement HDS & Sécurité 2FA)
-    ├── État de conformité HDS / RGPD, gestion de l'authentification forte (2FA TOTP praticien)
-    ├── Registre des consentements patients & traçabilité des accès (audit log immuable)
-    └── Export portable (JSON/PDF) et droit à l'effacement / anonymisation à la demande
+| Quoi | Où |
+| --- | --- |
+| Dossiers, rendez-vous, plans, honoraires | Dans **un seul navigateur, sur un seul ordinateur**, chiffrés. Ils ne sont jamais envoyés au serveur. |
+| Messages du formulaire | Sur le serveur, dans l'Union européenne, chiffrés. Effacés après douze mois. |
+| Mot de passe, clé du téléphone, codes de secours, sessions | Au même endroit, en empreintes ou chiffrés. |
+| Journal des accès | Au même endroit, en clair : dates, gestes, type de navigateur. Aucune adresse IP. |
 
-Panneaux transversaux globaux :
-- Barre de commande rapide (Cmd+K / Ctrl+K) : saut instantané vers un patient, une vue ou une action rapide
-- Panneau latéral Copilote IA (v5.0) : Synthèse de consultation (notes brutes / dictée vocale), Adaptation de menu, Rédaction de fiche pédagogique — avec garde-fou strict de validation praticien obligatoire
+Ce que cela implique :
+
+- Sur un autre ordinateur, ou dans un autre navigateur, Diétia s'ouvre vide. On y apporte ses dossiers avec une sauvegarde.
+- Effacer les données du navigateur efface les dossiers. Seule une sauvegarde les fait revenir.
+- Aucun hébergement de dossiers en ligne n'est prévu. Pour en ajouter un, il faudrait un hébergeur certifié « données de santé » (article L. 1111-8 du Code de la santé publique).
+
+## Mettre en service
+
+1. **Vérifier l'identité** dans `src/cabinet/practice.ts` : nom, RPPS, SIRET, adresse, téléphone, e-mail, horaires, tarifs, diplômes. Remplir `bookingUrl` (la fiche de réservation en ligne) et `mediator` (le médiateur de la consommation, obligatoire).
+2. **Envoyer sur `main`.** Cloudflare construit et publie le site. La vitrine marche tout de suite. `/gestion` reste fermée et le formulaire invite à téléphoner, tant que l'étape 3 n'est pas faite.
+3. **Poser les deux secrets.** Depuis un terminal :
+
+   ```
+   npx wrangler login
+   npm run secrets
+   ```
+
+   Ou sans terminal relié à Cloudflare : `npm run secrets -- --afficher`, puis, dans le tableau de bord Cloudflare, Workers & Pages → `dietia` → Settings → Variables and Secrets → Add. Choisir le type « Secret », ajouter `GESTION_MASTER_KEY` et `GESTION_SETUP_CODE`, puis Deploy.
+4. **Ranger la clé maîtresse** dans un gestionnaire de mots de passe. Si elle est perdue ou remplacée, ni les dossiers, ni leurs sauvegardes, ni les messages ne se rouvrent.
+5. **Ouvrir `/gestion`** : saisir le code d'installation, scanner le carré avec une application d'authentification, choisir un mot de passe, imprimer les huit codes de secours.
+
+## Au quotidien
+
+**Sauvegarder.** Coffre → « Télécharger une sauvegarde ». Le fichier est chiffré et ne s'ouvre que dans Diétia, avec la même clé maîtresse. Le garder ailleurs que sur l'ordinateur du cabinet.
+
+**Téléphone oublié.** Sur la page de connexion, « Je n'ai pas mon téléphone », puis un code de secours.
+
+**Téléphone changé ou mot de passe perdu.** `npm run secrets` pose un nouveau code d'installation, sans toucher à la clé maîtresse. `/gestion` propose alors de refaire l'étape 5. Les dossiers et les messages restent.
+
+**Changer d'adresse, par exemple pour un nom de domaine.** Le navigateur range les dossiers par adresse de site : à la nouvelle, Diétia paraîtra vide.
+
+1. À l'ancienne adresse, télécharger une sauvegarde.
+2. Rattacher le domaine au Worker, corriger `siteUrl` dans `src/cabinet/practice.ts`, publier.
+3. À la nouvelle adresse, se connecter puis choisir « J'ai une sauvegarde ».
+
+## Où changer quoi
+
+| Pour changer | Fichier |
+| --- | --- |
+| Identité, horaires, tarifs, sujets du formulaire | `src/cabinet/practice.ts` |
+| Textes de la vitrine | `src/site/Home.tsx`, `src/site/Legal.tsx` |
+| La semaine de repas de l'accueil | `src/cabinet/week.ts` |
+| Couleurs et caractères | `src/styles/tokens.css` |
+| Aliments et valeurs nutritionnelles | `src/gestion/model/foods.ts` |
+| Plan du quartier, après un déménagement | `coordinates` dans `practice.ts`, puis `npm run map`. Le texte « Venir » est dans `src/site/Home.tsx`. |
+| Durée des sessions, blocage après des échecs | `src/worker/policy.ts` et `src/gestion/session/rules.ts` |
+| En-têtes de sécurité | `public/_headers` (vitrine), `src/worker/headers.ts` (le reste) |
+
+## Ce que la sécurité couvre
+
+- **Diétia n'a pas d'adresse publique.** Son code est embarqué dans le Worker, qui ne l'envoie qu'à une session ouverte.
+- **Deux preuves pour entrer** : le mot de passe et un code à usage unique du téléphone. Cinq échecs bloquent quinze minutes, puis le double à chaque série, jusqu'à vingt-quatre heures.
+- **Une session se ferme** après trente minutes sans activité, et au bout de dix heures dans tous les cas.
+- **Aucun service extérieur**, ni sur la vitrine ni dans Diétia. Le navigateur a l'ordre de refuser tout script, style ou image venu d'ailleurs, et tout script écrit dans la page.
+- **Le serveur n'accepte d'écriture que depuis le site lui-même**, avec une taille, un format et une cadence limités.
+- **Les adresses de prévisualisation de Cloudflare sont coupées** (`preview_urls`) : elles gardaient en ligne l'ancienne version, qui s'ouvrait sans mot de passe.
+
+## Ce qu'elle ne couvre pas
+
+- **Un ordinateur piraté, ou laissé ouvert pendant une session.** Verrouiller l'écran en quittant le bureau.
+- **Les comptes Cloudflare et GitHub.** Qui les tient peut modifier le site, lire les messages et rouvrir l'installation. Y activer la double authentification.
+- **Cloudflare lui-même**, qui garde la clé maîtresse dans les secrets du Worker. Le chiffrement protège d'une copie de la base, pas de l'hébergeur.
+- **La perte de l'ordinateur sans sauvegarde.**
+
+## Comment c'est construit
+
+`scripts/build.mjs` fabrique deux moitiés étanches : `dist/`, que tout le monde peut lire, et `build/private.js`, qui contient Diétia et que seul le Worker peut servir.
+
+| Dossier | Rôle |
+| --- | --- |
+| `src/cabinet/` | Ce que la vitrine, Diétia et le serveur savent en commun du cabinet |
+| `src/site/` | La vitrine, écrite en HTML une fois pour toutes. Elle fonctionne sans JavaScript. |
+| `src/access/` | Les pages devant Diétia : connexion, installation, fermeture |
+| `src/gestion/` | Diétia. Les règles sont dans `model/`, le coffre chiffré dans `store/`. |
+| `src/worker/` | Le serveur. `index.ts` trie les demandes, `vault.ts` garde le compte, les sessions et les messages. |
+| `database/schema.sql` | Un brouillon PostgreSQL de la première version. Rien ne l'utilise. |
+
+## Commandes
+
+Il faut Node 22.19 ou plus récent. Les versions des dépendances sont figées dans `bun.lock` : `npx bun install --frozen-lockfile`.
+
 ```
-
----
-
-## 2. Flux utilisateur principal (Parcours Consultation)
-
-```mermaid
-flowchart LR
-    A["Authentification Praticien (SSO + 2FA TOTP)"] --> B["Tableau de bord Ma journée"]
-    B -->|"1 clic sur RDV ou Cmd+K"| C["Fiche Patient (Bilan & Courbes)"]
-    C --> D["Prise de notes temps réel (auto-save local-first)"]
-    D -->|"Bouton Copilote IA"| E["Brouillon CR structuré / Fiche conseil"]
-    E -->|"Validation explicite praticien"| F["Publication Dossier + Portail Patient"]
-    C --> G["Éditeur Plan Ciqual (Ajustement portions)"]
-    G -->|"Export PDF brandé + Partage"| F
-    F --> H["Note d'honoraires (Art. 261-4-1° CGI)"]
-    H --> I["Automatisations J+15 & Journal Patient"]
+npm run secrets -- --local   une fois, avant le premier npm run dev
+npm run dev                  le site complet, sur http://localhost:8787
+npm run build                construit dist/ et build/
+npm run typecheck            vérifie les types
+npm test                     les règles et les calculs
+npm run test:worker          le vrai Worker, sur une base vide (après npm run build)
 ```
-
----
-
-## 3. Architecture Technique & Sécurité e-Santé (Production HDS)
-
-- **Frontend** : Next.js (App Router, TypeScript strict), Tailwind CSS, Recharts, Lucide Icons, architecture **local-first** (persistance locale immédiate + synchronisation API temps réel avec gestion hors-ligne et indicateur de sauvegarde instantanée).
-- **Base de données** : PostgreSQL 16 (voir [`database/schema.sql`](./database/schema.sql)) avec Row-Level Security (RLS) stricte par `practitioner_id`, chiffrement au repos (AES-256) et en transit (TLS 1.3), hébergement certifié **HDS** en production (ex. SecNumCloud / hébergeur HDS agréé en France).
-- **Authentification** : Session sécurisée + **2FA obligatoire (TOTP / WebAuthn)** pour le praticien ; lien magique / OTP à durée limitée pour le portail patient.
-- **Traçabilité & RGPD** : Table `audit_logs` en écriture seule (append-only) enregistrant chaque consultation, export ou suppression de dossier médical ; gestion explicite des consentements versionnés.
-- **Garde-fou IA (v5.0)** : Toutes les générations IA transitent par un statut `draft` non visible du patient et portent un bandeau de responsabilité clinique ; la publication requiert une action explicite de relecture et validation par le diététicien.

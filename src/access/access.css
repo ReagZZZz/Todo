@@ -1,0 +1,125 @@
+@import '../styles/tokens.css';
+@import '../styles/controls.css';
+
+/* La porte de Diétia : une feuille blanche posée sur la nappe. */
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  min-height: 100vh;
+  /* La feuille couvre exactement trois carreaux (504 px) : ses bords tombent sur les raies. */
+  background: url('/nappe.svg') calc(50% - 18px) 0;
+}
+
+.porte {
+  width: min(504px, 100% - 32px);
+  margin: 36px auto;
+  padding: 2rem clamp(1.25rem, 6vw, 2.75rem) 1.75rem;
+  background: var(--fond);
+}
+@media (min-height: 50rem) and (min-width: 34rem) {
+  .porte {
+    margin-top: 176px;
+  }
+}
+@media (max-width: 33.49rem) {
+  body {
+    background-position-x: -20px;
+  }
+}
+
+.porte-nom {
+  margin-bottom: 1.5rem;
+  font: 900 1.375rem/1 var(--titre);
+  color: var(--radis);
+}
+.porte h1 {
+  font-size: clamp(2rem, 7vw, 2.6rem);
+  font-weight: 800;
+}
+.porte h1:focus {
+  outline: none;
+}
+.porte h1 + p {
+  margin-top: 0.8rem;
+}
+.porte form h1 + p {
+  margin-top: -0.3rem;
+}
+.porte form {
+  display: grid;
+  justify-items: start;
+  gap: 1.15rem;
+}
+.porte h1 + form,
+.porte noscript + form {
+  margin-top: 1.5rem;
+}
+.porte :is([hidden]) {
+  display: none;
+}
+.champ {
+  width: 100%;
+}
+.chiffres {
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.porte-erreur:empty {
+  display: none;
+}
+code {
+  font: 700 0.95em/1.4 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+.porte-pied {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--encre);
+  font-size: 0.9375rem;
+}
+
+#qr svg {
+  display: block;
+  width: 13rem;
+  border: 2px solid var(--encre);
+}
+.porte-cle {
+  font-size: 0.9375rem;
+}
+#etape-secours > * + * {
+  margin-top: 1.15rem;
+}
+#codes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1.5rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--beurre);
+  list-style: none;
+}
+#codes li {
+  font: 700 1.125rem/2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  white-space: nowrap;
+}
+.porte-actions {
+  display: flex;
+  gap: 1.5rem;
+}
+
+@media print {
+  body {
+    background: none;
+  }
+  .porte {
+    margin: 0;
+  }
+  .porte-actions,
+  .porte .champ,
+  .porte .bouton,
+  .porte-pied {
+    display: none;
+  }
+}

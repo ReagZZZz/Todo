@@ -1,19 +1,35 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "dietia",
+  "main": "src/worker/index.ts",
   "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  // Une adresse de prévisualisation garde en ligne une ancienne version du site,
+  // donc aussi celles où Diétia s'ouvrait sans mot de passe.
+  "preview_urls": false,
   "assets": {
-    "directory": "./out",
-    "not_found_handling": "404-page"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Tout ce qui est privé passe par le Worker. Le reste est servi sans exécuter de code.
+    "run_worker_first": ["/api", "/api/*", "/gestion", "/gestion/*"]
   },
+  "durable_objects": {
+    "bindings": [{ "name": "VAULT", "class_name": "Vault" }]
+  },
+  // Oblige Cloudflare à garder le coffre dans l'Union européenne. À ne plus changer après la
+  // mise en ligne : une autre valeur désigne un autre coffre, donc un coffre vide.
+  "vars": { "DATA_JURISDICTION": "eu" },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Vault"] }],
+  "ratelimits": [
+    { "name": "LIMIT_ACCESS", "namespace_id": "6901", "simple": { "limit": 10, "period": 60 } },
+    { "name": "LIMIT_CONTACT", "namespace_id": "6902", "simple": { "limit": 5, "period": 60 } }
+  ],
+  // Les journaux gardent les erreurs, pas les requêtes : celles-ci contiennent des adresses IP.
   "observability": {
     "enabled": true,
-    "logs": {
-      "enabled": true,
-      "invocation_logs": true
-    },
-    "traces": {
-      "enabled": true
-    }
+    "logs": { "enabled": true, "invocation_logs": false }
   }
 }
