@@ -30,19 +30,19 @@ Ce que cela implique :
 3. **Poser les deux secrets.** Depuis un terminal :
 
    ```
-   npx wrangler login
+   npx wrangler login --device
    npm run secrets
    ```
 
    Ou sans terminal relié à Cloudflare : `npm run secrets -- --afficher`, puis, dans le tableau de bord Cloudflare, Workers & Pages → `dietia` → Settings → Variables and Secrets → Add. Choisir le type « Secret », ajouter `GESTION_MASTER_KEY` et `GESTION_SETUP_CODE`, puis Deploy.
 4. **Ranger la clé maîtresse** dans un gestionnaire de mots de passe. Si elle est perdue ou remplacée, ni les dossiers, ni leurs sauvegardes, ni les messages ne se rouvrent.
-5. **Ouvrir `/gestion`** : saisir le code d'installation, scanner le carré avec une application d'authentification, choisir un mot de passe, imprimer les huit codes de secours.
+5. **Ouvrir `/gestion`** : saisir le code d'installation, scanner le code avec une application d'authentification, choisir un mot de passe, imprimer les huit codes de secours.
 
 ## Au quotidien
 
-**Sauvegarder.** Coffre → « Télécharger une sauvegarde ». Le fichier est chiffré et ne s'ouvre que dans Diétia, avec la même clé maîtresse. Le garder ailleurs que sur l'ordinateur du cabinet.
+**Sauvegarder.** Sécurité → « Télécharger une sauvegarde ». Le fichier est chiffré et ne s'ouvre que dans Diétia, avec la même clé maîtresse. Le garder ailleurs que sur l'ordinateur du cabinet.
 
-**Téléphone oublié.** Sur la page de connexion, « Je n'ai pas mon téléphone », puis un code de secours.
+**Téléphone oublié.** Sur la page de connexion, « Utiliser un code de secours ».
 
 **Téléphone changé ou mot de passe perdu.** `npm run secrets` pose un nouveau code d'installation, sans toucher à la clé maîtresse. `/gestion` propose alors de refaire l'étape 5. Les dossiers et les messages restent.
 
@@ -50,7 +50,7 @@ Ce que cela implique :
 
 1. À l'ancienne adresse, télécharger une sauvegarde.
 2. Rattacher le domaine au Worker, corriger `siteUrl` dans `src/cabinet/practice.ts`, publier.
-3. À la nouvelle adresse, se connecter puis choisir « J'ai une sauvegarde ».
+3. À la nouvelle adresse, se connecter puis choisir « Restaurer une sauvegarde ».
 
 ## Où changer quoi
 
@@ -58,10 +58,12 @@ Ce que cela implique :
 | --- | --- |
 | Identité, horaires, tarifs, sujets du formulaire | `src/cabinet/practice.ts` |
 | Textes de la vitrine | `src/site/Home.tsx`, `src/site/Legal.tsx` |
-| La semaine de repas de l'accueil | `src/cabinet/week.ts` |
+| Motifs de consultation | `src/cabinet/reasons.ts` |
+| Photo de l'accueil | `public/images/` : deux largeurs, 1200 et 720 pixels. Crédit dans `src/site/Legal.tsx`. |
+| Icône, image des liens partagés | `public/icon.svg`, `public/icon-180.png` et `public/partage.jpg` |
 | Couleurs et caractères | `src/styles/tokens.css` |
 | Aliments et valeurs nutritionnelles | `src/gestion/model/foods.ts` |
-| Plan du quartier, après un déménagement | `coordinates` dans `practice.ts`, puis `npm run map`. Le texte « Venir » est dans `src/site/Home.tsx`. |
+| Plan du quartier, après un déménagement | `coordinates` dans `practice.ts`, puis `npm run map`. Le texte « Accès au cabinet » est dans `src/site/Home.tsx`. |
 | Durée des sessions, blocage après des échecs | `src/worker/policy.ts` et `src/gestion/session/rules.ts` |
 | En-têtes de sécurité | `public/_headers` (vitrine), `src/worker/headers.ts` (le reste) |
 

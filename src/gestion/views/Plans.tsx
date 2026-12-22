@@ -52,7 +52,7 @@ function PlanList() {
             <th scope="row">
               <a href={`#plans/${plan.id}`}>{plan.title}</a>
             </th>
-            <td data-label="Pour">{who ? (plan.patientId ? names.get(plan.patientId) : <span className="discret">personne encore</span>) : plan.tags.join(', ')}</td>
+            <td data-label="Pour">{who ? (plan.patientId ? names.get(plan.patientId) : <span className="discret">non attribué</span>) : plan.tags.join(', ')}</td>
             <td data-label="Saison">{plan.season}</td>
             <td data-label="Énergie" className="nombre">
               {decimal(Math.round(totals(plan.slots.flatMap((slot) => slot.items)).kcal))} kcal
@@ -73,7 +73,7 @@ function PlanList() {
           Nouveau plan
         </button>
       </div>
-      {others.length > 0 ? table(others, true) : <p>Aucun plan pour l’instant. Partez d’une page blanche ou d’un modèle.</p>}
+      {others.length > 0 ? table(others, true) : <p>Aucun plan pour l’instant. Créez-en un, ou partez d’un modèle.</p>}
       {templates.length > 0 && (
         <section className="espace">
           <h2>Modèles</h2>
@@ -139,8 +139,8 @@ function PlanEditor({ plan }: { plan: Plan }) {
             <Field label="Pour">
               {(id) => (
                 <select id={id} value={plan.template ? 'modele' : (plan.patientId ?? '')} onChange={(event) => save(event.target.value === 'modele' ? { template: true, patientId: undefined, visible: false } : { template: false, patientId: event.target.value || undefined, visible: !!event.target.value && plan.visible })}>
-                  <option value="">Personne encore</option>
-                  <option value="modele">Modèle à réutiliser</option>
+                  <option value="">Non attribué</option>
+                  <option value="modele">Modèle réutilisable</option>
                   {people.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.lastName} {p.firstName}
@@ -171,7 +171,7 @@ function PlanEditor({ plan }: { plan: Plan }) {
                 </select>
               )}
             </Field>
-            <Field label="Mot d’introduction" optional className="large">
+            <Field label="Introduction" optional className="large">
               {(id) => <textarea id={id} rows={2} value={plan.description} onChange={(event) => save({ description: event.target.value })} />}
             </Field>
             {patient && (
@@ -182,7 +182,7 @@ function PlanEditor({ plan }: { plan: Plan }) {
           </div>
           {avoid.length > 0 && (
             <p className="eviter">
-              <strong>À éviter</strong> {avoid.join(', ')}
+              <strong>Allergies et intolérances</strong> {avoid.join(', ')}
             </p>
           )}
 
@@ -202,9 +202,7 @@ function MealBlock({ slot, avoid, onItems, onNotes }: { slot: Meal; avoid: strin
   const setGrams = (id: string, grams: number) => onItems(slot.items.map((item) => (item.id === id ? { ...item, grams: Math.min(2000, Math.max(0, grams)) } : item)));
   return (
     <section className="repas-bloc" aria-label={slot.label}>
-      <h2>
-        <span>{slot.label}</span>
-      </h2>
+      <h2>{slot.label}</h2>
       <table className="tableau serre">
         <tbody>
           {slot.items.map((item) => {
@@ -214,7 +212,7 @@ function MealBlock({ slot, avoid, onItems, onNotes }: { slot: Meal; avoid: strin
               <tr key={item.id}>
                 <th scope="row">
                   {food.name}
-                  {isExcluded(food, avoid) && <strong className="accent"> à éviter</strong>}
+                  {isExcluded(food, avoid) && <strong className="alerte"> à éviter</strong>}
                   <span className="discret">{item.grams === food.defaultPortionG ? food.portionHint : `repère : ${food.portionHint}`}</span>
                 </th>
                 <td className="grammes">
@@ -278,8 +276,8 @@ function Intake({ plan, patient }: { plan: Plan; patient?: Patient }) {
   ];
   return (
     <aside className="apports" aria-label="Apports de la journée">
-      <h2>Sur la journée</h2>
-      <p className="aide">{patient ? `Comparé aux repères de ${patient.firstName}.` : 'Comparé à des repères courants, faute de patient.'}</p>
+      <h2>Apports de la journée</h2>
+      <p className="aide">{patient ? `Comparés aux repères de ${patient.firstName}.` : 'Comparés à des repères courants : ce plan n’est pas attribué.'}</p>
       <table>
         <tbody>
           {lines.map(([label, value, target, unit]) => {
@@ -300,7 +298,7 @@ function Intake({ plan, patient }: { plan: Plan; patient?: Patient }) {
         </tbody>
       </table>
       <p>
-        L’énergie vient à {p} % des protéines, {c} % des glucides et {f} % des lipides.
+        Répartition de l’énergie : protéines {p} %, glucides {c} %, lipides {f} %.
       </p>
       <button type="button" className="lien" aria-expanded={micros} onClick={() => setMicros(!micros)}>
         {micros ? 'Masquer' : 'Voir'} le fer, le calcium, la vitamine D et les oméga-3
@@ -325,7 +323,7 @@ function Intake({ plan, patient }: { plan: Plan; patient?: Patient }) {
           </div>
         </dl>
       )}
-      <p className="aide">Calcul fait sur 34 aliments repris de la table Ciqual. Un ordre de grandeur, pas une mesure.</p>
+      <p className="aide">Calcul sur 34 aliments repris de la table Ciqual. Valeurs indicatives.</p>
     </aside>
   );
 }

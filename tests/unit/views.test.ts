@@ -77,10 +77,10 @@ describe('la phrase du jour', () => {
     assert.equal(daySummary(day, at('08:00')), 'Deux rendez-vous, le premier à 9 h 30.');
     assert.equal(daySummary(day, at('10:00')), 'Deux rendez-vous, le prochain à 16 h.');
     assert.equal(daySummary(day, at('16:10')), 'Deux rendez-vous, le dernier est en cours.');
-    assert.equal(daySummary(day, at('16:40')), 'Deux rendez-vous, la journée est faite.');
+    assert.equal(daySummary(day, at('16:40')), 'Deux rendez-vous, journée terminée.');
   });
   test('un rendez-vous manqué ne compte pas comme le prochain', () => {
-    assert.equal(daySummary([visit('a', '09:30', '10:10', { status: 'NO_SHOW' })], at('09:00')), 'Un rendez-vous, la journée est faite.');
+    assert.equal(daySummary([visit('a', '09:30', '10:10', { status: 'NO_SHOW' })], at('09:00')), 'Un rendez-vous, journée terminée.');
   });
 });
 

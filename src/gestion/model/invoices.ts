@@ -1,6 +1,8 @@
 import type { Day, Invoice, PaymentMethod } from './types.ts';
 
 export const METHODS: Record<PaymentMethod, string> = { CB: 'Carte', VIREMENT: 'Virement', ESPECES: 'Espèces', CHEQUE: 'Chèque' };
+/** « Payée par carte », « Payée en espèces ». */
+export const PAID_BY: Record<PaymentMethod, string> = { CB: 'par carte', VIREMENT: 'par virement', ESPECES: 'en espèces', CHEQUE: 'par chèque' };
 
 /** Numérotation continue, une série par année : le plus grand numéro déjà émis, plus un. */
 export function nextInvoiceNumber(invoices: Invoice[], day: Day): string {

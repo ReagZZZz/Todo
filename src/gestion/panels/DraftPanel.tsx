@@ -81,7 +81,7 @@ export function DraftPanel({ patientId: wanted = '', mode: wantedMode = 'compte-
 
   return (
     <Dialog title="Rédiger" onClose={onClose} size="large">
-      <p className="aide">Diétia recopie ce qui est au dossier dans une trame. Elle n’invente rien : ce qui manque est marqué « {TO_FILL} ».</p>
+      <p className="aide">La trame reprend les informations du dossier. Ce qui manque est marqué « {TO_FILL} ».</p>
       <Choice legend="Que voulez-vous écrire ?" options={MODES} value={mode} onChange={(next) => reset({ mode: next })} />
 
       <div className="grille-champs">
@@ -115,7 +115,7 @@ export function DraftPanel({ patientId: wanted = '', mode: wantedMode = 'compte-
             <Field label="Souhaits" optional className="large">
               {(id) => <input id={id} value={wishes} maxLength={200} onChange={(event) => setWishes(event.target.value)} />}
             </Field>
-            {patient && !plan && <p className="attention large">{fullName(patient)} n’a pas encore de plan : commencez par là.</p>}
+            {patient && !plan && <p className="attention large">{fullName(patient)} n’a pas encore de plan alimentaire. Créez-en un d’abord.</p>}
           </>
         )}
         {mode === 'fiche' && (
@@ -164,7 +164,7 @@ export function DraftPanel({ patientId: wanted = '', mode: wantedMode = 'compte-
                 <input type="checkbox" checked={read} onChange={(event) => setRead(event.target.checked)} /> J’ai tout relu
               </label>
               <label className="case">
-                <input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} /> À mettre dans le livret {patient ? `de ${patient.firstName}` : 'des patients'}
+                <input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} /> Ajouter au livret {patient ? `de ${patient.firstName}` : 'des patients'}
               </label>
             </div>
           )}
@@ -174,7 +174,7 @@ export function DraftPanel({ patientId: wanted = '', mode: wantedMode = 'compte-
             </button>
             {mode === 'compte-rendu' && (
               <button type="button" className="lien" onClick={() => saveReport(false)}>
-                Garder le brouillon
+                Enregistrer le brouillon
               </button>
             )}
             <Sure label="Repartir de la trame" sure="Oui, effacer ce texte" onSure={prepare} />

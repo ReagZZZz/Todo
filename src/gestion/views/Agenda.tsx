@@ -36,13 +36,13 @@ export function AgendaView() {
         <div className="tete-actions">
           <div className="semaines">
             <button type="button" onClick={() => setMonday(addDays(monday, -7))}>
-              Avant
+              Précédente
             </button>
             <button type="button" aria-pressed={monday === weekStart(day)} onClick={() => setMonday(weekStart(day))}>
               Cette semaine
             </button>
             <button type="button" onClick={() => setMonday(addDays(monday, 7))}>
-              Après
+              Suivante
             </button>
           </div>
           <button type="button" className="bouton" onClick={() => open({ kind: 'rendez-vous', date: days.includes(day) ? day : monday })}>
@@ -87,7 +87,7 @@ export function AgendaView() {
         })}
       </div>
       <p className="legende">
-        <span data-lieu="cabinet">Au cabinet</span> <span data-lieu="visio">En visio</span> <span className="discret">Cliquez dans une colonne pour noter un rendez-vous à cette heure-là.</span>
+        <span data-lieu="cabinet">Au cabinet</span> <span data-lieu="visio">En visio</span> <span className="discret">Cliquez dans une colonne pour ajouter un rendez-vous à cette heure.</span>
       </p>
     </>
   );

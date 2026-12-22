@@ -7,7 +7,7 @@ export const PAGES: { id: string; label: string; also?: string }[] = [
   { id: 'honoraires', label: 'Honoraires', also: 'factures notes paiement comptabilité' },
   { id: 'relances', label: 'Relances', also: 'courriers rappels e-mail' },
   { id: 'messages', label: 'Messages', also: 'site contact formulaire' },
-  { id: 'coffre', label: 'Coffre', also: 'sauvegarde sécurité mot de passe sessions rgpd accords' },
+  { id: 'securite', label: 'Sécurité', also: 'sauvegarde coffre mot de passe sessions rgpd accords' },
 ];
 
 /** « #patient/abc/suivi » donne ['patient', 'abc', 'suivi']. Une adresse inconnue ramène à la journée. */

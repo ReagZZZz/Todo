@@ -10,7 +10,7 @@ import { download, Field, Sure, useForm } from '../ui/pieces.tsx';
 
 const SAVED = 'Sauvegarde téléchargée';
 
-export function SafeView() {
+export function SecurityView() {
   const [security, setSecurity] = useState<Security | null>(null);
   const [problem, setProblem] = useState('');
   const refresh = useCallback(() => get<Security>('securite').then(setSecurity, (error: Error) => setProblem(error.message)), []);
@@ -18,7 +18,7 @@ export function SafeView() {
   return (
     <>
       <div className="tete">
-        <h1>Coffre</h1>
+        <h1>Sécurité et sauvegardes</h1>
       </div>
       <div className="deux-colonnes">
         <div>
@@ -54,13 +54,13 @@ function Records() {
 
   return (
     <section>
-      <h2>Vos dossiers</h2>
+      <h2>Sauvegarde des dossiers</h2>
       <p>
-        {kept ? `${capital(kept)}. Tout est chiffré et reste` : 'Rien pour l’instant. Tout sera chiffré et restera'} dans ce navigateur, sur cet ordinateur. Si l’ordinateur lâche, seule une sauvegarde fait revenir vos dossiers.
+        {kept ? `${capital(kept)}. Les dossiers sont chiffrés et enregistrés` : 'Aucun dossier pour l’instant. Ils seront chiffrés et enregistrés'} uniquement dans ce navigateur, sur cet ordinateur. En cas de panne, seule une sauvegarde permet de les retrouver.
       </p>
       {kept && (
         <p>
-          {age ? `Dernière sauvegarde : ${since(age, day)}.` : <strong className="accent">Vous n’avez pas encore de sauvegarde.</strong>} Gardez le fichier sur une clé USB ou un autre ordinateur. Il est chiffré et ne s’ouvre qu’ici, une fois connecté.
+          {age ? `Dernière sauvegarde : ${since(age, day)}.` : <strong className="alerte">Aucune sauvegarde à ce jour.</strong>} Conservez le fichier sur une clé USB ou un autre ordinateur. Il est chiffré et ne s’ouvre que dans Diétia.
         </p>
       )}
       <p className="actions">
@@ -77,7 +77,7 @@ function Records() {
           </button>
         )}
         <button type="button" className="lien" onClick={() => input.current!.click()}>
-          Reprendre une sauvegarde
+          Restaurer une sauvegarde
         </button>
         <input
           ref={input}
@@ -102,7 +102,7 @@ function Records() {
       {found && (
         <div className="attention">
           <p>
-            {inventory(found) ? `Cette sauvegarde contient ${inventory(found)}.` : 'Cette sauvegarde est vide.'} Elle remplacera ce qui est ouvert maintenant.
+            {inventory(found) ? `Cette sauvegarde contient ${inventory(found)}.` : 'Cette sauvegarde est vide.'} Elle remplacera les dossiers actuels.
           </p>
           <p className="actions">
             <Sure
@@ -110,20 +110,20 @@ function Records() {
               sure="Oui, tout remplacer"
               className="bouton"
               onSure={() => {
-                store.update(() => actions.log(found, 'Sauvegarde reprise', count(found.patients.length, 'dossier')));
+                store.update(() => actions.log(found, 'Sauvegarde restaurée', count(found.patients.length, 'dossier')));
                 setFound(null);
-                notify('Sauvegarde reprise.');
+                notify('Sauvegarde restaurée.');
               }}
             />
             <button type="button" className="lien" onClick={() => setFound(null)}>
-              Laisser tomber
+              Annuler
             </button>
           </p>
         </div>
       )}
       {kept && (
         <p className="actions">
-          <Sure label="Tout effacer et repartir de zéro" sure="Oui, effacer tous les dossiers" onSure={() => act(() => actions.log(emptyState(), 'Tous les dossiers effacés'), 'Tout est effacé.')} />
+          <Sure label="Effacer tous les dossiers" sure="Oui, effacer tous les dossiers" onSure={() => act(() => actions.log(emptyState(), 'Tous les dossiers effacés'), 'Tous les dossiers sont effacés.')} />
         </p>
       )}
     </section>
@@ -135,7 +135,7 @@ function Agreements() {
   const kinds = Object.entries(CONSENTS) as [ConsentKind, string][];
   return (
     <section>
-      <h2>Qui a accepté quoi</h2>
+      <h2>Consentements</h2>
       {state.patients.length === 0 ? (
         <p>Aucun dossier.</p>
       ) : (
@@ -171,7 +171,7 @@ function Agreements() {
           </tbody>
         </table>
       )}
-      <p className="aide">Un accord se donne et se retire dans le dossier de la personne, à l’onglet Bilan.</p>
+      <p className="aide">Un consentement se modifie dans le dossier du patient, à l’onglet Bilan.</p>
     </section>
   );
 }
@@ -181,13 +181,13 @@ function Sessions({ security, refresh }: { security: Security; refresh: () => Pr
   const others = security.sessions.length - 1;
   return (
     <section>
-      <h2>Qui est connecté</h2>
+      <h2>Sessions ouvertes</h2>
       <ul className="lignes">
         {security.sessions.map((session) => (
           <li key={session.id}>
             <span>
               {session.agent}
-              {session.current && <strong> ici</strong>}
+              {session.current && <strong> (cet appareil)</strong>}
             </span>
             <span className="discret">depuis le {moment(session.openedAt)}</span>
           </li>
@@ -208,11 +208,11 @@ function Sessions({ security, refresh }: { security: Security; refresh: () => Pr
               }
             }}
           >
-            Fermer les autres
+            Fermer les autres sessions
           </button>
         </p>
       )}
-      <p className="aide">Une session se ferme seule après trente minutes sans activité, et au bout de dix heures dans tous les cas.</p>
+      <p className="aide">Une session se ferme après trente minutes sans activité, et au bout de dix heures dans tous les cas.</p>
     </section>
   );
 }
@@ -248,11 +248,11 @@ function Password({ security, refresh }: { security: Security; refresh: () => Pr
   return (
     <section>
       <h2>Mot de passe</h2>
-      <p>Changé {since(toDay(new Date(security.passwordChangedAt)), day)}.</p>
-      <Folder title="En choisir un autre">
+      <p>Modifié {since(toDay(new Date(security.passwordChangedAt)), day)}.</p>
+      <Folder title="Changer de mot de passe">
         <form className="rangee" onSubmit={form.onSubmit}>
           <Proof />
-          <Field label="Nouveau mot de passe" hint="Quatre mots sans rapport font un très bon mot de passe." className="large">
+          <Field label="Nouveau mot de passe" hint="Douze caractères au moins. Quatre mots sans rapport entre eux font un bon mot de passe." className="large">
             {(id, hint) => <input id={id} name="newPassword" type="password" autoComplete="new-password" required minLength={12} aria-describedby={hint} />}
           </Field>
           <button type="submit" className="bouton" aria-busy={form.busy}>
@@ -284,27 +284,27 @@ function RecoveryCodes({ security, refresh }: { security: Security; refresh: () 
     <section>
       <h2>Codes de secours</h2>
       <p>
-        {security.recoveryCodesLeft === 0 ? <strong className="accent">Il n’en reste aucun.</strong> : `Il en reste ${inWords(security.recoveryCodesLeft)}.`} Ils servent quand le téléphone est perdu ou cassé, une fois chacun.
+        {security.recoveryCodesLeft === 0 ? <strong className="alerte">Il n’en reste aucun.</strong> : `Il en reste ${inWords(security.recoveryCodesLeft)}.`} Ils remplacent le code du téléphone s’il est perdu ou cassé, une fois chacun.
       </p>
       {codes.length > 0 ? (
         <>
           {list}
-          <p>Notez-les maintenant, ils ne seront plus affichés. Les anciens ne marchent plus.</p>
+          <p>Notez-les maintenant, ils ne seront plus affichés. Les anciens codes ne sont plus valables.</p>
           <p className="actions">
             <button type="button" className="bouton" onClick={() => print(<><h2>Diétia, codes de secours</h2>{list}</>)}>
               Imprimer
             </button>
             <button type="button" className="lien" onClick={() => setCodes([])}>
-              C’est noté
+              J’ai noté ces codes
             </button>
           </p>
         </>
       ) : (
-        <Folder title="En fabriquer huit nouveaux">
+        <Folder title="Créer huit nouveaux codes">
           <form className="rangee" onSubmit={form.onSubmit}>
             <Proof />
             <button type="submit" className="bouton" aria-busy={form.busy}>
-              Fabriquer
+              Créer les codes
             </button>
             {form.problem}
           </form>
@@ -353,7 +353,7 @@ function Journal({ security }: { security: Security | null }) {
           {all ? 'Moins' : `Voir les ${lines.length} lignes`}
         </button>
       )}
-      <p className="aide">Les connexions sont notées par le serveur, les gestes sur les dossiers par ce navigateur.</p>
+      <p className="aide">Les connexions sont enregistrées par le serveur, les actions sur les dossiers par ce navigateur.</p>
     </section>
   );
 }

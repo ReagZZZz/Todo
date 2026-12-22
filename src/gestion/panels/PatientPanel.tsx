@@ -85,7 +85,7 @@ export function PatientPanel({ patient, prefill, onClose }: Props) {
             </select>
           )}
         </Field>
-        <div className="large">{text('goal', 'Ce qui amène cette personne')}</div>
+        <div className="large">{text('goal', 'Motif de consultation')}</div>
         {list('allergies', 'Allergies', 'Arachide, œuf')}
         {list('intolerances', 'Intolérances', 'Lactose')}
 
@@ -107,13 +107,13 @@ export function PatientPanel({ patient, prefill, onClose }: Props) {
           </>
         ) : (
           <fieldset className="champ large">
-            <legend>Ce que la personne a accepté</legend>
+            <legend>Consentements</legend>
             {(Object.entries(CONSENTS) as [ConsentKind, string][]).map(([kind, label]) => (
               <label key={kind} className="case">
                 <input type="checkbox" name={kind} /> {label}
               </label>
             ))}
-            <span className="aide">Ne cochez que ce qu’elle vous a dit ou signé. La date du jour est gardée avec.</span>
+            <span className="aide">Ne cochez que ce que la personne a accepté. La date du jour est enregistrée.</span>
           </fieldset>
         )}
 

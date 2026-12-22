@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clockTime, duration, openingLines, QUARTER_MINUTES, spokenDuration } from '../../src/cabinet/hours.ts';
+import { clockTime, duration, openingLines, openingSentence, QUARTER_MINUTES } from '../../src/cabinet/hours.ts';
 import { OPENING_HOURS, TARIFFS } from '../../src/cabinet/practice.ts';
 
 const NAMES = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
@@ -25,23 +25,27 @@ describe('les horaires écrits sur la vitrine viennent de practice.ts', () => {
     assert.ok(lines.length > 0 && lines.length <= OPENING_HOURS.filter(({ open }) => open).length);
     for (const [days, hours] of lines) assert.match(`${days}, ${hours}`, /^[A-Z][a-z]+( (et|à) [a-z]+)?, \d+ h( \d\d)? à \d+ h( \d\d)?$/);
   });
+  test('le bandeau du haut les dit en une phrase', () => {
+    assert.equal(openingSentence(week([8.5, 19.5], [8.5, 19.5], [8.5, 19.5], [8.5, 19.5], [8.5, 19.5], [9, 13], null)), 'Lundi à vendredi de 8 h 30 à 19 h 30, samedi de 9 h à 13 h');
+    assert.equal(openingSentence(week([9, 18], [9, 18], null, [14, 18], null, null, null)), 'Lundi et mardi de 9 h à 18 h, jeudi de 14 h à 18 h');
+  });
   test('les moteurs de recherche reçoivent la même heure, au quart d’heure près', () => {
     assert.deepEqual([8.5, 9.25, 13, 19.75].map(clockTime), ['08:30', '09:15', '13:00', '19:45']);
   });
 });
 
 describe('les durées', () => {
-  test('en chiffres, pour un tableau', () => {
+  test('se lisent dans un tableau', () => {
     assert.deepEqual([40, 60, 90, 180].map(duration), ['40 minutes', '1 heure', '1 h 30', '3 heures']);
-  });
-  test('en lettres, pour une phrase', () => {
-    assert.deepEqual([40, 60, 75, 180].map(spokenDuration), ['quarante minutes', 'une heure', 'une heure quinze', 'trois heures']);
-    assert.equal(spokenDuration(42), '42 minutes');
   });
   test('le trimestre additionne un bilan et ses suivis', () => {
     assert.equal(QUARTER_MINUTES, TARIFFS.first.minutes + 3 * TARIFFS.followUp.minutes);
   });
-  test('la frise du trimestre raconte un bilan et trois suivis', () => {
-    assert.equal(TARIFFS.quarter.followUps, 3, 'src/site/Quarter.tsx et Home.tsx disent « trois » : à réécrire avec ce nombre');
+  test('le forfait de la vitrine compte bien trois suivis', () => {
+    assert.equal(TARIFFS.quarter.followUps, 3, 'src/site/Home.tsx dit « un bilan et trois suivis » : à réécrire avec ce nombre');
   });
+});
+
+test('le forfait de trois mois coûte moins cher que les séances séparées', () => {
+  assert.ok(TARIFFS.quarter.euros < TARIFFS.first.euros + TARIFFS.quarter.followUps * TARIFFS.followUp.euros);
 });

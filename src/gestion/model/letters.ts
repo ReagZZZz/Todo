@@ -12,8 +12,8 @@ import type { Appointment, Day, Invoice, LetterKind, Patient, State } from './ty
 export const LETTERS: Record<LetterKind, { name: string; when: string }> = {
   rappel: { name: 'Rappel de rendez-vous', when: 'La veille ou l’avant-veille, avec l’accord du patient' },
   questionnaire: { name: 'Avant un premier bilan', when: 'Dans les quatre jours qui précèdent' },
-  quinzaine: { name: 'Des nouvelles à quinze jours', when: 'Deux semaines après une visite, avec l’accord du patient' },
-  nouvelles: { name: 'Sans nouvelles', when: 'Plus de trente jours sans visite ni rendez-vous prévu' },
+  quinzaine: { name: 'Point à quinze jours', when: 'Deux semaines après une visite, avec l’accord du patient' },
+  nouvelles: { name: 'Reprise de contact', when: 'Plus de trente jours sans visite ni rendez-vous prévu' },
   avis: { name: 'Avis sur le suivi', when: 'Après la troisième visite, une seule fois' },
   impaye: { name: 'Note d’honoraires en retard', when: 'Dès le lendemain de l’échéance' },
 };
@@ -25,28 +25,28 @@ const SIGNATURE = '\n\nBien à vous,\n{signature}';
 
 export const DEFAULT_TEMPLATES: Record<LetterKind, { subject: string; body: string }> = {
   rappel: {
-    subject: 'Votre rendez-vous de {date}',
-    body: `Bonjour {prénom},\n\nJe vous attends {date} à {heure}, {lieu}.\n\nSi vous avez un empêchement, prévenez-moi au {téléphone} : je donnerai la place à quelqu’un d’autre.${SIGNATURE}`,
+    subject: 'Votre rendez-vous du {date}',
+    body: `Bonjour {prénom},\n\nJe vous rappelle notre rendez-vous du {date} à {heure}, {lieu}.\n\nEn cas d’empêchement, merci de me prévenir au {téléphone}, pour que je puisse proposer ce créneau à une autre personne.${SIGNATURE}`,
   },
   questionnaire: {
     subject: 'Avant notre premier rendez-vous',
-    body: `Bonjour {prénom},\n\nNous nous voyons {date} à {heure}, {lieu}. D’ici là, notez si vous le pouvez ce que vous mangez pendant trois jours ordinaires, sans rien changer. Apportez vos derniers résultats et la liste de vos traitements, je ne les reçois pas par e-mail.${SIGNATURE}`,
+    body: `Bonjour {prénom},\n\nNotre premier rendez-vous est prévu le {date} à {heure}, {lieu}. D’ici là, notez si possible ce que vous mangez pendant trois jours ordinaires, sans rien changer à vos habitudes. Apportez vos derniers résultats d’analyses et la liste de vos traitements : merci de ne pas les envoyer par e-mail.${SIGNATURE}`,
   },
   quinzaine: {
-    subject: 'Comment ça se passe ?',
-    body: `Bonjour {prénom},\n\nDeux semaines ont passé depuis notre rendez-vous. Qu’est-ce qui tient, qu’est-ce qui coince ? Deux lignes me suffisent, ou un coup de fil au {téléphone}.${SIGNATURE}`,
+    subject: 'Point après notre rendez-vous',
+    body: `Bonjour {prénom},\n\nNotre rendez-vous date de deux semaines. Qu’est-ce qui fonctionne, et qu’est-ce qui reste difficile ? Quelques lignes suffisent, ou un appel au {téléphone}.${SIGNATURE}`,
   },
   nouvelles: {
-    subject: 'De vos nouvelles',
-    body: `Bonjour {prénom},\n\nCela fait un moment que nous ne nous sommes pas vus. Rien d’obligatoire, mais si vous souhaitez reprendre, appelez-moi au {téléphone} ou répondez à ce message.${SIGNATURE}`,
+    subject: 'Reprise de votre suivi',
+    body: `Bonjour {prénom},\n\nNous ne nous sommes pas vus depuis quelque temps. Si vous souhaitez reprendre votre suivi, appelez-moi au {téléphone} ou répondez à ce message.${SIGNATURE}`,
   },
   avis: {
-    subject: 'Votre avis m’intéresse',
-    body: `Bonjour {prénom},\n\nNous nous sommes vus trois fois. Qu’est-ce qui vous a été utile, et qu’est-ce que je pourrais mieux faire ? Répondez franchement, c’est comme ça que je progresse.${SIGNATURE}`,
+    subject: 'Votre avis sur le suivi',
+    body: `Bonjour {prénom},\n\nNous nous sommes vus trois fois. Qu’est-ce qui vous a été utile, et que pourrais-je améliorer ? Votre réponse m’aidera à mieux accompagner les personnes que je reçois.${SIGNATURE}`,
   },
   impaye: {
     subject: 'Note d’honoraires {numéro}',
-    body: `Bonjour {prénom},\n\nSauf erreur de ma part, la note {numéro} du {émission}, de {montant}, n’est pas encore réglée. Si le paiement est parti entre-temps, ne tenez pas compte de ce message. Sinon, un virement, une carte ou un chèque me conviennent.${SIGNATURE}`,
+    body: `Bonjour {prénom},\n\nSauf erreur de ma part, la note {numéro} du {émission}, d’un montant de {montant}, n’est pas encore réglée. Si votre paiement est parti entre-temps, ne tenez pas compte de ce message. Vous pouvez régler par virement, carte ou chèque.${SIGNATURE}`,
   },
 };
 

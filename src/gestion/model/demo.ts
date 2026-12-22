@@ -50,7 +50,7 @@ export function demoState(now: Day): State {
         {
           id: 'c-n1', date: ago(2), kind: 'Suivi', status: 'VALIDATED', validatedAt: ago(2), visible: true,
           text: 'Plus de coup de fatigue à 16 h depuis qu’elle déjeune le matin (œufs et pain complet, ou porridge au soja). Dort 7 h 30. Ferritine encore basse : lentilles et kiwi, maquereau deux fois par semaine. Pilates deux fois par semaine.',
-          report: '## Compte rendu de suivi\nCamille Laurent. SOPK, stabiliser la glycémie\n\n### Mesures\n- 72,1 kg, soit -6,3 kg en quatre mois. La masse maigre ne bouge pas.\n- Tour de taille : 84 cm (-8 cm).\n\n### Ce qu’on s’est dit\nPlus de coup de fatigue à 16 h depuis que le petit-déjeuner contient des protéines.\n\n### D’ici au prochain rendez-vous\n- Un plat de lentilles ou de pois chiches deux fois par semaine, avec un kiwi ou du citron.\n- Deux dîners végétariens, pour essayer.',
+          report: '## Compte rendu de suivi\nCamille Laurent. SOPK, stabiliser la glycémie\n\n### Mesures\n- 72,1 kg, soit -6,3 kg en quatre mois. La masse maigre ne bouge pas.\n- Tour de taille : 84 cm (-8 cm).\n\n### Points abordés\nPlus de coup de fatigue à 16 h depuis que le petit-déjeuner contient des protéines.\n\n### D’ici au prochain rendez-vous\n- Un plat de lentilles ou de pois chiches deux fois par semaine, avec un kiwi ou du citron.\n- Deux dîners végétariens, pour essayer.',
         },
       ],
       targets: { kcal: 1850, proteinG: 95, carbsG: 195, fatG: 70, fiberG: 32 }, consents: consents(120),
@@ -107,7 +107,7 @@ export function demoState(now: Day): State {
         {
           id: 'l-n1', date: ago(4), kind: 'Bilan', status: 'DRAFT', visible: false,
           text: 'On retire ail et oignon trois semaines, pas plus, puis on réintroduit un aliment à la fois. Pas de restriction de quantité. Tient un carnet de symptômes.',
-          report: '## Compte rendu du bilan\nLéa Garnier. Intestin irritable\n\n### Ce qu’on s’est dit\nOn retire ail et oignon trois semaines, pas plus, puis on réintroduit un aliment à la fois.\n\n### D’ici au prochain rendez-vous\n- À compléter',
+          report: '## Compte rendu du bilan\nLéa Garnier. Intestin irritable\n\n### Points abordés\nOn retire ail et oignon trois semaines, pas plus, puis on réintroduit un aliment à la fois.\n\n### D’ici au prochain rendez-vous\n- À compléter',
         },
       ],
       targets: { kcal: 1950, proteinG: 80, carbsG: 245, fatG: 65, fiberG: 25 }, consents: consents(4, ['DOCTOR_LETTER']),
@@ -173,7 +173,7 @@ export function demoState(now: Day): State {
     },
     {
       id: 'modele-fodmap', title: 'Pauvre en FODMAP, petit budget', template: true, tags: ['FODMAP', 'Économique'], season: 'Hiver', budget: 'Économique', visible: false, updatedAt: ago(4),
-      description: 'Une journée refuge, sans ail ni oignon, prête en un quart d’heure par repas.',
+      description: 'Une journée sans ail ni oignon, prête en un quart d’heure par repas.',
       slots: [
         meal('PETIT_DEJEUNER', 'Petit-déjeuner', '8 h', [['25001', 45], ['30004', 200], ['29001', 100]]),
         meal('DEJEUNER', 'Déjeuner', '12 h 45', [['26004', 110], ['25004', 160], ['28004', 130], ['31002', 10]]),

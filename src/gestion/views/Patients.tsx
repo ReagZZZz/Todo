@@ -32,7 +32,7 @@ export function PatientsView() {
         <div>
           <h1>Patients</h1>
           <p className="phrase petite">
-            {rows.length ? `${capital(count(rows.length, 'dossier'))}${total('relancer') ? `, dont ${count(total('relancer'), 'sans nouvelles', 'sans nouvelles')} depuis plus d’un mois` : ''}.` : 'Aucun dossier pour l’instant.'}
+            {rows.length ? `${capital(count(rows.length, 'dossier'))}${total('relancer') ? `, dont ${count(total('relancer'), 'à relancer', 'à relancer')}` : ''}.` : 'Aucun dossier pour l’instant.'}
           </p>
         </div>
         <button type="button" className="bouton" onClick={() => open({ kind: 'patient' })}>
@@ -56,7 +56,7 @@ export function PatientsView() {
               <tr>
                 <th scope="col">Nom</th>
                 <th scope="col">Motif</th>
-                <th scope="col">Vu</th>
+                <th scope="col">Dernière visite</th>
                 <th scope="col">Prochain rendez-vous</th>
                 <th scope="col" className="nombre">
                   Poids
@@ -74,19 +74,19 @@ export function PatientsView() {
                       <a href={`#patient/${patient.id}`}>{fullName(patient)}</a>
                     </th>
                     <td data-label="Motif">{patient.goal || <span className="discret">Pas précisé</span>}</td>
-                    <td data-label="Vu">{seen ? since(seen, day) : 'jamais'}</td>
+                    <td data-label="Dernière visite">{seen ? since(seen, day) : <span className="discret">aucune</span>}</td>
                     <td data-label="Prochain rendez-vous">{next ? `${next.date === day ? 'aujourd’hui' : shortDate(next.date)}, ${hour(next.start)}` : <span className="discret">aucun</span>}</td>
                     <td data-label="Poids" className="nombre">
                       {last ? `${decimal(last.weightKg)} kg` : <span className="discret">pas mesuré</span>}
                       {change !== null && <span className="discret ecart">{signed(change)}</span>}
                     </td>
-                    <td data-label="Suivi">{stage === 'relancer' ? <strong className="accent">{LABEL[stage]}</strong> : LABEL[stage]}</td>
+                    <td data-label="Suivi">{stage === 'relancer' ? <strong>{LABEL[stage]}</strong> : LABEL[stage]}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
-          {!shown.length && <p>Personne ne correspond.</p>}
+          {!shown.length && <p>Aucun patient ne correspond à cette recherche.</p>}
         </>
       )}
     </>

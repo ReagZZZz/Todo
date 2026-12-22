@@ -35,7 +35,7 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Dialog title="Chercher" onClose={onClose}>
+    <Dialog title="Rechercher" onClose={onClose}>
       <div className="champ">
         <label className="lecteur" htmlFor={id}>
           Un nom, un téléphone, un motif, un numéro de note
@@ -64,7 +64,7 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ul>
-      {!lines.length && <p role="status">Rien à ce nom.</p>}
+      {!lines.length && <p role="status">Aucun résultat.</p>}
     </Dialog>
   );
 }

@@ -23,7 +23,7 @@ export function DayView() {
     <>
       <div className="tete">
         <div>
-          <h1 className="grand">{capital(longDate(day))}</h1>
+          <h1>{capital(longDate(day))}</h1>
           <p className="phrase">{daySummary(today, minutes)}</p>
         </div>
         <button type="button" className="bouton" onClick={() => open({ kind: 'rendez-vous', date: day })}>
@@ -37,7 +37,7 @@ export function DayView() {
           <Column day={day} shown={shown} appointments={today} patients={patients} detailed />
         </section>
 
-        <div className="journee-cote">
+        <div>
           <Duties list={duties(state, day, minutes)} letters={pendingLetters(state, day).length} />
 
           {unread.length > 0 && (
@@ -56,14 +56,14 @@ export function DayView() {
 
           {silent.length > 0 && (
             <section>
-              <h2>Sans nouvelles</h2>
+              <h2>À relancer</h2>
               <ul className="lignes">
                 {silent.slice(0, 6).map((patient) => {
                   const seen = lastVisit(patient, state.appointments);
                   return (
                     <li key={patient.id}>
                       <a href={`#patient/${patient.id}`}>{fullName(patient)}</a>
-                      <span className="discret">{seen ? since(seen, day) : 'jamais venu'}</span>
+                      <span className="discret">{seen ? `dernière visite ${since(seen, day)}` : 'aucune visite'}</span>
                     </li>
                   );
                 })}
@@ -149,7 +149,7 @@ function DutyLine({ duty }: { duty: Duty }) {
     <li>
       <span>
         <a href={`#patient/${patient.id}`}>{fullName(patient)}</a>, {appointment.date === day ? '' : `${since(appointment.date, day)}, `}
-        {hour(appointment.start)} : la séance a eu lieu ?
+        {hour(appointment.start)} : séance honorée ?
       </span>
       <span className="reponses">
         <button

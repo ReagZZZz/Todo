@@ -45,7 +45,7 @@ export function Field({ label, hint, optional, className = '', children }: { lab
   );
 }
 
-/** Un choix exclusif, posé en bandeau comme les motifs de la vitrine. */
+/** Un choix exclusif, présenté comme une rangée de boutons. */
 export function Choice<T extends string>({ legend, options, value, onChange, small }: { legend: string; options: readonly (readonly [T, string])[]; value: T; onChange: (value: T) => void; small?: boolean }) {
   const name = useId();
   return (

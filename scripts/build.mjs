@@ -67,7 +67,7 @@ export async function buildAll() {
       base: '/gestion/app/',
       publicDir: at('public'),
       build: { outDir: at('build/gestion'), write: false, copyPublicDir: false },
-      // Les polices et les motifs sont publics : ils gardent la même adresse que sur la vitrine.
+      // Les polices sont publiques : elles gardent la même adresse que sur la vitrine.
       experimental: { renderBuiltUrl: (file, { type }) => (type === 'public' ? `/${file}` : undefined) },
     }
   );

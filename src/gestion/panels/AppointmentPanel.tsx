@@ -40,7 +40,7 @@ export function AppointmentPanel({ appointment, onClose, ...wanted }: Props) {
   if (!people.length) {
     return (
       <Dialog title="Nouveau rendez-vous" onClose={onClose}>
-        <p>Il faut d’abord un dossier.</p>
+        <p>Créez d’abord un dossier patient.</p>
         <button type="button" className="bouton" onClick={() => open({ kind: 'patient' })}>
           Créer un dossier
         </button>
@@ -54,7 +54,7 @@ export function AppointmentPanel({ appointment, onClose, ...wanted }: Props) {
         className="grille-champs"
         onSubmit={(event) => {
           event.preventDefault();
-          act((s) => actions.saveAppointment(s, { ...draft, notes: draft.notes?.trim() }), appointment ? 'Rendez-vous modifié.' : `Rendez-vous noté ${longDate(draft.date)} à ${hour(draft.start)}.`);
+          act((s) => actions.saveAppointment(s, { ...draft, notes: draft.notes?.trim() }), appointment ? 'Rendez-vous modifié.' : `Rendez-vous ajouté ${longDate(draft.date)} à ${hour(draft.start)}.`);
           onClose();
         }}
       >
@@ -91,22 +91,22 @@ export function AppointmentPanel({ appointment, onClose, ...wanted }: Props) {
         {appointment && (
           <Choice legend="État" options={Object.entries(STATUS) as [AppointmentStatus, string][]} value={draft.status} onChange={(status) => set({ status })} />
         )}
-        <Field label="Pour mémoire" optional className="large">
+        <Field label="Note" optional className="large">
           {(id) => <input id={id} value={draft.notes ?? ''} maxLength={200} onChange={(event) => set({ notes: event.target.value })} />}
         </Field>
 
         {clash.length > 0 && (
           <p className="attention large" role="status">
-            Vous voyez déjà {clash.map((other) => `${nameOf(other.patientId)} de ${hour(other.start)} à ${hour(other.end)}`).join(' et ')}.
+            Ce créneau est déjà occupé : {clash.map((other) => `${nameOf(other.patientId)} de ${hour(other.start)} à ${hour(other.end)}`).join(' et ')}.
           </p>
         )}
         {draft.channel === 'VIDEO' && patient && !hasConsent(patient, 'TELECONSULTATION') && (
-          <p className="attention large">{patient.firstName} n’a pas encore donné son accord pour la visio.</p>
+          <p className="attention large">{patient.firstName} n’a pas encore donné son consentement pour la visio.</p>
         )}
 
         <div className="actions large">
           <button type="submit" className="bouton">
-            {appointment ? 'Enregistrer' : 'Noter le rendez-vous'}
+            {appointment ? 'Enregistrer' : 'Ajouter le rendez-vous'}
           </button>
           {appointment && patient && <a href={`#patient/${patient.id}`} onClick={onClose}>Ouvrir le dossier</a>}
           {appointment && patient && draft.status === 'COMPLETED' && (

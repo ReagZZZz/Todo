@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import * as actions from '../model/actions.ts';
 import { capital, count, fullDate, hour, longDate, shortDate } from '../model/dates.ts';
-import { isOverdue, METHODS } from '../model/invoices.ts';
+import { isOverdue, PAID_BY } from '../model/invoices.ts';
 import { decimal, euros, parseDecimal } from '../model/numbers.ts';
 import { ageAt, bmi, CONSENTS, fullName, latest, nextVisit } from '../model/patients.ts';
 import { copyPlan } from '../model/plans.ts';
@@ -36,7 +36,7 @@ export function PatientView({ item, part }: { item?: string; part?: string }) {
     <>
       <div className="tete">
         <div>
-          <h1 className="grand">{fullName(patient)}</h1>
+          <h1>{fullName(patient)}</h1>
           <p className="phrase petite">{[[age !== null && `${age} ans`, patient.city].filter(Boolean).join(', '), patient.goal].filter(Boolean).join('. ') || 'Dossier à compléter'}</p>
         </div>
         <div className="tete-actions">
@@ -53,10 +53,10 @@ export function PatientView({ item, part }: { item?: string; part?: string }) {
         <p className="eviter" data-vide={!avoid.length || undefined}>
           {avoid.length ? (
             <>
-              <strong>À éviter</strong> {avoid.join(', ')}
+              <strong>Allergies et intolérances</strong> {avoid.join(', ')}
             </>
           ) : (
-            'Ni allergie ni intolérance notée.'
+            'Aucune allergie ni intolérance notée.'
           )}
         </p>
         <dl className="contact">
@@ -124,7 +124,7 @@ function Overview({ patient }: { patient: Patient }) {
         {patient.measurements.length > 0 ? (
           <>
             <Choice legend="Mesure affichée" options={Object.entries(METRICS).map(([id, m]) => [id as Metric, m.label] as const)} value={metric} onChange={setMetric} small />
-            {points.length ? <Chart points={points} unit={unit} label={label} /> : <p className="discret">Jamais relevé.</p>}
+            {points.length ? <Chart points={points} unit={unit} label={label} /> : <p className="discret">Aucun relevé.</p>}
             <table className="tableau mesures">
               <thead>
                 <tr>
@@ -160,12 +160,12 @@ function Overview({ patient }: { patient: Patient }) {
             )}
           </>
         ) : (
-          <p>Aucune mesure. La pesée n’est jamais obligatoire.</p>
+          <p>Aucune mesure au dossier.</p>
         )}
         <MeasureForm patient={patient} day={day} />
       </section>
 
-      <div className="fiche-contexte">
+      <div>
         <section>
           <h2>Contexte</h2>
           <dl className="definitions">
@@ -197,7 +197,7 @@ function Line({ term, children }: { term: string; children: ReactNode }) {
   return (
     <div>
       <dt>{term}</dt>
-      <dd>{children || <span className="discret">Pas noté</span>}</dd>
+      <dd>{children || <span className="discret">Non renseigné</span>}</dd>
     </div>
   );
 }
@@ -251,7 +251,7 @@ function Labs({ patient }: { patient: Patient }) {
     <section>
       <h2>Analyses</h2>
       {patient.labs.length > 0 ? (
-        <table className="tableau serre">
+        <table className="tableau serre analyses">
           <tbody>
             {patient.labs.map((lab) => (
               <tr key={lab.id}>
@@ -263,7 +263,7 @@ function Labs({ patient }: { patient: Patient }) {
                   {lab.value} {lab.unit}
                 </td>
                 <td>
-                  {lab.status === 'NORMAL' ? LAB_STATUS.NORMAL : <strong className="accent">{LAB_STATUS[lab.status]}</strong>}
+                  {lab.status === 'NORMAL' ? LAB_STATUS.NORMAL : <strong className="alerte">{LAB_STATUS[lab.status]}</strong>}
                   <span className="discret">{lab.reference}</span>
                 </td>
                 <td className="nombre">
@@ -311,7 +311,7 @@ function Rights({ patient }: { patient: Patient }) {
   const bills = state.invoices.filter((invoice) => invoice.patientId === patient.id).length;
   return (
     <section>
-      <h2>Accords et données</h2>
+      <h2>Consentements et données</h2>
       <ul className="lignes accords-donnes">
         {(Object.entries(CONSENTS) as [ConsentKind, string][]).map(([kind, label]) => {
           const consent = patient.consents.find((c) => c.kind === kind);
@@ -335,18 +335,18 @@ function Rights({ patient }: { patient: Patient }) {
             act((s) => actions.log(s, 'Copie du dossier remise', fullName(patient)));
           }}
         >
-          Copie du dossier
+          Exporter le dossier
         </button>
         <Sure
           label="Effacer le dossier"
-          sure={`Oui, effacer tout sur ${patient.firstName}`}
+          sure={`Oui, effacer le dossier de ${patient.firstName}`}
           onSure={() => {
             act((s) => actions.erasePatient(s, patient.id), `Dossier effacé.${bills ? ' Les notes d’honoraires restent, la loi l’impose.' : ''}`);
             go('patients');
           }}
         />
       </p>
-      <p className="aide">La copie contient tout le dossier, vos notes de séance comprises. Relisez-la avant de la remettre.</p>
+      <p className="aide">L’export contient tout le dossier, y compris vos notes de séance : à relire avant de le remettre.</p>
     </section>
   );
 }
@@ -376,8 +376,8 @@ function Notes({ patient }: { patient: Patient }) {
         {today?.report && <NoteReport patient={patient} note={today} />}
       </section>
       <section>
-        <h2>Avant</h2>
-        {older.length === 0 && <p>Rien encore.</p>}
+        <h2>Séances précédentes</h2>
+        {older.length === 0 && <p>Aucune séance précédente.</p>}
         {older.map((note) => (
           <article key={note.id} className="note">
             <h3>
@@ -398,7 +398,7 @@ function NoteReport({ patient, note }: { patient: Patient; note: Note }) {
   if (note.status === 'DRAFT') {
     return (
       <div className="attention">
-        <p>Un compte rendu attend votre relecture.</p>
+        <p>Compte rendu en attente de relecture.</p>
         <p className="actions">
           <button type="button" className="lien" onClick={() => open({ kind: 'redaction', patientId: patient.id })}>
             Relire et compléter
@@ -545,7 +545,7 @@ function Bills({ patient }: { patient: Patient }) {
                 <td data-label="Montant" className="nombre">
                   {euros(invoice.euros)}
                 </td>
-                <td data-label="État">{invoice.status === 'PAID' ? `Payée, ${METHODS[invoice.method!].toLowerCase()}` : isOverdue(invoice, day) ? <strong className="accent">En retard</strong> : 'À payer'}</td>
+                <td data-label="État">{invoice.status === 'PAID' ? `Payée ${PAID_BY[invoice.method!]}` : isOverdue(invoice, day) ? <strong className="alerte">En retard</strong> : 'À payer'}</td>
               </tr>
             ))}
           </tbody>

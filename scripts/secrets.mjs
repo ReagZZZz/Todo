@@ -1,7 +1,7 @@
 /**
  * Fabrique les deux secrets de Diétia.
  *
- *   npm run secrets                  les pose sur le Worker en ligne (après `npx wrangler login`)
+ *   npm run secrets                  les pose sur le Worker en ligne (après `npx wrangler login --device`)
  *   npm run secrets -- --afficher    les montre seulement, à coller dans le tableau de bord Cloudflare
  *   npm run secrets -- --local       les écrit dans .dev.vars, pour `npm run dev`
  *
@@ -25,7 +25,7 @@ function wrangler(args, input = '') {
   if (status === 0) return stdout;
   console.error(`${(stderr || stdout).trim()}\n
 Rien n’a été changé. Le site doit déjà être en ligne, et cette commande connectée à Cloudflare :
-  npx wrangler login
+  npx wrangler login --device
 Sans terminal connecté : npm run secrets -- --afficher, puis collez les valeurs dans le tableau de bord.`);
   process.exit(1);
 }

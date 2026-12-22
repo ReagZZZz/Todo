@@ -2,7 +2,7 @@ import { useState } from 'react';
 import * as actions from '../model/actions.ts';
 import { csv } from '../model/csv.ts';
 import { fullDate } from '../model/dates.ts';
-import { invoiceRows, isOverdue, METHODS, sum } from '../model/invoices.ts';
+import { invoiceRows, isOverdue, PAID_BY, sum } from '../model/invoices.ts';
 import { euros } from '../model/numbers.ts';
 import { useClock, useDesk, useRecords } from '../app/desk.tsx';
 import { Choice, download } from '../ui/pieces.tsx';
@@ -28,7 +28,7 @@ export function InvoicesView() {
             {euros(received)} encaissés en {year}.{' '}
             {pending.length ? (
               <>
-                {euros(sum(pending))} à recevoir{late.length > 0 && <>, dont <strong className="accent">{euros(sum(late))} en retard</strong></>}.
+                {euros(sum(pending))} à recevoir{late.length > 0 && <>, dont <strong className="alerte">{euros(sum(late))} en retard</strong></>}.
               </>
             ) : (
               'Rien en attente.'
@@ -53,7 +53,7 @@ export function InvoicesView() {
                 act((s) => actions.log(s, 'Livre des recettes exporté', `${state.invoices.length} notes`));
               }}
             >
-              Exporter pour le tableur
+              Exporter vers un tableur
             </button>
           </div>
           <table className="tableau empile">
@@ -86,10 +86,10 @@ export function InvoicesView() {
                   <td data-label="État">
                     {invoice.status === 'PAID' ? (
                       <>
-                        Payée <span className="discret">{invoice.method && METHODS[invoice.method].toLowerCase()}</span>
+                        Payée <span className="discret">{invoice.method && PAID_BY[invoice.method]}</span>
                       </>
                     ) : isOverdue(invoice, day) ? (
-                      <strong className="accent">En retard</strong>
+                      <strong className="alerte">En retard</strong>
                     ) : (
                       'À payer'
                     )}

@@ -1,6 +1,5 @@
-Savate, de Max Esnée. Version 5.3.1 (Fontsource), sous-ensemble latin.
+Source Sans 3, de Paul D. Hunt (Adobe). Version 5.3.2 (Fontsource), sous-ensemble latin.
 
-Copyright 2024 The Savate Project Authors (https://github.com/maxesnee/savate) Savate-Italic[wght].ttf: Copyright 2024 The Savate Project Authors (https://github.com/maxesnee/savate)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

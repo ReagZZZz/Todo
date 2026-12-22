@@ -27,24 +27,17 @@ export function openingLines(week = OPENING_HOURS): [days: string, hours: string
   return runs.map(({ days, hours }) => [days.length === 1 ? days[0] : `${days[0]} ${days.length === 2 ? 'et' : 'à'} ${days.at(-1)!.toLowerCase()}`, hours]);
 }
 
+/** En une phrase : « Lundi à vendredi de 8 h 30 à 19 h 30, samedi de 9 h à 13 h ». */
+export const openingSentence = (week = OPENING_HOURS): string =>
+  openingLines(week)
+    .map(([days, hours], i) => `${i ? days.toLowerCase() : days} de ${hours}`)
+    .join(', ');
+
 /** Dans un tableau : « 40 minutes », « 1 heure », « 1 h 30 ». */
 export function duration(minutes: number): string {
   if (minutes < 60) return `${minutes} minutes`;
   if (minutes % 60) return written(minutes);
   return minutes === 60 ? '1 heure' : `${minutes / 60} heures`;
-}
-
-const HOURS = ['', 'une heure', 'deux heures', 'trois heures', 'quatre heures', 'cinq heures', 'six heures'];
-const MINUTES: Record<number, string> = {
-  5: 'cinq', 10: 'dix', 15: 'quinze', 20: 'vingt', 25: 'vingt-cinq', 30: 'trente', 35: 'trente-cinq', 40: 'quarante', 45: 'quarante-cinq', 50: 'cinquante', 55: 'cinquante-cinq',
-};
-
-/** Dans une phrase : « quarante minutes », « une heure », « une heure quinze ». */
-export function spokenDuration(minutes: number): string {
-  const rest = minutes % 60;
-  const spoken = MINUTES[rest] ?? String(rest);
-  if (minutes < 60) return `${spoken} minutes`;
-  return rest ? `${HOURS[Math.floor(minutes / 60)]} ${spoken}` : HOURS[minutes / 60];
 }
 
 /** Le temps passé ensemble en trois mois : un bilan et les suivis du forfait. */

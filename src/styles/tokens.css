@@ -1,40 +1,39 @@
 /* Couleurs, caractères et réglages communs à la vitrine, à la page de connexion et à Diétia. */
 
 @font-face {
-  font-family: Savate;
-  src: url('/fonts/savate-5.3.1.woff2') format('woff2');
+  font-family: 'Source Sans 3';
+  src: url('/fonts/source-sans-3-5.3.2.woff2') format('woff2');
   font-weight: 200 900;
   font-display: swap;
 }
 @font-face {
-  font-family: Luciole;
-  src: url('/fonts/luciole-2.002-regular.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: Luciole;
-  src: url('/fonts/luciole-2.002-bold.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4-5.3.2.woff2') format('woff2');
+  font-weight: 200 900;
   font-display: swap;
 }
 
 :root {
-  --radis: #c8174a;
-  --radis-fonce: #a00f39;
-  --radis-pale: #f6d3de;
-  --beurre: #ffd84d;
-  --beurre-pale: #fff3c2;
-  --fane: #1e7b4b;
-  --encre: #221c35;
-  --encre-douce: #5a5370;
-  --filet: #dcd7e4;
+  --bleu: #1d5077;
+  --bleu-fonce: #143b59;
+  --bleu-pale: #e4edf4;
+  --voile: #f4f7fa;
+  --vert: #2b7655;
+  --vert-pale: #e2f0e9;
+  --rouge: #b3261e;
+  --rouge-pale: #fcecea;
+  --note: #fcf3da;
+  --encre: #1e2a35;
+  --encre-douce: #52616e;
+  --filet: #d5dee6;
+  --bord: #7b8c9a;
   --fond: #ffffff;
-  --fond-erreur: #fff3f6;
-  /* Le radis quand il sert à écrire : il s'éclaircit en mode sombre pour rester lisible. */
-  --accent: #c8174a;
-  --titre: Savate, 'Trebuchet MS', sans-serif;
-  --texte: Luciole, Verdana, sans-serif;
+  /* Le bleu quand il sert à écrire : il s'éclaircit en mode sombre pour rester lisible. */
+  --accent: #1d5077;
+  --foyer: #1d5077;
+  --rayon: 4px;
+  --titre: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --texte: 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
 }
 
 *,
@@ -52,7 +51,7 @@ body {
   margin: 0;
   background: var(--fond);
   color: var(--encre);
-  font: 400 1.0625rem/1.6 var(--texte);
+  font: 400 1.125rem/1.6 var(--texte);
 }
 
 h1,
@@ -60,9 +59,8 @@ h2,
 h3 {
   margin: 0;
   font-family: var(--titre);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
@@ -72,12 +70,11 @@ p {
 }
 
 a {
-  color: inherit;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
+  color: var(--accent);
+  text-underline-offset: 0.18em;
 }
 a:hover {
-  color: var(--accent);
+  text-decoration-thickness: 2px;
 }
 
 button,
@@ -86,17 +83,16 @@ select,
 textarea {
   font: inherit;
   color: inherit;
-  border-radius: 0;
 }
 
 :focus-visible {
-  outline: 3px solid var(--encre);
-  outline-offset: 3px;
+  outline: 3px solid var(--foyer);
+  outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--beurre);
-  color: #221c35;
+  background: #c9dcea;
+  color: #1e2a35;
 }
 
 .lecteur {

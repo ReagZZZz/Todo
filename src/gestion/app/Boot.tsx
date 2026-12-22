@@ -37,7 +37,7 @@ export function Boot() {
   const leave = useCallback(async () => {
     const store = opened.current;
     await store?.flush();
-    if (store?.saving === 'échec') return; // la bande du haut le dit, et propose de réessayer
+    if (store?.saving === 'échec') return; // la barre du haut le dit, et propose de réessayer
     setStage({ kind: 'fermeture' });
     await post('deconnexion').catch(() => {});
     location.replace('/gestion?');
@@ -123,8 +123,8 @@ export function Boot() {
       )}
       {stage.kind === 'ailleurs' && (
         <>
-          <h1>Déjà ouverte à côté</h1>
-          <p>Diétia est ouverte dans un autre onglet de ce navigateur. Deux à la fois, l’une effacerait le travail de l’autre.</p>
+          <h1>Diétia est déjà ouverte</h1>
+          <p>Elle est ouverte dans un autre onglet de ce navigateur. Un seul onglet à la fois peut enregistrer vos dossiers.</p>
           <button type="button" className="bouton" onClick={() => void start(true)}>
             Continuer ici
           </button>
@@ -134,16 +134,16 @@ export function Boot() {
       {stage.kind === 'illisible' && <Unreadable {...stage} onReady={(state) => run(stage.locker, state)} />}
       {stage.kind === 'ancien' && (
         <>
-          <h1>Vos anciens dossiers résistent</h1>
-          <p>L’ancienne version de Diétia a laissé des dossiers que celle-ci n’arrive pas à relire. Rien n’a été effacé.</p>
-          <p>Mettez d’abord le fichier de côté. Il n’est pas chiffré : gardez-le en lieu sûr.</p>
+          <h1>Anciens dossiers illisibles</h1>
+          <p>Les dossiers de l’ancienne version de Diétia n’ont pas pu être relus. Rien n’a été effacé.</p>
+          <p>Téléchargez d’abord le fichier. Il n’est pas chiffré : gardez-le en lieu sûr.</p>
           <p className="actions">
             <button type="button" className="bouton" onClick={() => download(`dietia-ancienne-version-${today()}.json`, stage.raw, 'application/json')}>
-              Mettre le fichier de côté
+              Télécharger le fichier
             </button>
             <Sure
-              label="Continuer sans eux"
-              sure="Oui, les effacer d’ici"
+              label="Continuer sans ces dossiers"
+              sure="Oui, les effacer"
               onSure={() => {
                 localStorage.removeItem(V5_KEY);
                 setStage({ kind: 'debut', locker: stage.locker });
@@ -167,19 +167,19 @@ async function begin(locker: Locker, state: State, onReady: (state: State) => vo
 function FirstTime({ locker, onReady }: { locker: Locker; onReady: (state: State) => void }) {
   return (
     <>
-      <h1>Par quoi on commence ?</h1>
-      <p>Il n’y a encore rien dans ce navigateur. Vos dossiers y resteront, chiffrés, sans passer par internet.</p>
+      <h1>Bienvenue dans Diétia</h1>
+      <p>Aucun dossier n’est enregistré dans ce navigateur. Les vôtres y seront conservés, chiffrés, sans passer par internet.</p>
       <div className="seuil-choix">
         <button type="button" onClick={() => void begin(locker, demoState(today()), onReady)}>
-          <strong>Avec des exemples</strong>
-          Sept personnes inventées, leurs rendez-vous, leurs menus. Pour essayer sans rien risquer.
+          <strong>Essayer avec des exemples</strong>
+          Sept patients inventés, avec leurs rendez-vous et leurs menus.
         </button>
         <button type="button" onClick={() => void begin(locker, emptyState(), onReady)}>
-          <strong>Avec un cabinet vide</strong>
-          Vous créez votre premier dossier tout de suite.
+          <strong>Commencer avec un cabinet vide</strong>
+          Vous créez vous-même votre premier dossier.
         </button>
       </div>
-      <BackupInput locker={locker} onReady={onReady} label="J’ai une sauvegarde" />
+      <BackupInput locker={locker} onReady={onReady} />
     </>
   );
 }
@@ -194,27 +194,27 @@ function Unreadable({ reason, locker, shelf, onReady }: { reason: string; locker
     <>
       <h1>Vos dossiers ne s’ouvrent pas</h1>
       <p>{reason} Rien n’a été modifié ni effacé.</p>
-      <p>Cela arrive si la clé du serveur (GESTION_MASTER_KEY) a changé : remettez l’ancienne et tout revient. Sinon, reprenez votre dernière sauvegarde.</p>
+      <p>Cela arrive si la clé du serveur (GESTION_MASTER_KEY) a changé : remettez l’ancienne pour les retrouver. Sinon, restaurez votre dernière sauvegarde.</p>
       <p className="actions">
         <button type="button" className="bouton" onClick={() => void save()}>
-          Mettre le fichier de côté
+          Télécharger le fichier
         </button>
-        <BackupInput locker={locker} onReady={onReady} label="Reprendre une sauvegarde" />
+        <BackupInput locker={locker} onReady={onReady} />
       </p>
       <p>
-        <Sure label="Abandonner ces dossiers et repartir de zéro" sure="Oui, ils seront perdus" onSure={() => void begin(locker, emptyState(), onReady)} />
+        <Sure label="Abandonner ces dossiers et recommencer" sure="Oui, les effacer définitivement" onSure={() => void begin(locker, emptyState(), onReady)} />
       </p>
     </>
   );
 }
 
-function BackupInput({ locker, onReady, label }: { locker: Locker; onReady: (state: State) => void; label: string }) {
+function BackupInput({ locker, onReady }: { locker: Locker; onReady: (state: State) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState('');
   return (
     <>
       <button type="button" className="lien" onClick={() => input.current!.click()}>
-        {label}
+        Restaurer une sauvegarde
       </button>
       <input
         ref={input}

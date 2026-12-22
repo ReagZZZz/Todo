@@ -1,86 +1,111 @@
 @import '../styles/tokens.css';
 @import '../styles/controls.css';
 
-/* Diétia. La nappe de la vitrine, côté cuisine : une raie en haut, des carreaux dans l'agenda. */
+/* Diétia : le même blanc et le même bleu que la vitrine, des tableaux simples, une seule police pour lire. */
 
 :root {
   --marge: clamp(1rem, 3vw, 2.5rem);
-  --raie: 36px;
-  --minute: 1.3px;
-  --sur-beurre: #221c35;
-  --survol: #fff9e3;
+  --minute: 1.35px;
+  --barre: #143b59;
+  --titres: #143b59;
+  --bleu-bord: #b3cbdd;
+  --vert-bord: #b2d3c2;
+  --rouge-bord: #ecc4c0;
+  --note-bord: #ead9a6;
   color-scheme: light;
 }
 
 :root[data-theme='sombre'] {
-  --radis-fonce: #e03565;
-  --radis-pale: #56203a;
-  --beurre-pale: #57491d;
-  --fane: #6fce9a;
-  --encre: #f4f0f9;
-  --encre-douce: #bbb2cc;
-  --filet: #40385a;
-  --fond: #1b1629;
-  --fond-erreur: #3a1526;
-  --accent: #f0628a;
-  --survol: #2a2340;
+  --bleu: #2e72a6;
+  --bleu-fonce: #245c87;
+  --bleu-pale: #1e384b;
+  --voile: #1a2630;
+  --vert: #7cc7a2;
+  --vert-pale: #1b392c;
+  --rouge: #f2a199;
+  --rouge-pale: #43211f;
+  --note: #3a3119;
+  --encre: #e6edf2;
+  --encre-douce: #a7b6c2;
+  --filet: #30404d;
+  --bord: #74899a;
+  --fond: #131c24;
+  --accent: #8cc0e4;
+  --foyer: #8cc0e4;
+  --barre: #0f2a3f;
+  --titres: #d3e4f1;
+  --bleu-bord: #3a5e79;
+  --vert-bord: #37664f;
+  --rouge-bord: #6e3a36;
+  --note-bord: #5d5029;
   color-scheme: dark;
 }
 
 /* Une feuille de papier reste blanche, même quand l'écran est sombre. */
 .papier,
 #papier {
-  --radis-pale: #f6d3de;
-  --beurre-pale: #fff3c2;
-  --encre: #221c35;
-  --encre-douce: #5a5370;
-  --filet: #dcd7e4;
+  --bleu-pale: #e4edf4;
+  --voile: #f4f7fa;
+  --encre: #1e2a35;
+  --encre-douce: #52616e;
+  --filet: #d5dee6;
   --fond: #ffffff;
-  --accent: #c8174a;
+  --accent: #1d5077;
+  --foyer: #1d5077;
+  --titres: #143b59;
   background: var(--fond);
   color: var(--encre);
 }
 
 body {
-  font-size: 1rem;
-  line-height: 1.55;
+  font-size: 1.0625rem;
+  line-height: 1.5;
 }
 .page {
   width: min(77.5rem, 100% - 2 * var(--marge));
   margin-inline: auto;
 }
 .contenu {
-  padding-block: 2.25rem 6rem;
+  padding-block: 2rem 6rem;
 }
 .contenu:focus {
   outline: none;
 }
+h1,
+h2,
+h3 {
+  color: var(--titres);
+}
+h1 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
 h2 {
   margin-bottom: 0.7rem;
-  font-size: 1.5rem;
+  font-size: 1.375rem;
 }
 h3 {
   font-size: 1.1875rem;
 }
 ul {
   margin: 0;
-  padding-left: 1.1rem;
+  padding-left: 1.3rem;
 }
 .discret {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--encre-douce);
 }
-.accent {
-  color: var(--accent);
+/* Ce qui demande une attention : un retard, une valeur hors norme, un aliment à éviter. */
+.alerte {
+  color: var(--rouge);
 }
 .mesure {
   max-width: 46rem;
 }
 .espace {
-  margin-top: 3.5rem;
+  margin-top: 3.25rem;
 }
 section + section {
-  margin-top: 2.75rem;
+  margin-top: 2.5rem;
 }
 section > p + p:not([class]) {
   margin-top: 0.75rem;
@@ -91,7 +116,7 @@ section > p + p:not([class]) {
   cursor: default;
 }
 .bouton {
-  padding: 0.7rem 1.15rem;
+  padding: 0.6rem 1.1rem;
 }
 [hidden] {
   display: none !important;
@@ -110,10 +135,10 @@ section > p + p:not([class]) {
   gap: 0.5rem 1rem;
 }
 .sur .bouton {
-  padding: 0.45rem 0.8rem;
+  padding: 0.4rem 0.8rem;
 }
 
-/* --- La raie du haut, les onglets ---------------------------------------------- */
+/* --- Barre du haut et onglets ---------------------------------------------------- */
 
 .evitement {
   position: absolute;
@@ -121,96 +146,105 @@ section > p + p:not([class]) {
   top: -4rem;
   z-index: 3;
   padding: 0.75rem 1rem;
-  background: var(--encre);
-  color: var(--fond);
+  border-radius: var(--rayon);
+  background: var(--fond);
 }
 .evitement:focus {
   top: 0.25rem;
 }
-.bande {
-  height: 44px;
-  background:
-    linear-gradient(90deg, var(--radis) 44px, transparent 0) calc(50% - 22px) 0 / 220px 100%,
-    url('/serge.svg');
+.barre {
+  --foyer: #fff;
+  background: var(--barre);
+  color: #fff;
 }
-.bande .page {
+.barre .page {
   display: flex;
-  height: 100%;
+  align-items: center;
 }
 .marque {
-  padding-inline: 0.9rem;
-  background: var(--radis);
-  color: #fff;
-  font: 900 1.5rem/44px var(--titre);
+  font: 600 1.4375rem/1.2 var(--titre);
+  color: var(--titres);
   text-decoration: none;
 }
-.marque:hover {
+.barre .marque {
   color: #fff;
 }
 .etat {
-  padding-inline: 0.8rem;
-  background: var(--fond);
-  font-size: 0.9375rem;
-  line-height: 44px;
-  color: var(--encre-douce);
+  margin-left: 1.25rem;
+  font-size: 1rem;
+  color: #c9d9e5;
 }
 .etat[data-etat='échec'] {
-  color: var(--accent);
-  font-weight: 700;
+  color: #ffdad6;
+  font-weight: 600;
+}
+.etat .lien {
+  color: #fff;
 }
 .outils {
   display: flex;
-  margin-left: auto;
+  margin: 0 -1rem 0 auto;
 }
 .outils button {
-  padding: 0 0.95rem;
+  padding: 0.85rem 1rem;
   border: 0;
-  background: var(--fond);
+  background: none;
+  color: #fff;
+  line-height: 1.4;
   cursor: pointer;
 }
 .outils button:hover {
-  background: var(--beurre);
-  color: var(--sur-beurre);
+  background: rgb(255 255 255 / 0.13);
 }
 .outils button:focus-visible {
-  outline-offset: -5px;
+  outline-offset: -4px;
 }
-.onglets .theme {
+.onglets .repli {
   display: none;
 }
 
+.navigation {
+  border-bottom: 1px solid var(--filet);
+}
 .onglets {
   display: flex;
   flex-wrap: wrap;
-  margin-top: 1.25rem;
-  padding: 0 0 2px 2px;
 }
 .onglets a {
-  flex: 1 1 auto;
-  margin: 0 0 -2px -2px;
-  padding: 0.5rem 0.9rem 0.45rem;
-  border: 2px solid var(--encre);
-  font: 700 1.0625rem/1.25 var(--titre);
-  text-align: center;
+  padding: 0.8rem 0.95rem 0.6rem;
+  border-bottom: 3px solid transparent;
+  color: var(--encre);
+  font-weight: 500;
+  line-height: 1.4;
   text-decoration: none;
   white-space: nowrap;
 }
+.navigation .onglets {
+  margin-inline: -0.95rem;
+}
 .onglets a:hover {
-  background: var(--beurre-pale);
-  color: inherit;
-}
-.onglets a[aria-current] {
-  background: var(--beurre);
-  color: var(--sur-beurre);
-}
-.onglets b {
+  border-bottom-color: var(--bleu-bord);
   color: var(--accent);
 }
-.onglets a[aria-current] b {
-  color: inherit;
+.onglets a[aria-current] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
 }
 .onglets a:focus-visible {
-  z-index: 1;
+  outline-offset: -3px;
+}
+.onglets b {
+  display: inline-block;
+  min-width: 1.45rem;
+  margin-left: 0.25rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 1rem;
+  background: var(--bleu-pale);
+  color: var(--accent);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
 }
 .menu-bouton {
   display: none;
@@ -218,26 +252,27 @@ section > p + p:not([class]) {
 .exemple {
   margin-top: 1rem;
   padding: 0.55rem 0.9rem;
-  background: var(--beurre-pale);
-  font-size: 0.9375rem;
+  border: 1px solid var(--note-bord);
+  border-radius: var(--rayon);
+  background: var(--note);
+  font-size: 1rem;
 }
 @media (max-width: 62rem) {
   .menu-bouton {
     display: flex;
     justify-content: space-between;
     width: 100%;
-    margin-top: 1rem;
-    padding: 0.6rem 0.9rem;
-    border: 2px solid var(--encre);
-    background: var(--beurre);
-    color: var(--sur-beurre);
-    font: 800 1.1875rem/1.3 var(--titre);
+    padding: 0.8rem 0;
+    border: 0;
+    background: none;
+    color: var(--titres);
+    font-weight: 600;
     cursor: pointer;
   }
   .menu-bouton span {
+    color: var(--accent);
     font-weight: 400;
     text-decoration: underline;
-    text-decoration-thickness: 2px;
     text-underline-offset: 0.2em;
   }
   #onglets:not([data-ouvert]) {
@@ -245,31 +280,30 @@ section > p + p:not([class]) {
   }
   #onglets {
     flex-direction: column;
-    margin-top: 0;
+    margin: 0 0 0.75rem;
   }
   #onglets a {
-    padding: 0.7rem 0.9rem;
-    font-size: 1.375rem;
-    text-align: left;
+    padding: 0.75rem 0.25rem;
+    border-top: 1px solid var(--filet);
+    border-bottom: 0;
+  }
+  #onglets a[aria-current] {
+    font-weight: 600;
   }
   .etat:not([data-etat='échec']) {
     display: none;
   }
 }
 @media (max-width: 34rem) {
-  .outils button {
-    padding-inline: 0.6rem;
-    font-size: 0.9375rem;
-  }
-  /* La place manque dans la bande : le thème se change depuis le menu. */
-  .outils .theme {
+  /* La place manque dans la barre : le thème et la sortie passent dans le menu. */
+  .outils .repli {
     display: none;
   }
-  .onglets .theme {
+  .onglets .repli {
     display: block;
-    margin: 0 0 -2px -2px;
-    padding: 0.7rem 0.9rem;
-    border: 2px solid var(--encre);
+    padding: 0.75rem 0.25rem;
+    border: 0;
+    border-top: 1px solid var(--filet);
     background: none;
     text-align: left;
   }
@@ -277,7 +311,6 @@ section > p + p:not([class]) {
     padding-inline: 0.55rem;
   }
   .marque {
-    padding-inline: 0.65rem;
     font-size: 1.25rem;
   }
 }
@@ -289,29 +322,16 @@ section > p + p:not([class]) {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: end;
-  gap: 1.25rem 2.5rem;
-  margin-bottom: 2rem;
-}
-.tete h1 {
-  font-size: clamp(2.1rem, 4.4vw, 3.25rem);
-  font-weight: 900;
-  color: var(--accent);
-}
-.tete h1.grand {
-  font-size: clamp(2.4rem, 5.6vw, 4.3rem);
-  line-height: 1;
-  letter-spacing: -0.025em;
+  gap: 1.1rem 2.5rem;
+  margin-bottom: 1.75rem;
 }
 .phrase {
-  margin-top: 0.25rem;
-  font: 400 clamp(1.5rem, 3.1vw, 2.4rem) / 1.12 var(--titre);
-  letter-spacing: -0.01em;
+  margin-top: 0.3rem;
+  font-size: 1.1875rem;
+  color: var(--encre-douce);
 }
 .phrase.petite {
-  font-size: clamp(1.25rem, 2vw, 1.5rem);
-}
-.phrase strong {
-  font-weight: 800;
+  font-size: 1.0625rem;
 }
 .tete-actions {
   display: flex;
@@ -321,29 +341,38 @@ section > p + p:not([class]) {
 }
 .semaines {
   display: flex;
-  padding-left: 2px;
+  padding-left: 1px;
 }
 .semaines button {
-  margin-left: -2px;
-  padding: 0.575rem 0.9rem;
-  border: 2px solid var(--encre);
-  background: none;
-  line-height: 1.2;
+  margin-left: -1px;
+  padding: 0.6rem 0.95rem;
+  border: 1px solid var(--bord);
+  background: var(--fond);
+  line-height: 1.3;
   cursor: pointer;
 }
+.semaines button:first-child {
+  border-radius: var(--rayon) 0 0 var(--rayon);
+}
+.semaines button:last-child {
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+}
 .semaines button:hover {
-  background: var(--beurre-pale);
+  background: var(--voile);
 }
 .semaines button[aria-pressed='true'] {
-  background: var(--beurre);
-  color: var(--sur-beurre);
+  background: var(--bleu-pale);
+  color: var(--accent);
+}
+.semaines button:focus-visible {
+  z-index: 1;
 }
 
 /* --- Listes et tableaux ----------------------------------------------------------- */
 
 .lignes {
   padding: 0;
-  border-top: 2px solid var(--encre);
+  border-top: 1px solid var(--filet);
   list-style: none;
 }
 .lignes > li {
@@ -381,10 +410,10 @@ section > p + p:not([class]) {
 .case input {
   position: relative;
   top: 0.2rem;
-  width: 1.2rem;
-  height: 1.2rem;
+  width: 1.15rem;
+  height: 1.15rem;
   margin: 0;
-  accent-color: var(--radis);
+  accent-color: var(--accent);
 }
 .reponses {
   display: flex;
@@ -393,26 +422,29 @@ section > p + p:not([class]) {
 
 .tableau {
   width: 100%;
+  border: 1px solid var(--filet);
   border-collapse: collapse;
 }
 .tableau th {
   text-align: left;
 }
 .tableau thead th {
-  padding: 0.35rem 1.25rem 0.35rem 0;
-  border-bottom: 2px solid var(--encre);
-  font-size: 0.9375rem;
-  font-weight: 400;
-  color: var(--encre-douce);
+  padding: 0.55rem 0.9rem;
+  background: var(--bleu-pale);
+  color: var(--titres);
+  font-weight: 600;
   vertical-align: bottom;
 }
 .tableau tbody :is(td, th) {
-  padding: 0.65rem 1.25rem 0.65rem 0;
-  border-bottom: 1px solid var(--filet);
+  padding: 0.65rem 0.9rem;
+  border-top: 1px solid var(--filet);
   vertical-align: baseline;
 }
-.tableau :is(td, th):last-child {
-  padding-right: 0;
+.tableau tbody th {
+  font-weight: 600;
+}
+.tableau tbody tr:hover {
+  background: var(--voile);
 }
 .tableau tbody th .discret,
 .tableau.serre td span.discret {
@@ -422,8 +454,9 @@ section > p + p:not([class]) {
 .tableau.serre tbody :is(td, th) {
   padding-block: 0.45rem;
 }
-.tableau.serre tbody:first-child tr:first-child :is(td, th) {
-  border-top: 2px solid var(--encre);
+/* Quatre colonnes sur un téléphone : les marges se resserrent avec l'écran. */
+.tableau.analyses tbody :is(td, th) {
+  padding-inline: clamp(0.35rem, 2.2vw - 0.1rem, 0.9rem);
 }
 .tableau .nombre,
 .nombre {
@@ -448,7 +481,7 @@ section > p + p:not([class]) {
     width: 9rem;
   }
   .plans thead :nth-child(5) {
-    width: 7rem;
+    width: 8rem;
   }
 }
 .filtres {
@@ -466,8 +499,15 @@ section > p + p:not([class]) {
   .filtres .champ {
     flex: 1 1 100%;
   }
-  .tableau.empile thead {
+  .tableau.empile {
+    border-width: 0 0 1px;
+  }
+  /* Les intitulés ne se voient plus, mais un lecteur d'écran les lit encore. */
+  .tableau.empile thead,
+  .mesures thead {
     position: absolute;
+    width: 1px;
+    overflow: hidden;
     clip-path: inset(50%);
   }
   .tableau.empile,
@@ -478,10 +518,10 @@ section > p + p:not([class]) {
   }
   .tableau.empile tr {
     padding-block: 0.8rem;
-    border-bottom: 2px solid var(--encre);
+    border-top: 1px solid var(--filet);
   }
-  .tableau.empile tr:first-child {
-    border-top: 2px solid var(--encre);
+  .tableau.empile tbody tr:hover {
+    background: none;
   }
   .tableau.empile tbody :is(td, th) {
     padding: 0.1rem 0;
@@ -501,25 +541,20 @@ section > p + p:not([class]) {
   }
   .accords-donnes .discret {
     display: block;
-    padding-left: 1.8rem;
+    padding-left: 1.75rem;
   }
   /* Une mesure tient sur deux lignes : sa date, puis ses trois chiffres. */
-  .mesures thead {
-    position: absolute;
-    clip-path: inset(50%);
-  }
   .mesures,
   .mesures tbody {
     display: block;
   }
-  .mesures tbody {
-    border-top: 2px solid var(--encre);
-  }
   .mesures tr {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    padding-block: 0.55rem;
-    border-bottom: 1px solid var(--filet);
+    padding: 0.55rem 0.9rem;
+  }
+  .mesures tbody tr + tr {
+    border-top: 1px solid var(--filet);
   }
   .mesures tbody :is(td, th) {
     padding: 0;
@@ -545,7 +580,7 @@ section > p + p:not([class]) {
   grid-column: 1 / -1;
   min-width: 0;
   margin: 0;
-  padding: 0 0 2px 2px;
+  padding: 0 0 1px 1px;
   border: 0;
 }
 .choix > span {
@@ -553,26 +588,50 @@ section > p + p:not([class]) {
   display: flex;
 }
 .choix label {
-  margin: 0 0 -2px -2px;
-  padding: 0.5rem 0.95rem 0.45rem;
-  border: 2px solid var(--encre);
-  font: 700 1.0625rem/1.25 var(--titre);
+  position: relative;
+  margin: 0 0 -1px -1px;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--bord);
+  background: var(--fond);
+  font-weight: 500;
+  line-height: 1.3;
   cursor: pointer;
 }
+.choix > span:first-of-type label {
+  border-radius: var(--rayon) 0 0 var(--rayon);
+}
+.choix > span:last-of-type label {
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+}
 .choix.petit label {
-  padding: 0.35rem 0.75rem 0.3rem;
-  font-size: 1rem;
+  padding: 0.4rem 0.8rem;
+}
+/* Sur un téléphone, les petits choix prennent toute la largeur et tiennent sur une ligne. */
+@media (max-width: 34rem) {
+  .choix.petit {
+    flex: 1 1 100%;
+  }
+  .choix.petit > span {
+    flex: 1 1 auto;
+  }
+  .choix.petit label {
+    flex: 1;
+    padding-inline: 0.5rem;
+    text-align: center;
+  }
 }
 .choix label:hover {
-  background: var(--beurre-pale);
+  background: var(--voile);
 }
 .choix input:checked + label {
-  background: var(--beurre);
-  color: var(--sur-beurre);
+  z-index: 1;
+  border-color: var(--accent);
+  background: var(--bleu-pale);
+  color: var(--accent);
 }
 .choix input:focus-visible + label {
-  z-index: 1;
-  outline: 3px solid var(--accent);
+  z-index: 2;
+  outline: 3px solid var(--foyer);
   outline-offset: 2px;
 }
 
@@ -595,9 +654,6 @@ section > p + p:not([class]) {
 [type='search']::-webkit-search-cancel-button {
   display: none;
 }
-.aide {
-  font-size: 0.9375rem;
-}
 p.aide {
   margin-top: 0.75rem;
 }
@@ -619,12 +675,13 @@ p.aide + .lignes {
 }
 .ajout input:focus-visible {
   outline: none;
-  box-shadow: inset 0 -3px var(--beurre);
+  box-shadow: inset 0 -2px var(--foyer);
 }
 .saut {
   max-width: 100%;
   min-height: 2.6rem;
-  border: 2px solid var(--encre);
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
   background: var(--fond);
   cursor: pointer;
 }
@@ -681,9 +738,9 @@ p.aide + .lignes {
 }
 .ajouter > summary {
   width: fit-content;
+  color: var(--accent);
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.18em;
   list-style: none;
   cursor: pointer;
 }
@@ -691,14 +748,16 @@ p.aide + .lignes {
   display: none;
 }
 .ajouter > summary:hover {
-  color: var(--accent);
+  text-decoration-thickness: 2px;
 }
 .ajouter[open] > summary {
-  font-weight: 700;
+  font-weight: 600;
 }
 .attention {
-  padding: 0.8rem 1rem;
-  background: var(--beurre-pale);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--note-bord);
+  border-radius: var(--rayon);
+  background: var(--note);
 }
 section > .attention {
   margin-block: 1rem;
@@ -707,51 +766,47 @@ section > .attention {
   margin-top: 0.4rem;
 }
 .eviter {
-  padding: 0.8rem 1.1rem;
-  background: var(--beurre);
-  color: var(--sur-beurre);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rouge-bord);
+  border-radius: var(--rayon);
+  background: var(--rouge-pale);
   font-size: 1.125rem;
 }
 .eviter strong {
   margin-right: 0.35rem;
-  font: 800 1.1875rem/1 var(--titre);
+  font-weight: 600;
+  color: var(--rouge);
 }
 .eviter[data-vide] {
+  border-color: var(--filet);
   background: none;
   color: var(--encre-douce);
-  box-shadow: inset 0 0 0 2px var(--filet);
-  font-size: 1rem;
+  font-size: 1.0625rem;
 }
 
-/* --- Ma journée et agenda -------------------------------------------------------------- */
+/* --- Journée et agenda ------------------------------------------------------------------- */
 
 .journee {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 23rem;
-  gap: 3.5rem;
+  gap: 3rem;
   align-items: start;
 }
-/* La journée est un grand carreau de nappe. */
 .fil {
-  --gauche: 3.4rem;
+  --gauche: 3.75rem;
   position: relative;
-  padding: var(--raie) var(--raie) var(--raie) calc(var(--gauche) + var(--raie));
-  background:
-    linear-gradient(90deg, var(--fond) var(--gauche), transparent 0),
-    linear-gradient(var(--radis), var(--radis)) var(--gauche) 0 / var(--raie) var(--raie) no-repeat,
-    linear-gradient(var(--radis), var(--radis)) 100% 0 / var(--raie) var(--raie) no-repeat,
-    linear-gradient(var(--radis), var(--radis)) var(--gauche) 100% / var(--raie) var(--raie) no-repeat,
-    linear-gradient(var(--radis), var(--radis)) 100% 100% / var(--raie) var(--raie) no-repeat,
-    url('/serge.svg');
+  padding: 1rem 1rem 1rem var(--gauche);
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon);
 }
 .heures {
   position: relative;
 }
 .fil .heures {
   position: absolute;
-  top: var(--raie);
+  top: 1rem;
   left: 0;
-  width: calc(var(--gauche) - 0.6rem);
+  width: calc(var(--gauche) - 0.75rem);
 }
 .heures span {
   position: absolute;
@@ -765,9 +820,7 @@ section > .attention {
 .colonne {
   position: relative;
   height: calc(var(--duree) * var(--minute));
-  background:
-    linear-gradient(var(--filet) 1px, transparent 0) 0 calc(var(--premiere-heure) * var(--minute)) / 100% calc(60 * var(--minute)),
-    var(--fond);
+  background: linear-gradient(var(--filet) 1px, transparent 0) 0 calc(var(--premiere-heure) * var(--minute)) / 100% calc(60 * var(--minute));
   cursor: copy;
 }
 .creneau {
@@ -775,25 +828,29 @@ section > .attention {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 0.35rem 0.65rem;
-  border: 0;
-  background: var(--radis-pale);
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--bleu-bord);
+  border-radius: 3px;
+  background: var(--bleu-pale);
   text-align: left;
-  font-size: 0.9375rem;
-  line-height: 1.3;
+  font-size: 1rem;
+  line-height: 1.25;
   cursor: pointer;
 }
 .creneau[data-lieu='visio'] {
-  background: var(--beurre-pale);
+  border-color: var(--vert-bord);
+  background: var(--vert-pale);
 }
 .creneau strong {
-  font: 700 1.0625rem/1.2 var(--titre);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
 }
 .creneau em {
   display: none;
   font-style: normal;
 }
-/* Dans « Ma journée », la place ne manque pas : ce qu'il faut retenir se lit à droite. */
+/* Dans la journée, la place ne manque pas : ce qu'il faut retenir se lit à droite. */
 @media (min-width: 40rem) {
   .fil .creneau {
     display: grid;
@@ -807,19 +864,20 @@ section > .attention {
     grid-row: 1 / -1;
   }
 }
-.creneau[data-encours] {
-  box-shadow: inset 0 0 0 3px var(--encre);
-}
 .creneau:hover {
-  box-shadow: inset 0 0 0 2px var(--encre);
+  border-color: var(--accent);
+}
+.creneau[data-encours] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .creneau:focus-visible {
   z-index: 1;
   outline-offset: -3px;
 }
 .creneau:is([data-etat='COMPLETED'], [data-etat='CANCELLED'], [data-etat='NO_SHOW']) {
+  border-color: var(--filet);
   background: var(--fond);
-  box-shadow: inset 0 0 0 2px var(--filet);
   color: var(--encre-douce);
 }
 :is(.creneau, .agenda-liste li):is([data-etat='CANCELLED'], [data-etat='NO_SHOW']) strong {
@@ -829,17 +887,18 @@ section > .attention {
   position: absolute;
   right: 0;
   left: 0;
-  border-top: 3px solid var(--encre);
+  border-top: 2px solid var(--accent);
   pointer-events: none;
 }
 .maintenant::before {
   content: '';
   position: absolute;
-  top: -8px;
-  left: -13px;
-  width: 13px;
-  height: 13px;
-  background: var(--encre);
+  top: -6px;
+  left: -11px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 @media (max-width: 62rem) {
   .journee {
@@ -849,91 +908,80 @@ section > .attention {
 }
 @media (max-width: 34rem) {
   .fil {
-    --raie: 16px;
-    --gauche: 2.9rem;
-    margin-right: calc(-1 * var(--marge));
-    padding-right: 0;
+    --gauche: 3.1rem;
+    padding: 0.75rem 0.5rem 0.75rem var(--gauche);
+  }
+  .fil .heures {
+    top: 0.75rem;
+    width: calc(var(--gauche) - 0.5rem);
   }
 }
 
 .agenda {
   --minute: 1.15px;
-  --brin: 12px;
+  --jours: 2.75rem;
   display: grid;
   grid-template-columns: 3.4rem;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
 }
 .agenda > .heures {
-  margin-top: calc(2.6rem + var(--brin));
+  margin-top: calc(var(--jours) + 1px);
 }
 .agenda > .heures span {
   right: 0.6rem;
 }
 .agenda-jour {
   position: relative;
-  margin: 0;
-  padding-left: var(--brin);
-  background:
-    linear-gradient(var(--radis), var(--radis)) 0 2.6rem / var(--brin) var(--brin) no-repeat,
-    linear-gradient(90deg, transparent var(--brin), var(--fond) 0),
-    url('/serge.svg');
-}
-.agenda-jour:last-child {
-  padding-right: var(--brin);
-  background:
-    linear-gradient(var(--radis), var(--radis)) 0 2.6rem / var(--brin) var(--brin) no-repeat,
-    linear-gradient(var(--radis), var(--radis)) 100% 2.6rem / var(--brin) var(--brin) no-repeat,
-    linear-gradient(90deg, transparent var(--brin), var(--fond) 0 calc(100% - var(--brin)), transparent 0),
-    url('/serge.svg');
+  margin: 0 0 0 -1px;
+  border: 1px solid var(--filet);
 }
 .agenda-jour h2 {
-  height: 2.6rem;
+  height: var(--jours);
   margin: 0;
   padding: 0.6rem 0.5rem 0;
-  font-size: 1.125rem;
-  line-height: 1.2;
+  border-bottom: 1px solid var(--filet);
+  background: var(--voile);
+  font: 600 1.0625rem/1.4 var(--texte);
+  text-align: center;
 }
 .agenda-jour h2 span {
   font-weight: 400;
 }
 .agenda-jour[data-aujourdhui] h2 {
-  background: var(--beurre);
-  color: var(--sur-beurre);
+  border-color: var(--bleu);
+  background: var(--bleu);
+  color: #fff;
 }
+/* Le bord transparent écarte les rendez-vous des traits verticaux. */
 .agenda-jour .colonne {
-  margin-top: var(--brin);
-}
-/* La raie qui passe sous les noms des jours. */
-.agenda-jour .colonne::before {
-  content: '';
-  position: absolute;
-  inset: calc(-1 * var(--brin)) 0 100%;
-  background: url('/serge.svg');
-  pointer-events: none;
+  border-inline: 3px solid transparent;
 }
 .agenda .creneau {
-  padding: 0.25rem 0.4rem;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.9375rem;
   line-height: 1.2;
 }
 .agenda .creneau strong {
   font-size: 1rem;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 .agenda-liste {
   display: none;
 }
 .legende {
   margin-top: 1rem;
-  font-size: 0.9375rem;
 }
 .legende [data-lieu] {
   margin-right: 0.5rem;
   padding: 0.2rem 0.6rem;
-  background: var(--radis-pale);
+  border: 1px solid var(--bleu-bord);
+  border-radius: 3px;
+  background: var(--bleu-pale);
 }
 .legende [data-lieu='visio'] {
-  background: var(--beurre-pale);
+  border-color: var(--vert-bord);
+  background: var(--vert-pale);
 }
 @media (max-width: 56rem) {
   .agenda {
@@ -944,34 +992,30 @@ section > .attention {
   .legende {
     display: none;
   }
-  .agenda-jour,
-  .agenda-jour:last-child {
-    padding: 0;
-    background: none;
+  .agenda-jour {
+    margin: 0 0 1.25rem;
   }
   .agenda-jour h2 {
     height: auto;
-    padding: 0.35rem 0.6rem;
-    border-bottom: 2px solid var(--encre);
-    font-size: 1.25rem;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
   }
   .agenda-liste {
     display: block;
-    margin-bottom: 1.5rem;
     padding: 0;
     list-style: none;
   }
-  .agenda-liste li {
-    border-bottom: 1px solid var(--filet);
+  .agenda-liste li + li {
+    border-top: 1px solid var(--filet);
   }
   .agenda-liste li.discret {
-    padding: 0.6rem;
+    padding: 0.6rem 0.75rem;
   }
   .agenda-liste button {
     display: grid;
     grid-template-columns: 5rem 1fr;
     width: 100%;
-    padding: 0.65rem 0.6rem;
+    padding: 0.65rem 0.75rem;
     border: 0;
     background: none;
     text-align: left;
@@ -999,17 +1043,18 @@ section > .attention {
   margin: 0;
 }
 .contact dt {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--encre-douce);
 }
 .contact dd {
   margin: 0;
 }
 .fiche-onglets {
-  margin-block: 2rem 2.25rem;
+  margin-block: 1.5rem 2rem;
+  border-bottom: 1px solid var(--filet);
 }
 .fiche-onglets a {
-  flex: 0 1 auto;
+  margin-bottom: -1px;
 }
 .fiche-bilan {
   display: grid;
@@ -1036,18 +1081,18 @@ section > .attention {
 }
 .definitions {
   margin: 0;
-  border-top: 2px solid var(--encre);
+  border-top: 1px solid var(--filet);
 }
 .definitions > div {
   display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr);
+  grid-template-columns: 9rem minmax(0, 1fr);
   gap: 0.25rem 1rem;
   padding: 0.6rem 0;
   border-bottom: 1px solid var(--filet);
 }
 .definitions dt {
-  font: 700 1.0625rem/1.4 var(--titre);
-  color: var(--accent);
+  font-weight: 600;
+  color: var(--titres);
 }
 .definitions dd {
   margin: 0;
@@ -1060,7 +1105,7 @@ section > .attention {
 }
 .note {
   padding-top: 0.8rem;
-  border-top: 2px solid var(--encre);
+  border-top: 1px solid var(--filet);
 }
 .note h3 span {
   font-weight: 400;
@@ -1079,8 +1124,8 @@ section > .attention {
 .compte-rendu h4,
 .menu-papier h4 {
   margin: 1.2rem 0 0;
-  font: 700 1.125rem/1.2 var(--titre);
-  color: var(--accent);
+  font: 600 1.125rem/1.3 var(--titre);
+  color: var(--titres);
 }
 .compte-rendu h4 + ul,
 .compte-rendu h4 + p {
@@ -1104,7 +1149,7 @@ section > .attention {
   stroke: var(--filet);
 }
 .courbe-graduation {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   fill: var(--encre-douce);
 }
 .courbe-repere {
@@ -1123,8 +1168,8 @@ section > .attention {
   stroke-width: 2;
 }
 .courbe-fin {
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 1.0625rem;
+  font-weight: 600;
   fill: var(--encre);
 }
 .courbe-bulle {
@@ -1132,9 +1177,10 @@ section > .attention {
   display: grid;
   min-width: 9.5rem;
   padding: 0.45rem 0.7rem;
+  border-radius: var(--rayon);
   background: var(--encre);
   color: var(--fond);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.35;
   pointer-events: none;
 }
@@ -1150,15 +1196,16 @@ section > .attention {
 .titre textarea {
   padding: 0.2rem 0 !important;
   border: 0 !important;
-  border-bottom: 2px solid var(--filet) !important;
+  border-bottom: 1px solid var(--filet) !important;
+  border-radius: 0 !important;
   background: none !important;
-  font: 900 clamp(1.75rem, 3.2vw, 2.5rem) / 1.15 var(--titre);
-  color: var(--accent);
+  font: 600 clamp(1.75rem, 3vw, 2.25rem) / 1.2 var(--titre);
+  color: var(--titres);
   field-sizing: content;
   resize: none;
 }
 .titre textarea:focus {
-  border-bottom-color: var(--encre) !important;
+  border-bottom-color: var(--accent) !important;
 }
 .plan {
   display: grid;
@@ -1175,40 +1222,36 @@ section > .attention {
 .plan-infos .large {
   grid-column: 1 / -1;
 }
+.plan-infos textarea {
+  field-sizing: content;
+  min-height: 4.5rem;
+}
 .repas-liste {
   margin-top: 1.75rem;
 }
 .repas-bloc + .repas-bloc {
-  margin-top: 1.5rem;
+  margin-top: 1.75rem;
 }
 .repas-bloc h2 {
-  height: var(--raie);
   margin: 0;
-  background: url('/serge.svg');
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--filet);
+  border-bottom: 0;
+  background: var(--bleu-pale);
   font-size: 1.125rem;
-}
-.repas-bloc h2 span {
-  display: inline-block;
-  padding-inline: 0.75rem;
-  background: var(--radis);
-  color: #fff;
-  line-height: var(--raie);
-}
-.repas-bloc .tableau.serre tbody:first-child tr:first-child :is(td, th) {
-  border-top: 0;
 }
 .repas-bloc table {
   table-layout: fixed;
 }
 /* Mêmes colonnes d'un repas à l'autre. */
 .repas-bloc td:nth-child(2) {
-  width: 12rem;
+  width: 11.5rem;
 }
 .repas-bloc td:nth-child(3) {
-  width: 7rem;
+  width: 6.5rem;
 }
 .repas-bloc td:nth-child(4) {
-  width: 5rem;
+  width: 5.5rem;
 }
 .grammes {
   white-space: nowrap;
@@ -1217,25 +1260,37 @@ section > .attention {
   width: 2.1rem;
   height: 2.1rem;
   padding: 0;
-  border: 2px solid var(--encre);
-  background: none;
-  font-weight: 700;
+  border: 1px solid var(--bord);
+  background: var(--fond);
+  font-weight: 600;
   line-height: 1;
   cursor: pointer;
 }
+.grammes button:first-child {
+  border-radius: var(--rayon) 0 0 var(--rayon);
+}
+.grammes button:nth-of-type(2) {
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+}
 .grammes button:hover {
-  background: var(--beurre);
-  color: var(--sur-beurre);
+  background: var(--bleu-pale);
 }
 .grammes input {
   width: 3.4rem;
   height: 2.1rem;
-  margin-inline: -2px;
+  margin-inline: -1px;
   padding: 0;
-  border: 2px solid var(--encre);
-  background: none;
+  border: 1px solid var(--bord);
+  background: var(--fond);
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+.grammes :is(button, input) {
+  vertical-align: middle;
+}
+.grammes :is(button, input):focus-visible {
+  position: relative;
+  z-index: 1;
 }
 .grammes span {
   margin-left: 0.4rem;
@@ -1267,6 +1322,7 @@ section > .attention {
 .apports th {
   width: 6rem;
   padding: 0.5rem 0.5rem 0.5rem 0;
+  font-weight: 600;
   text-align: left;
   vertical-align: baseline;
 }
@@ -1274,16 +1330,21 @@ section > .attention {
   padding: 0.5rem 0;
   font-variant-numeric: tabular-nums;
 }
+.apports > .lien {
+  margin-top: 0.6rem;
+}
 .jauge {
   position: relative;
   display: block;
   height: 8px;
   margin-top: 0.35rem;
-  background: var(--radis-pale);
+  border-radius: 2px;
+  background: var(--bleu-pale);
 }
 .jauge span {
   display: block;
   height: 100%;
+  border-radius: 2px;
   background: var(--accent);
 }
 .jauge::after {
@@ -1311,8 +1372,10 @@ section > .attention {
   .repas-bloc tr {
     display: grid;
     grid-template-columns: 1fr auto;
-    padding-block: 0.6rem;
-    border-bottom: 1px solid var(--filet);
+    padding: 0.6rem 0.9rem;
+  }
+  .repas-bloc tr + tr {
+    border-top: 1px solid var(--filet);
   }
   .repas-bloc .tableau.serre tbody :is(td, th) {
     padding: 0.15rem 0;
@@ -1339,7 +1402,8 @@ section > .attention {
 }
 .livret > .papier {
   padding: clamp(1.25rem, 4vw, 3rem);
-  border: 2px solid var(--encre);
+  border: 1px solid var(--filet);
+  box-shadow: 0 1px 5px rgb(20 59 89 / 0.12);
 }
 @media (max-width: 62rem) {
   .livret {
@@ -1360,20 +1424,12 @@ section > .attention {
 }
 .livret-papier > header {
   margin-bottom: 1.5rem;
-}
-.livret-papier > header::before {
-  content: '';
-  display: block;
-  height: 1rem;
-  margin-bottom: 0.6rem;
-  background: url('/serge.svg');
-  print-color-adjust: exact;
+  padding-bottom: 0.9rem;
+  border-bottom: 2px solid var(--accent);
 }
 .livret-papier > header h2 {
   margin: 0;
-  font-size: 2.25rem;
-  font-weight: 900;
-  color: var(--accent);
+  font-size: 1.875rem;
 }
 .livret-papier > :is(h3, section) {
   margin-top: 2rem;
@@ -1383,7 +1439,7 @@ section > .attention {
 }
 .livret-papier h3 {
   margin-bottom: 0.4rem;
-  font-size: 1.5rem;
+  font-size: 1.375rem;
 }
 .menu-papier {
   display: grid;
@@ -1400,7 +1456,7 @@ section > .attention {
 }
 .menu-papier p {
   margin-top: 0.35rem;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--encre-douce);
 }
 .courses {
@@ -1422,26 +1478,24 @@ section > .attention {
 .semaine-vide table {
   width: 100%;
   margin-top: 0.8rem;
-  border-spacing: 8px;
-  background: url('/serge.svg');
+  border-collapse: collapse;
   table-layout: fixed;
   print-color-adjust: exact;
 }
 .semaine-vide :is(td, th) {
-  padding: 0.2rem 0.3rem;
-  background: var(--fond);
-  font: 700 0.875rem/1.2 var(--titre);
+  padding: 0.35rem 0.4rem;
+  border: 1px solid #a9bac8;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
 }
-.semaine-vide thead td {
-  background: var(--radis);
+.semaine-vide :is(thead th, thead td, tbody th) {
+  background: var(--bleu-pale);
+  color: var(--titres);
 }
 .semaine-vide thead > tr > :first-child,
 .semaine-vide tbody th {
   width: 3.6rem;
-}
-.semaine-vide tbody th {
-  background: var(--radis);
-  color: #fff;
 }
 .semaine-vide tbody td {
   height: 5.5rem;
@@ -1455,8 +1509,8 @@ section > .attention {
 article > footer {
   margin-top: 2rem;
   padding-top: 0.8rem;
-  border-top: 2px solid var(--encre);
-  font-size: 0.9375rem;
+  border-top: 1px solid var(--filet);
+  font-size: 1rem;
   break-before: avoid;
 }
 .papier-note > * + * {
@@ -1467,41 +1521,46 @@ article > footer {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem 2rem;
-  font-size: 0.9375rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--accent);
+  font-size: 1rem;
 }
 .papier-note > header strong {
-  font: 800 1.25rem/1.3 var(--titre);
+  font: 600 1.25rem/1.4 var(--titre);
+  color: var(--titres);
 }
 .papier-note h3 {
-  font-size: 1.75rem;
-  color: var(--accent);
+  font-size: 1.5rem;
 }
 .papier-note table {
   width: 100%;
+  border: 1px solid var(--filet);
   border-collapse: collapse;
 }
 .papier-note :is(th, td) {
-  padding: 0.6rem 0;
+  padding: 0.6rem 0.9rem;
   border-bottom: 1px solid var(--filet);
   text-align: left;
 }
 .papier-note thead th {
-  border-bottom: 2px solid var(--encre);
-  font-weight: 400;
-  color: var(--encre-douce);
+  background: var(--bleu-pale);
+  color: var(--titres);
+  font-weight: 600;
+  print-color-adjust: exact;
 }
 .papier-note .nombre {
   text-align: right;
 }
 .papier-note tfoot :is(th, td) {
   border-bottom: 0;
-  font: 800 1.25rem/1.4 var(--titre);
+  font-size: 1.1875rem;
+  font-weight: 600;
 }
 .petit {
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
-/* --- Relances, messages, coffre ---------------------------------------------------------------- */
+/* --- Relances, messages, sécurité ---------------------------------------------------------------- */
 
 .courrier,
 .message {
@@ -1510,7 +1569,7 @@ article > footer {
   gap: 0.75rem 3rem;
   margin-top: 1.5rem;
   padding-top: 1.25rem;
-  border-top: 2px solid var(--encre);
+  border-top: 1px solid var(--filet);
 }
 .courrier .champ {
   margin-top: 0.9rem;
@@ -1521,16 +1580,21 @@ article > footer {
 .courrier h2,
 .message h2 {
   margin-bottom: 0.25rem;
-  font-size: 1.375rem;
-}
-.message:not([data-lu]) h2 {
-  color: var(--accent);
+  font-size: 1.25rem;
 }
 .message-sujet {
-  font-weight: 700;
+  font-weight: 600;
 }
 .message a {
   overflow-wrap: anywhere;
+}
+.non-lu {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 3px;
+  background: var(--bleu-pale);
+  color: var(--accent);
+  font-weight: 600;
 }
 @media (max-width: 47rem) {
   .courrier,
@@ -1542,7 +1606,7 @@ article > footer {
   border-bottom: 1px solid var(--filet);
 }
 h2 + .modele {
-  border-top: 2px solid var(--encre);
+  border-top: 1px solid var(--filet);
 }
 .modele > summary {
   display: flex;
@@ -1556,8 +1620,13 @@ h2 + .modele {
 .modele > summary::-webkit-details-marker {
   display: none;
 }
-.modele > summary:hover strong {
+.modele > summary strong {
+  font-weight: 600;
   color: var(--accent);
+}
+.modele > summary:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 .modele-corps {
   max-width: 46rem;
@@ -1578,11 +1647,12 @@ h2 + .modele {
   grid-template-columns: 1fr 1fr;
   gap: 0 1.5rem;
   margin-block: 0.75rem;
-  padding: 0.8rem 1.1rem;
-  background: var(--beurre);
-  color: var(--sur-beurre);
+  padding: 0.75rem 1.1rem;
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon);
+  background: var(--voile);
   list-style: none;
-  font: 700 1.0625rem/1.9 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 600 1.0625rem/1.9 ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 
 /* --- Fenêtres ----------------------------------------------------------------------------------- */
@@ -1590,15 +1660,13 @@ h2 + .modele {
 .fenetre {
   width: min(40rem, 100vw - 1.5rem);
   max-height: min(60rem, 100dvh - 1.5rem);
-  padding: 1.4rem clamp(1.1rem, 4vw, 2rem) 1.75rem;
+  padding: 0 clamp(1.1rem, 4vw, 1.75rem) 1.75rem;
   overflow: auto;
-  border: 0;
-  border-top: 16px solid transparent;
-  background:
-    linear-gradient(var(--fond), var(--fond)) padding-box,
-    url('/serge.svg') border-box,
-    linear-gradient(var(--fond), var(--fond)) border-box;
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon);
+  background: var(--fond);
   color: var(--encre);
+  box-shadow: 0 10px 40px rgb(10 25 38 / 0.25);
 }
 .fenetre.large {
   width: min(62rem, 100vw - 1.5rem);
@@ -1607,27 +1675,28 @@ h2 + .modele {
   width: min(48rem, 100vw - 1.5rem);
 }
 .fenetre::backdrop {
-  background: rgb(20 15 34 / 0.6);
+  background: rgb(12 28 42 / 0.55);
 }
 .fenetre > header {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
-  margin-bottom: 1.1rem;
+  margin: 0 calc(-1 * clamp(1.1rem, 4vw, 1.75rem)) 1.25rem;
+  padding: 0.9rem clamp(1.1rem, 4vw, 1.75rem) 0.8rem;
+  border-bottom: 1px solid var(--filet);
 }
 .fenetre > header h2 {
   margin: 0;
-  font-size: 1.75rem;
 }
 .fenetre > * + .grille-champs,
 .fenetre > .choix {
   margin-top: 1.1rem;
 }
 .fenetre.papier > .actions {
-  margin: 0 0 1.75rem;
+  margin: 0 0 1.5rem;
   padding-bottom: 1.25rem;
-  border-bottom: 2px solid var(--encre);
+  border-bottom: 1px solid var(--filet);
 }
 .fenetre > .bouton {
   margin-top: 1.25rem;
@@ -1653,7 +1722,7 @@ h2 + .modele {
 .trouvailles {
   margin-top: 1rem;
   padding: 0;
-  border-top: 2px solid var(--encre);
+  border-top: 1px solid var(--filet);
   list-style: none;
 }
 .trouvailles li {
@@ -1666,6 +1735,7 @@ h2 + .modele {
 }
 .trouvailles li strong {
   flex: none;
+  font-weight: 500;
 }
 .trouvailles li span {
   overflow: hidden;
@@ -1674,14 +1744,17 @@ h2 + .modele {
   white-space: nowrap;
 }
 .trouvailles li[aria-selected='true'] {
-  background: var(--beurre);
-  color: var(--sur-beurre);
+  background: var(--bleu-pale);
+}
+.trouvailles li[aria-selected='true'] strong {
+  color: var(--accent);
 }
 .trouvailles li[aria-selected='true'] span {
   color: inherit;
 }
 
 .avis {
+  --foyer: #fff;
   position: fixed;
   z-index: 2;
   bottom: 1.25rem;
@@ -1690,46 +1763,47 @@ h2 + .modele {
   gap: 1.25rem;
   width: max-content;
   max-width: calc(100vw - 2rem);
-  padding: 0.8rem 1.15rem;
-  background: var(--encre);
-  color: var(--fond);
+  padding: 0.75rem 1.15rem;
+  border: 1px solid #4b6070;
+  border-radius: var(--rayon);
+  background: #1e2a35;
+  color: #fff;
   transform: translateX(-50%);
 }
-.avis .lien:hover {
-  color: inherit;
-  text-decoration-thickness: 3px;
+.avis .lien {
+  color: #a9d3f0;
 }
 .avis.urgent {
   bottom: 5rem;
-  background: var(--radis);
-  color: #fff;
+  border-color: #b3261e;
+  background: #b3261e;
 }
 
 /* --- Avant d'entrer ------------------------------------------------------------------------------ */
 
 body:has(.seuil, .seuil-attente) {
-  background: url('/nappe.svg') calc(50% - 18px) 0;
-}
-:root[data-theme='sombre'] body:has(.seuil, .seuil-attente) {
-  background: var(--fond);
+  background: var(--voile);
 }
 .seuil {
-  width: min(504px, 100% - 32px);
-  margin: clamp(36px, 20vh, 176px) auto 36px;
-  padding: 2rem clamp(1.25rem, 6vw, 2.75rem) 2.25rem;
+  width: min(32rem, 100% - 2rem);
+  margin: clamp(2rem, 12vh, 9rem) auto 2rem;
+  padding: 1.75rem clamp(1.25rem, 6vw, 2.5rem) 2rem;
+  border: 1px solid var(--filet);
+  border-top: 3px solid var(--bleu);
+  border-radius: 0 0 var(--rayon) var(--rayon);
   background: var(--fond);
 }
 .seuil .marque {
-  display: inline-block;
   margin-bottom: 1.5rem;
-  line-height: var(--raie);
-  font-size: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--filet);
+  font-size: 1.375rem;
 }
 .seuil h1 {
-  font-size: clamp(2rem, 7vw, 2.6rem);
+  font-size: 1.75rem;
 }
 .seuil > * + * {
-  margin-top: 1rem;
+  margin-top: 0.9rem;
 }
 .seuil-choix {
   display: grid;
@@ -1737,20 +1811,22 @@ body:has(.seuil, .seuil-attente) {
   margin-block: 1.5rem;
 }
 .seuil-choix button {
-  padding: 0.9rem 1.1rem 1rem;
+  padding: 0.85rem 1.1rem 0.95rem;
   text-wrap: pretty;
-  border: 2px solid var(--encre);
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
   background: none;
   text-align: left;
   cursor: pointer;
 }
 .seuil-choix button:hover {
-  background: var(--beurre);
-  color: var(--sur-beurre);
+  border-color: var(--accent);
+  background: var(--bleu-pale);
 }
 .seuil-choix strong {
   display: block;
-  font: 800 1.25rem/1.3 var(--titre);
+  font-weight: 600;
+  color: var(--accent);
 }
 .seuil-attente {
   position: fixed;
@@ -1758,9 +1834,8 @@ body:has(.seuil, .seuil-attente) {
   width: max-content;
   height: max-content;
   margin: auto;
-  padding: 0.6rem 1.2rem;
-  background: var(--fond);
-  font: 700 1.25rem/1.3 var(--titre);
+  font-size: 1.1875rem;
+  color: var(--encre-douce);
   /* N'apparaît que si l'attente se voit. */
   animation: paraitre 0.2s 0.5s both;
 }
@@ -1785,12 +1860,15 @@ body:has(.seuil, .seuil-attente) {
   #papier {
     display: block;
   }
+  /* Tout est mesuré en rem : le texte sort à 11 points, et les mentions restent plus petites que lui. */
+  :root {
+    font-size: 10.35pt;
+  }
   body {
     background: none;
-    font-size: 10.5pt;
   }
   .semaine-vide tbody td {
-    height: 4.9rem;
+    height: 5.7rem;
   }
   article > footer {
     margin-top: 1.2rem;

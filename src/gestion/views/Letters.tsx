@@ -21,12 +21,12 @@ export function LettersView() {
           </p>
         </div>
       </div>
-      <p className="mesure">Diétia repère qui écrire et prépare le texte. C’est vous qui l’envoyez, depuis votre messagerie. Un e-mail n’est pas confidentiel : aucun modèle ne parle de santé.</p>
+      <p className="mesure">Diétia prépare les courriers, vous les relisez et les envoyez depuis votre messagerie. Un e-mail n’est pas confidentiel : aucun modèle ne parle de santé.</p>
       {letters.map((letter) => (
         <LetterLine key={letter.key} letter={letter} />
       ))}
       <section className="espace">
-        <h2>Les modèles</h2>
+        <h2>Modèles de courrier</h2>
         {(Object.keys(LETTERS) as LetterKind[]).map((kind) => (
           <Template key={kind} kind={kind} />
         ))}
@@ -68,7 +68,7 @@ function LetterLine({ letter }: { letter: Letter }) {
             </a>
           )}
           <button type="button" className="lien" onClick={() => act((s) => actions.markLetter(s, letter, day), `Courrier à ${fullName(patient)} retiré de la liste.`)}>
-            {opened ? 'C’est envoyé' : 'Retirer de la liste'}
+            {opened ? 'Marquer comme envoyé' : 'Retirer de la liste'}
           </button>
         </p>
       </div>
@@ -94,14 +94,14 @@ function Template({ kind }: { kind: LetterKind }) {
     <details className="modele">
       <summary>
         <strong>{LETTERS[kind].name}</strong>
-        <span className="discret">{rule.enabled ? LETTERS[kind].when : 'Ne pas me le proposer'}</span>
+        <span className="discret">{rule.enabled ? LETTERS[kind].when : 'Désactivé'}</span>
       </summary>
       <div className="modele-corps">
         <label className="case">
-          <input type="checkbox" checked={rule.enabled} onChange={(event) => act((s) => actions.setLetterRule(s, kind, { enabled: event.target.checked }))} /> Me le proposer
+          <input type="checkbox" checked={rule.enabled} onChange={(event) => act((s) => actions.setLetterRule(s, kind, { enabled: event.target.checked }))} /> Proposer ce courrier
         </label>
         <Field label="Objet">{(id) => <input id={id} value={rule.subject} onChange={(event) => act((s) => actions.setLetterRule(s, kind, { subject: event.target.value }))} />}</Field>
-        <Field label="Message" hint={`Se remplissent tout seuls : ${FIELDS[kind]}`}>
+        <Field label="Message" hint={`Champs remplis automatiquement : ${FIELDS[kind]}`}>
           {(id, hint) => <textarea id={id} rows={9} value={rule.body} aria-describedby={hint} onChange={(event) => act((s) => actions.setLetterRule(s, kind, { body: event.target.value }))} />}
         </Field>
         {changed && (

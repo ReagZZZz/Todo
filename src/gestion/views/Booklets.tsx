@@ -1,6 +1,5 @@
 import { type ReactNode, useState } from 'react';
-import { DAYS, MEALS } from '../../cabinet/week.ts';
-import { PRACTICE } from '../../cabinet/practice.ts';
+import { OPENING_HOURS, PRACTICE } from '../../cabinet/practice.ts';
 import * as actions from '../model/actions.ts';
 import { fullDate, hour, moment, shortDate } from '../model/dates.ts';
 import { parseDecimal, decimal } from '../model/numbers.ts';
@@ -26,7 +25,7 @@ export function BookletsView({ item }: { item?: string }) {
     return (
       <>
         <h1>Livrets</h1>
-        <p>Un livret réunit ce que la personne emporte : compte rendu, menu, courses, fiches. Il faut d’abord un dossier.</p>
+        <p>Un livret réunit les documents remis au patient : compte rendu, menu, liste de courses, fiches. Créez d’abord un dossier.</p>
       </>
     );
   }
@@ -35,8 +34,8 @@ export function BookletsView({ item }: { item?: string }) {
     <>
       <div className="tete">
         <div>
-          <h1>Le livret de {patient.firstName}</h1>
-          <p className="phrase petite">Ce que {patient.firstName} emporte. Rien n’est mis en ligne.</p>
+          <h1>Livret de {patient.firstName}</h1>
+          <p className="phrase petite">Les documents à remettre après la consultation. Rien n’est mis en ligne.</p>
         </div>
         <button type="button" className="bouton" onClick={() => print(booklet)}>
           Imprimer ou enregistrer en PDF
@@ -61,7 +60,7 @@ export function BookletsView({ item }: { item?: string }) {
             <h2>Réglages</h2>
             <Choice legend="Courses pour" options={[['3', 'Courses pour 3 jours'], ['7', '7 jours']] as const} value={days} onChange={setDays} small />
             <label className="case">
-              <input type="checkbox" checked={grid} onChange={(event) => setGrid(event.target.checked)} /> Une semaine vide à remplir
+              <input type="checkbox" checked={grid} onChange={(event) => setGrid(event.target.checked)} /> Joindre une grille de la semaine à remplir
             </label>
             <ReplyHours />
           </div>
@@ -95,7 +94,7 @@ function Contents({ patient }: { patient: Patient }) {
         {plans.map((plan) => line(plan.id, `Menu : ${plan.title}`, plan.visible, (visible) => (s) => actions.savePlan(s, { ...plan, visible })))}
         {sheets.map((sheet) => line(sheet.id, `Fiche : ${sheet.title}`, sheet.visible, (visible) => (s) => actions.saveSheet(s, { ...sheet, visible })))}
       </ul>
-      {!reports.length && !plans.length && !sheets.length && <p>Rien à y mettre pour l’instant : ni compte rendu relu, ni plan, ni fiche.</p>}
+      {!reports.length && !plans.length && !sheets.length && <p>Aucun compte rendu relu, plan ou fiche pour l’instant.</p>}
     </div>
   );
 }
@@ -110,7 +109,7 @@ function Booklet({ patient, state, days, grid }: { patient: Patient; state: Stat
   return (
     <article className="livret-papier">
       <header>
-        <h2>Le livret de {patient.firstName}</h2>
+        <h2>Livret de {patient.firstName}</h2>
         <p>{fullDate(day)}</p>
       </header>
       {reports.map((note) => (
@@ -148,12 +147,15 @@ function Booklet({ patient, state, days, grid }: { patient: Patient; state: Stat
   );
 }
 
-/** Vingt-et-une cases à remplir, sur la nappe de la vitrine. */
+const DAYS = OPENING_HOURS.map(({ day }) => day);
+const MEALS = ['Matin', 'Midi', 'Soir'];
+
+/** Une grille à remplir à la main : sept jours, trois repas. */
 function EmptyWeek() {
   return (
     <section className="semaine-vide">
-      <h3>Ma semaine, sans rien changer</h3>
-      <p>Notez ce que vous mangez, même en deux mots. Ajoutez votre faim avant, de 1 à 5.</p>
+      <h3>Relevé alimentaire de la semaine</h3>
+      <p>Notez ce que vous mangez, sans rien changer à vos habitudes. Ajoutez votre faim avant le repas, de&nbsp;1&nbsp;à&nbsp;5.</p>
       <table>
         <thead>
           <tr>
@@ -187,7 +189,7 @@ function ReplyHours() {
   const set = (change: Partial<State['replyHours']>) => act((s) => ({ ...s, replyHours: { ...s.replyHours, ...change } }));
   return (
     <details className="ajouter">
-      <summary>Quand vous répondez aux messages</summary>
+      <summary>Horaires de réponse aux messages</summary>
       <div className="rangee">
         <Field label="Jours">{(id) => <input id={id} value={replyHours.days} maxLength={60} onChange={(event) => set({ days: event.target.value })} />}</Field>
         <Field label="De">{(id) => <input id={id} type="time" value={replyHours.start} onChange={(event) => event.target.value && set({ start: event.target.value })} />}</Field>
@@ -222,8 +224,8 @@ function Diary({ patient }: { patient: Patient }) {
     act((s) => ({ ...s, wellness: { ...s.wellness, [patient.id]: { date: day, waterMl: Math.round(water * 1000), sleepHours: sleep } } }), 'Eau et sommeil notés.');
   });
   return (
-    <Folded title={`Le carnet de ${patient.firstName}`}>
-      <p className="aide">Recopiez ici ce que {patient.firstName} a rempli sur papier ou vous a raconté.</p>
+    <Folded title="Carnet alimentaire">
+      <p className="aide">Reportez ici les repas notés par {patient.firstName}.</p>
       {entries.length > 0 && (
         <ul className="lignes carnet">
           {entries.slice(0, 12).map((entry) => (
@@ -232,7 +234,7 @@ function Diary({ patient }: { patient: Patient }) {
                 <strong>
                   {shortDate(entry.date)}, {SLOTS[entry.slot].toLowerCase()}, {hour(entry.time)}
                 </strong>
-                {entry.text} <span className="discret">Satiété {entry.satiety} sur 5.</span>
+                {entry.text} <span className="discret">Satiété&nbsp;{entry.satiety}&nbsp;sur&nbsp;5.</span>
               </span>
               <button type="button" className="lien discret" onClick={() => act((s) => ({ ...s, diary: s.diary.filter(({ id }) => id !== entry.id) }), 'Repas retiré.')}>
                 Retirer
@@ -296,8 +298,8 @@ function Exchanges({ patient }: { patient: Patient }) {
     element.reset();
   });
   return (
-    <Folded title="Entre deux séances">
-      <p className="aide">Gardez la trace d’un appel ou d’un e-mail. Rien ne part d’ici.</p>
+    <Folded title="Échanges entre deux séances">
+      <p className="aide">Pour garder la trace d’un appel ou d’un e-mail. Rien n’est envoyé.</p>
       {list.length > 0 && (
         <ul className="lignes carnet">
           {list.map((message) => (
@@ -319,7 +321,7 @@ function Exchanges({ patient }: { patient: Patient }) {
         <summary>Noter un échange</summary>
         <form className="rangee" onSubmit={form.onSubmit}>
           <Choice legend="Qui parle" options={[['patient', fullName(patient)], ['cabinet', 'Vous']] as const} value={from} onChange={setFrom} small />
-          <Field label="En deux mots" className="large">
+          <Field label="Résumé" className="large">
             {(id) => <textarea id={id} name="texte" rows={2} required maxLength={600} />}
           </Field>
           <button type="submit" className="bouton">

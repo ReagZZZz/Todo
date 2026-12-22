@@ -22,7 +22,7 @@ export function renderSite(entry: Entry): Record<string, string> {
         home
         path="/"
         title={`${PRACTICE.fullName}, diététicienne-nutritionniste à ${PRACTICE.area} et en visio`}
-        description={`Vous mangez 21 fois par semaine, on commence par en changer deux ou trois. Consultations de diététique au cabinet à ${PRACTICE.area} ou en visio, sans régime. Bilan ${TARIFFS.first.euros} €, suivi ${TARIFFS.followUp.euros} €, tarif étudiant.`}
+        description={`Consultations de diététique au cabinet à ${PRACTICE.area} ou en visio : poids, digestion, grossesse, diabète, sport, enfants. Bilan ${TARIFFS.first.euros} €, suivi ${TARIFFS.followUp.euros} €, sans ordonnance.`}
       >
         <Home />
       </Page>
@@ -38,7 +38,7 @@ export function renderSite(entry: Entry): Record<string, string> {
       </Page>
     ),
     'message-recu.html': html(
-      <Page entry={entry} title={`Message reçu, ${PRACTICE.fullName}`}>
+      <Page entry={entry} title={`Message envoyé, ${PRACTICE.fullName}`}>
         <MessageReceived />
       </Page>
     ),
@@ -78,7 +78,7 @@ export const renderGestion = (entry: Entry) =>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Diétia</title>
         <meta name="robots" content="noindex" />
-        <meta name="theme-color" content="#c8174a" />
+        <meta name="theme-color" content="#143b59" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         {entry.styles.map((href) => (
           <link key={href} rel="stylesheet" href={href} />

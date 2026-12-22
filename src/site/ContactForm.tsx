@@ -3,7 +3,7 @@ import { PLACES, PRACTICE, SUBJECTS } from '../cabinet/practice.ts';
 /** Fonctionne sans JavaScript ; client.ts ne fait qu'éviter le changement de page. */
 export function ContactForm() {
   return (
-    <form className="formulaire" id="formulaire" action="/api/contact" method="post">
+    <form className="formulaire" id="formulaire" aria-label="Demande de rendez-vous" action="/api/contact" method="post">
       <p className="champ">
         <label htmlFor="f-name">Prénom et nom</label>
         <input id="f-name" name="name" required minLength={2} maxLength={120} autoComplete="name" />
@@ -23,7 +23,7 @@ export function ContactForm() {
           Sujet <span className="facultatif">facultatif</span>
         </label>
         <select id="f-subject" name="subject" defaultValue="">
-          <option value="">J’en parlerai de vive voix</option>
+          <option value="">À préciser au rendez-vous</option>
           {Object.entries(SUBJECTS).map(([id, label]) => (
             <option key={id} value={id}>
               {label}
@@ -32,7 +32,7 @@ export function ContactForm() {
         </select>
       </p>
       <fieldset className="champ champ-large champ-lieu">
-        <legend>Où aimeriez-vous qu’on se voie ?</legend>
+        <legend>Lieu de la consultation</legend>
         {Object.entries(PLACES).map(([id, label]) => (
           <label key={id}>
             <input type="radio" name="place" value={id} defaultChecked={id === 'cabinet'} /> {label}
@@ -43,7 +43,7 @@ export function ContactForm() {
         <label htmlFor="f-message">Votre message</label>
         <textarea id="f-message" name="message" rows={6} required minLength={10} maxLength={2000} aria-describedby="f-message-aide" />
         <span className="aide" id="f-message-aide">
-          N’envoyez ni ordonnance ni résultats d’analyses ici : on les regardera ensemble au cabinet.
+          N’envoyez ni ordonnance ni résultats d’analyses : nous les regarderons ensemble en consultation.
         </span>
       </p>
       {/* Piège à robots : invisible, et ignoré par les lecteurs d'écran comme par la touche Tab. */}
@@ -54,7 +54,7 @@ export function ContactForm() {
       <p className="champ champ-large champ-accord">
         <input id="f-consent" name="consent" type="checkbox" required />
         <label htmlFor="f-consent">
-          J’accepte que {PRACTICE.fullName} conserve ces informations pour me répondre. <a href="/confidentialite">Ce qu’elles deviennent</a>
+          J’accepte que {PRACTICE.fullName} conserve ces informations pour me répondre. <a href="/confidentialite">Politique de confidentialité</a>
         </label>
       </p>
       <p className="champ-large formulaire-envoi">

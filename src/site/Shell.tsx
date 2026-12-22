@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { clockTime } from '../cabinet/hours.ts';
+import { clockTime, openingSentence } from '../cabinet/hours.ts';
 import { OPENING_HOURS, PRACTICE, TARIFFS } from '../cabinet/practice.ts';
 
 export interface Entry {
@@ -58,11 +58,11 @@ export function Page({ entry, title, description, path, home, children }: PagePr
         <title>{title}</title>
         {description && <meta name="description" content={description} />}
         {url ? <link rel="canonical" href={url} /> : <meta name="robots" content="noindex" />}
-        <meta name="theme-color" content="#c8174a" />
+        <meta name="theme-color" content="#143b59" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/icon-180.png" />
-        <link rel="preload" href="/fonts/savate-5.3.1.woff2" as="font" type="font/woff2" crossOrigin="" />
-        <link rel="preload" href="/fonts/luciole-2.002-regular.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="preload" href="/fonts/source-serif-4-5.3.2.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="preload" href="/fonts/source-sans-3-5.3.2.woff2" as="font" type="font/woff2" crossOrigin="" />
         {entry.styles.map((href) => (
           <link key={href} rel="stylesheet" href={href} />
         ))}
@@ -74,7 +74,7 @@ export function Page({ entry, title, description, path, home, children }: PagePr
             <meta property="og:url" content={url} />
             <meta property="og:title" content={title} />
             {description && <meta property="og:description" content={description} />}
-            <meta property="og:image" content={`${PRACTICE.siteUrl}/partage.png`} />
+            <meta property="og:image" content={`${PRACTICE.siteUrl}/partage.jpg`} />
             <meta name="twitter:card" content="summary_large_image" />
           </>
         )}
@@ -92,26 +92,38 @@ export function Page({ entry, title, description, path, home, children }: PagePr
   );
 }
 
-/** « Lyon 6e », avec le e en l'air. */
-const ordinal = (text: string) => text.split(/(?<=\d)(e)\b/).map((part, i) => (i % 2 ? <sup key={i}>{part}</sup> : part));
-
 function Header() {
   return (
-    <header className="entete page">
-      <a className="entete-nom" href="/">
-        <strong>{PRACTICE.fullName}</strong>
-        <span>
-          Diététicienne-nutritionniste, {ordinal(PRACTICE.area)}
-        </span>
-      </a>
-      <nav aria-label="Navigation principale">
-        <a href="/#consultation">La consultation</a>
-        <a href="/#tarifs">Tarifs</a>
-        <a href="/#venir">Venir</a>
-      </nav>
-      <a className="bouton" href="/#rendez-vous">
-        Prendre rendez-vous
-      </a>
+    <header>
+      <div className="bandeau">
+        <div className="page">
+          <p>
+            {PRACTICE.street}
+            <span>
+              , {PRACTICE.postalCode} {PRACTICE.city}
+            </span>
+          </p>
+          <p>{openingSentence()}</p>
+          <a href={PRACTICE.phoneHref}>{PRACTICE.phone}</a>
+        </div>
+      </div>
+      <div className="entete">
+        <div className="page">
+          <a className="entete-nom" href="/">
+            <strong>{PRACTICE.fullName}</strong>
+            <span>Diététicienne-nutritionniste</span>
+          </a>
+          <nav aria-label="Navigation principale">
+            <a href="/#consultations">Consultations</a>
+            <a href="/#deroulement">Déroulement</a>
+            <a href="/#tarifs">Tarifs</a>
+            <a href="/#acces">Accès</a>
+          </nav>
+          <a className="bouton" href="/#rendez-vous">
+            Prendre rendez-vous
+          </a>
+        </div>
+      </div>
     </header>
   );
 }
@@ -120,18 +132,36 @@ function Footer() {
   return (
     <footer className="pied">
       <div className="page">
-        <p className="pied-nom">
-          {PRACTICE.fullName}, {PRACTICE.street}, {PRACTICE.postalCode} {PRACTICE.city}
-        </p>
-        <p>
-          <a href={PRACTICE.phoneHref}>{PRACTICE.phone}</a> <a href={`mailto:${PRACTICE.email}`}>{PRACTICE.email}</a>
-        </p>
-        <p>
-          <a href="/mentions-legales">Mentions légales</a> <a href="/confidentialite">Confidentialité</a>
-        </p>
-        <p className="pied-avis">
-          RPPS {PRACTICE.rpps}. SIRET {PRACTICE.siret}. Ce site donne des repères, pas un avis médical : en cas de doute, voyez votre médecin.
-        </p>
+        <div>
+          <p className="pied-nom">{PRACTICE.fullName}</p>
+          <p>
+            Diététicienne-nutritionniste
+            <br />
+            RPPS {PRACTICE.rpps}
+            <br />
+            SIRET {PRACTICE.siret}
+          </p>
+        </div>
+        <div>
+          <p>
+            {PRACTICE.street}
+            <br />
+            {PRACTICE.postalCode} {PRACTICE.city}
+          </p>
+          <p>
+            <a href={PRACTICE.phoneHref}>{PRACTICE.phone}</a>
+            <br />
+            <a href={`mailto:${PRACTICE.email}`}>{PRACTICE.email}</a>
+          </p>
+        </div>
+        <div>
+          <p>
+            <a href="/mentions-legales">Mentions légales</a>
+            <br />
+            <a href="/confidentialite">Confidentialité</a>
+          </p>
+          <p>Les informations de ce site ne remplacent pas un avis médical.</p>
+        </div>
       </div>
     </footer>
   );

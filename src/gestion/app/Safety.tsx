@@ -12,8 +12,8 @@ export class Safety extends Component<{ className?: string; children: ReactNode 
     if (!this.state.stopped) return this.props.children;
     return (
       <div className={this.props.className} role="alert">
-        <h1>Cette page s’est arrêtée</h1>
-        <p>Une erreur est survenue. Ce qui était enregistré l’est toujours.</p>
+        <h1>Cette page ne s’affiche pas</h1>
+        <p>Une erreur est survenue. Vos données enregistrées sont conservées.</p>
         <p className="actions">
           <button type="button" className="bouton" onClick={() => location.replace('/gestion?')}>
             Rouvrir Diétia

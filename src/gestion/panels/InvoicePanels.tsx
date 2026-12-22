@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { PRACTICE, TARIFFS } from '../../cabinet/practice.ts';
 import * as actions from '../model/actions.ts';
 import { capital, fullDate } from '../model/dates.ts';
-import { isOverdue, METHODS } from '../model/invoices.ts';
+import { isOverdue, METHODS, PAID_BY } from '../model/invoices.ts';
 import { decimal, euros, parseDecimal } from '../model/numbers.ts';
 import type { Invoice, PaymentMethod } from '../model/types.ts';
 import { type Panel, useClock, useDesk, useRecords } from '../app/desk.tsx';
@@ -73,7 +73,7 @@ export function NewInvoicePanel({ patientId = '', type, onClose }: Extract<Panel
         <Field label="Libellé sur la note">{(id) => <input id={id} required maxLength={120} value={label} onChange={(event) => setLabel(event.target.value)} />}</Field>
         <Field label="Montant en euros">{(id) => <input id={id} required inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} />}</Field>
         <Choice legend="Règlement" options={[[LATER, 'À payer'], ...(Object.entries(METHODS) as [PaymentMethod, string][])]} value={method} onChange={setMethod} />
-        <p className="aide large">Une note émise garde son numéro pour toujours : relisez avant de valider.</p>
+        <p className="aide large">Le numéro d’une note émise est définitif : relisez avant de valider.</p>
         <div className="large">{form.problem}</div>
         <div className="actions large">
           <button type="submit" className="bouton">
@@ -98,16 +98,16 @@ export function InvoicePanel({ invoice: given, onClose }: { invoice: Invoice; on
         </button>
         {invoice.status === 'PAID' ? (
           <button type="button" className="lien" onClick={() => act((s) => actions.unpayInvoice(s, invoice.id), 'La note est de nouveau à payer.')}>
-            Pas encore payée, en fait
+            Annuler le paiement
           </button>
         ) : (
-          <span className="encaisser">
-            Payée aujourd’hui par{' '}
-            {(Object.entries(METHODS) as [PaymentMethod, string][]).map(([method, name], i) => (
+          <span>
+            Payée aujourd’hui{' '}
+            {(Object.entries(PAID_BY) as [PaymentMethod, string][]).map(([method, by], i) => (
               <span key={method}>
                 {i > 0 && (i === 3 ? ' ou ' : ', ')}
-                <button type="button" className="lien" onClick={() => act((s) => actions.payInvoice(s, invoice.id, method, day), `Paiement noté : ${name.toLowerCase()}.`)}>
-                  {name.toLowerCase()}
+                <button type="button" className="lien" onClick={() => act((s) => actions.payInvoice(s, invoice.id, method, day), `Paiement enregistré, ${by}.`)}>
+                  {by}
                 </button>
               </span>
             ))}
@@ -169,7 +169,7 @@ export function InvoicePaper({ invoice }: { invoice: Invoice }) {
       </table>
       <p>
         {invoice.status === 'PAID' && invoice.paidAt && invoice.method
-          ? `Payée le ${fullDate(invoice.paidAt)}, ${{ CB: 'par carte', VIREMENT: 'par virement', ESPECES: 'en espèces', CHEQUE: 'par chèque' }[invoice.method]}.`
+          ? `Payée le ${fullDate(invoice.paidAt)}, ${PAID_BY[invoice.method]}.`
           : `À régler avant le ${fullDate(invoice.dueAt)}${isOverdue(invoice, day) ? ' (échéance dépassée)' : ''}, par carte, virement, chèque ou espèces.`}
       </p>
       <p className="petit">{PRACTICE.vatMention}. Les consultations de diététique ne sont pas remboursées par la Sécurité sociale ; votre mutuelle peut en prendre une partie en charge sur présentation de cette note.</p>

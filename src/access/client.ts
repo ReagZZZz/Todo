@@ -66,8 +66,8 @@ function setUpSignIn(): void {
     label.textContent = recovery ? 'Code de secours' : 'Code à six chiffres';
     help.textContent = recovery
       ? 'Un des huit codes notés à l’installation. Chacun ne sert qu’une fois.'
-      : 'Il est dans l’application d’authentification de votre téléphone.';
-    toggle.textContent = recovery ? 'J’ai mon téléphone' : 'Je n’ai pas mon téléphone';
+      : 'Affiché par l’application d’authentification de votre téléphone.';
+    toggle.textContent = recovery ? 'Utiliser le code du téléphone' : 'Utiliser un code de secours';
     code.inputMode = recovery ? 'text' : 'numeric';
     code.autocomplete = recovery ? 'off' : 'one-time-code';
     code.value = '';

@@ -75,7 +75,7 @@ export function daySummary(visits: Appointment[], minutes: number): string {
   const expected = visits.filter(({ status }) => status === 'CONFIRMED');
   const next = expected.find(({ start }) => toMinutes(start) > minutes);
   if (next) return `${total}, le ${next === visits[0] ? 'premier' : 'prochain'} à ${hour(next.start)}.`;
-  return expected.some(({ end }) => toMinutes(end) > minutes) ? `${total}, le dernier est en cours.` : `${total}, la journée est faite.`;
+  return expected.some(({ end }) => toMinutes(end) > minutes) ? `${total}, le dernier est en cours.` : `${total}, journée terminée.`;
 }
 
 /** Position et hauteur d'un rendez-vous dans la grille, en minutes depuis le haut. */

@@ -25,7 +25,7 @@ import { MessagesView } from '../views/Messages.tsx';
 import { PatientView } from '../views/Patient.tsx';
 import { PatientsView } from '../views/Patients.tsx';
 import { PlansView } from '../views/Plans.tsx';
-import { SafeView } from '../views/Safe.tsx';
+import { SecurityView } from '../views/Security.tsx';
 import { ClockContext, type Desk, DeskContext, type Panel, useDesk, useRecords, useRoute } from './desk.tsx';
 import { Safety } from './Safety.tsx';
 import { toggleTheme, useTheme } from './theme.ts';
@@ -40,7 +40,7 @@ const VIEWS: Record<string, (props: { item?: string; part?: string }) => ReactNo
   honoraires: InvoicesView,
   relances: LettersView,
   messages: MessagesView,
-  coffre: SafeView,
+  securite: SecurityView,
 };
 
 const MESSAGES_EVERY_MS = 5 * 60_000;
@@ -134,7 +134,7 @@ export function App({ store, locker, leave, closingSoon }: { store: Store; locke
         {panel?.kind === 'redaction' && <DraftPanel {...panel} onClose={close} />}
         {closingSoon && (
           <p className="avis urgent" role="alert">
-            Personne n’a touché à Diétia depuis un moment. Elle se ferme dans deux minutes, sauf si vous bougez.
+            Votre session va se fermer dans deux minutes, faute d’activité. Bougez la souris ou touchez l’écran pour la garder ouverte.
           </p>
         )}
         <Toast toast={toast} onDone={() => setToast(null)} />
@@ -190,13 +190,24 @@ function Shell() {
   };
   const why: Record<string, string> = { patients: 'à relancer', honoraires: 'en retard', relances: 'à écrire', messages: 'non lus' };
   const current = page === 'patient' ? 'patients' : page;
+  // Dans la barre sur un écran large, au bas du menu sur un téléphone : la feuille de style montre l'un ou l'autre.
+  const extras = (
+    <>
+      <button type="button" className="repli" onClick={toggleTheme}>
+        {theme === 'sombre' ? 'Mode clair' : 'Mode sombre'}
+      </button>
+      <button type="button" className="repli" onClick={leave}>
+        Se déconnecter
+      </button>
+    </>
+  );
 
   return (
-    <header className="entete">
+    <header>
       <a className="evitement" href="#contenu" onClick={(event) => (event.preventDefault(), document.getElementById('contenu')!.focus())}>
         Aller au contenu
       </a>
-      <div className="bande">
+      <div className="barre">
         <div className="page">
           <a className="marque" href="#journee">
             Diétia
@@ -217,46 +228,45 @@ function Shell() {
           </p>
           <div className="outils">
             <button type="button" onClick={() => open({ kind: 'recherche' })}>
-              Chercher
+              Rechercher
             </button>
             <button type="button" onClick={() => open({ kind: 'redaction' })}>
               Rédiger
             </button>
-            <button type="button" className="theme" onClick={toggleTheme}>
-              {theme === 'sombre' ? 'Clair' : 'Sombre'}
-            </button>
-            <button type="button" onClick={leave}>
-              Quitter
-            </button>
+            {extras}
           </div>
         </div>
       </div>
-      <div className="page">
-        <button type="button" className="menu-bouton" aria-expanded={menu} aria-controls="onglets" onClick={() => setMenu(!menu)}>
-          {PAGES.find(({ id }) => id === current)!.label}
-          <span>{menu ? 'Fermer' : 'Menu'}</span>
-        </button>
-        <nav id="onglets" className="onglets" aria-label="Diétia" data-ouvert={menu || undefined}>
-          {PAGES.map(({ id, label }) => (
-            <a key={id} href={`#${id}`} aria-current={current === id ? 'page' : undefined}>
-              {label}
-              {waiting[id] > 0 && (
-                <>
-                  {' '}
-                  <b>
-                    {waiting[id]}
-                    <span className="lecteur"> {why[id]}</span>
-                  </b>
-                </>
-              )}
-            </a>
-          ))}
-          <button type="button" className="theme" onClick={toggleTheme}>
-            Passer en {theme === 'sombre' ? 'clair' : 'sombre'}
+      <div className="navigation">
+        <div className="page">
+          <button type="button" className="menu-bouton" aria-expanded={menu} aria-controls="onglets" onClick={() => setMenu(!menu)}>
+            {PAGES.find(({ id }) => id === current)!.label}
+            <span>{menu ? 'Fermer' : 'Menu'}</span>
           </button>
-        </nav>
-        {state.demo && <DemoNotice />}
+          <nav id="onglets" className="onglets" aria-label="Diétia" data-ouvert={menu || undefined}>
+            {PAGES.map(({ id, label }) => (
+              <a key={id} href={`#${id}`} aria-current={current === id ? 'page' : undefined}>
+                {label}
+                {waiting[id] > 0 && (
+                  <>
+                    {' '}
+                    <b>
+                      {waiting[id]}
+                      <span className="lecteur"> {why[id]}</span>
+                    </b>
+                  </>
+                )}
+              </a>
+            ))}
+            {extras}
+          </nav>
+        </div>
       </div>
+      {state.demo && (
+        <div className="page">
+          <DemoNotice />
+        </div>
+      )}
     </header>
   );
 }
@@ -265,7 +275,7 @@ function DemoNotice() {
   const { act } = useDesk();
   return (
     <p className="exemple">
-      Ces personnes sont inventées, pour essayer. <Sure label="Retirer les exemples" sure="Oui, les retirer" onSure={() => act(withoutDemo, 'Exemples retirés. Vos propres dossiers sont restés.')} />
+      Vous consultez des dossiers d’exemple, aux noms inventés. <Sure label="Retirer les exemples" sure="Oui, les retirer" onSure={() => act(withoutDemo, 'Exemples retirés. Vos propres dossiers sont restés.')} />
     </p>
   );
 }

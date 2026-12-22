@@ -22,9 +22,9 @@ function AccessPage({ entry, mode, title, children }: Props) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <meta name="robots" content="noindex" />
-        <meta name="theme-color" content="#c8174a" />
+        <meta name="theme-color" content="#143b59" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-        <link rel="preload" href="/fonts/savate-5.3.1.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="preload" href="/fonts/source-sans-3-5.3.2.woff2" as="font" type="font/woff2" crossOrigin="" />
         {entry.styles.map((href) => (
           <link key={href} rel="stylesheet" href={href} />
         ))}
@@ -32,7 +32,9 @@ function AccessPage({ entry, mode, title, children }: Props) {
       </head>
       <body data-mode={mode}>
         <main className="porte">
-          <p className="porte-nom">Diétia</p>
+          <p className="porte-nom">
+            <strong>Diétia</strong> Espace praticien
+          </p>
           {children}
           <p className="porte-pied">
             <a href="/">Retour au site du cabinet</a>
@@ -49,13 +51,16 @@ const NeedsScript = () => (
   </noscript>
 );
 
+const Step = ({ number }: { number: 1 | 2 | 3 }) => <p className="porte-etape">Étape {number} sur 3</p>;
+
 /** Aide les gestionnaires de mots de passe à ranger l'accès sous un nom. */
 const HiddenUser = () => <input className="lecteur" type="text" name="username" autoComplete="username" defaultValue={PRACTICE.fullName} readOnly tabIndex={-1} aria-hidden="true" />;
 
 export function SignIn({ entry }: { entry: Entry }) {
   return (
     <AccessPage entry={entry} mode="connexion" title="Connexion à Diétia">
-      <h1>Bonjour {PRACTICE.firstName}.</h1>
+      <h1>Connexion</h1>
+      <p>Cet espace est réservé à la praticienne du cabinet.</p>
       <NeedsScript />
       <form id="connexion" action="/gestion/api/connexion" method="post">
         <HiddenUser />
@@ -67,15 +72,15 @@ export function SignIn({ entry }: { entry: Entry }) {
           <label htmlFor="code">Code à six chiffres</label>
           <input id="code" name="code" className="chiffres" required maxLength={12} inputMode="numeric" autoComplete="one-time-code" aria-describedby="code-aide" />
           <span className="aide" id="code-aide">
-            Il est dans l’application d’authentification de votre téléphone.
+            Affiché par l’application d’authentification de votre téléphone.
           </span>
         </p>
         <p className="porte-erreur erreur" role="alert" />
         <button className="bouton" type="submit">
-          Ouvrir Diétia
+          Se connecter
         </button>
         <button className="lien" type="button" id="secours">
-          Je n’ai pas mon téléphone
+          Utiliser un code de secours
         </button>
       </form>
     </AccessPage>
@@ -88,13 +93,14 @@ export function Installation({ entry }: { entry: Entry }) {
       <NeedsScript />
 
       <form id="etape-code" action="/gestion/api/installation/preparation" method="post">
-        <h1>Posons la serrure.</h1>
-        <p>Trois étapes, cinq minutes, et votre téléphone à portée de main.</p>
+        <Step number={1} />
+        <h1>Installation de votre accès</h1>
+        <p>Comptez cinq minutes, et gardez votre téléphone à portée de main.</p>
         <p className="champ">
           <label htmlFor="setupCode">Code d’installation</label>
           <input id="setupCode" name="setupCode" className="chiffres" required maxLength={200} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-describedby="setup-aide" />
           <span className="aide" id="setup-aide">
-            Celui que la commande <code>npm run secrets</code> a affiché.
+            Affiché par la commande <code>npm run secrets</code>.
           </span>
         </p>
         <p className="porte-erreur erreur" role="alert" />
@@ -104,25 +110,26 @@ export function Installation({ entry }: { entry: Entry }) {
       </form>
 
       <form id="etape-acces" action="/gestion/api/installation" method="post" hidden>
-        <h1>Votre téléphone sera la deuxième clé.</h1>
+        <Step number={2} />
+        <h1>Associer votre téléphone</h1>
         <p>
-          Scannez ce carré avec une application d’authentification : Aegis, 2FAS, Google Authenticator, ou celle de votre gestionnaire de mots
-          de passe. Elle affichera un code à six chiffres, qui change toutes les trente secondes.
+          Scannez ce code avec une application d’authentification : Aegis, 2FAS, Google Authenticator, ou celle de votre gestionnaire de mots de
+          passe. Elle affichera un code à six chiffres, renouvelé toutes les trente secondes.
         </p>
         <div id="qr" />
         <p className="porte-cle">
-          Pas d’appareil photo ? Tapez cette clé dans l’application : <code id="cle" />
+          Pas d’appareil photo ? Saisissez cette clé dans l’application : <code id="cle" />
         </p>
         <HiddenUser />
         <p className="champ">
-          <label htmlFor="code">Le code qu’elle affiche maintenant</label>
+          <label htmlFor="code">Code affiché par l’application</label>
           <input id="code" name="code" className="chiffres" required maxLength={7} inputMode="numeric" autoComplete="one-time-code" />
         </p>
         <p className="champ">
           <label htmlFor="password">Choisissez un mot de passe</label>
           <input id="password" name="password" type="password" required minLength={12} maxLength={128} autoComplete="new-password" aria-describedby="password-aide" />
           <span className="aide" id="password-aide">
-            Douze caractères au moins. Quatre mots sans rapport entre eux font très bien l’affaire.
+            Douze caractères au moins. Quatre mots sans rapport entre eux font un bon mot de passe.
           </span>
         </p>
         <p className="champ champ-accord">
@@ -136,10 +143,11 @@ export function Installation({ entry }: { entry: Entry }) {
       </form>
 
       <section id="etape-secours" hidden>
-        <h1 tabIndex={-1}>Et si vous perdez le téléphone ?</h1>
+        <Step number={3} />
+        <h1 tabIndex={-1}>Vos codes de secours</h1>
         <p>
-          Un de ces huit codes ouvrira Diétia à sa place. Chacun sert une seule fois. Ils ne seront plus jamais affichés : imprimez-les, ou
-          recopiez-les dans un endroit sûr.
+          Si vous perdez votre téléphone, un de ces huit codes permet de vous connecter. Chacun sert une seule fois. Ils ne seront plus affichés :
+          imprimez-les, ou recopiez-les dans un endroit sûr.
         </p>
         <ol id="codes" />
         <p className="porte-actions">
@@ -152,7 +160,7 @@ export function Installation({ entry }: { entry: Entry }) {
         </p>
         <p className="champ champ-accord">
           <input id="ranges" type="checkbox" />
-          <label htmlFor="ranges">Mes codes sont rangés.</label>
+          <label htmlFor="ranges">J’ai conservé mes codes de secours</label>
         </p>
         <button className="bouton" type="button" id="entrer" disabled>
           Ouvrir Diétia
@@ -164,11 +172,11 @@ export function Installation({ entry }: { entry: Entry }) {
 
 export function Unavailable({ entry }: { entry: Entry }) {
   return (
-    <AccessPage entry={entry} mode="indisponible" title="Diétia est fermée">
-      <h1>Rien ne s’ouvre pour l’instant.</h1>
-      <p>Les clés de sécurité de cet espace manquent, ou ne sont plus celles de l’installation. Tant que c’est le cas, il reste fermé à tout le monde.</p>
+    <AccessPage entry={entry} mode="indisponible" title="Espace fermé">
+      <h1>Espace fermé</h1>
+      <p>Cet espace n’est pas accessible pour le moment. Ses clés de sécurité manquent, ou ne correspondent plus à celles de l’installation.</p>
       <p>
-        Vous administrez ce site ? La marche à suivre est dans <code>ARCHITECTURE.md</code>, au chapitre « Mettre en service ».
+        Si vous administrez ce site, la marche à suivre est dans <code>ARCHITECTURE.md</code>, au chapitre « Mettre en service ».
       </p>
     </AccessPage>
   );

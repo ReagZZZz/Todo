@@ -1,10 +1,10 @@
 @import '../styles/tokens.css';
 @import '../styles/controls.css';
 
-/* La vitrine. Tout part d'une nappe à carreaux : sept jours, trois repas, vingt-et-un carrés. */
+/* La vitrine : un site de cabinet, blanc et bleu, où l'on trouve tout de suite l'adresse, les horaires et les tarifs. */
 
 :root {
-  --marge: clamp(1.125rem, 4vw, 3rem);
+  --marge: clamp(1.125rem, 4vw, 2.5rem);
   color-scheme: light;
 }
 
@@ -12,9 +12,18 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 1.5rem;
 }
+/* Sur une page courte, le pied reste au bas de la fenêtre. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+main {
+  flex: 1 0 auto;
+}
 
 .page {
-  width: min(77.5rem, 100% - 2 * var(--marge));
+  width: min(72rem, 100% - 2 * var(--marge));
   margin-inline: auto;
 }
 
@@ -24,21 +33,47 @@ html {
   top: -4rem;
   z-index: 3;
   padding: 0.75rem 1rem;
-  background: var(--encre);
-  color: #fff;
+  border-radius: var(--rayon);
+  background: var(--fond);
 }
 .evitement:focus {
   top: 0.5rem;
 }
 
-/* --- En-tête ------------------------------------------------------------- */
+/* --- En-tête ---------------------------------------------------------------- */
+
+.bandeau {
+  --foyer: #fff;
+  background: var(--bleu-fonce);
+  color: #fff;
+  font-size: 1rem;
+}
+.bandeau .page {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 2rem;
+  padding-block: 0.45rem;
+}
+.bandeau a {
+  margin-left: auto;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.bandeau a:hover {
+  text-decoration: underline;
+}
 
 .entete {
+  border-bottom: 1px solid var(--filet);
+  background: var(--fond);
+}
+.entete .page {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 2rem;
-  padding-block: 1.25rem;
+  padding-block: 1.1rem;
 }
 .entete-nom {
   margin-right: auto;
@@ -46,560 +81,329 @@ html {
 }
 .entete-nom strong {
   display: block;
-  font: 800 1.4rem/1.1 var(--titre);
-  letter-spacing: -0.01em;
+  font: 600 1.625rem/1.2 var(--titre);
+  color: var(--bleu-fonce);
 }
 .entete-nom span {
-  font-size: 0.94rem;
+  display: block;
+  font-size: 1rem;
+  line-height: 1.4;
   color: var(--encre-douce);
-}
-.entete sup {
-  font-size: 0.65em;
-  line-height: 0;
 }
 .entete nav {
   display: flex;
   gap: 1.75rem;
 }
 .entete nav a {
-  text-decoration-color: transparent;
-}
-.entete nav a:hover {
-  text-decoration-color: currentColor;
-}
-
-/* --- Accueil et semaine ---------------------------------------------------- */
-
-.accueil {
-  padding-block: clamp(1.5rem, 4vw, 3.25rem) clamp(1.5rem, 3vw, 2.25rem);
-}
-.accueil h1 {
-  font-size: clamp(2.55rem, 5.35vw, 4.3rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.025em;
-  color: var(--radis);
-  text-wrap: pretty;
-}
-.accueil h1 span {
-  display: block;
-  margin-top: 0.12em;
-  font-weight: 400;
+  padding-block: 0.35rem;
   color: var(--encre);
-  text-wrap: balance;
-}
-
-.semaine-intro {
-  max-width: 46rem;
-  font-size: 1.1875rem;
-}
-.motifs {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 1.1rem 0 1.75rem;
-  padding: 0 0 0 2px;
-  border: 0;
-}
-.motifs > span {
-  position: relative;
-  display: flex;
-}
-.motifs label {
-  flex: 1;
-  margin: 0 0 -2px -2px;
-  padding: 0.6rem 1.05rem 0.55rem;
-  border: 2px solid var(--encre);
-  font: 700 1.1875rem/1.2 var(--titre);
-  cursor: pointer;
-}
-.motifs label:hover {
-  background: var(--beurre-pale);
-}
-.motifs input:checked + label {
-  background: var(--beurre);
-}
-.motifs input:focus-visible + label {
-  z-index: 1;
-  outline: 3px solid var(--radis);
-  outline-offset: 2px;
-}
-
-.nappe {
-  container-type: inline-size;
-  overflow: clip;
-}
-.nappe table {
-  --colonnes: 7;
-  --raie: 34px;
-  --cote: clamp(18px, 4cqw, 48px);
-  --large: min(77.5rem, 100cqw - 2 * var(--cote));
-  --reste: calc((100cqw - var(--large)) / 2);
-  --pas: calc((var(--large) + var(--raie)) / var(--colonnes));
-  /* Croisements pleins, à chaque rencontre de deux raies. */
-  --noeuds: linear-gradient(90deg, var(--radis) var(--raie), transparent 0) calc(var(--reste) - var(--raie)) 0 / var(--pas) 100% repeat-x;
-
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr));
-  column-gap: var(--raie);
-  width: var(--large);
-  margin-inline: auto;
-  border-collapse: collapse;
-}
-.nappe :is(thead, tbody, tr) {
-  display: contents;
-}
-.nappe caption,
-.nappe thead td {
-  display: none;
-}
-/* Fils verticaux : ils courent d'un bord à l'autre de l'écran, comme une nappe trop grande pour la table. */
-.nappe table::before {
-  content: '';
-  position: absolute;
-  inset: 0 calc(-1 * var(--reste));
-  background: url('/serge.svg');
-  mask: linear-gradient(90deg, #000 var(--raie), transparent 0) calc(var(--reste) - var(--raie)) 0 / var(--pas) 100% repeat-x;
-}
-/* Fils horizontaux, avec leur étiquette tissée. */
-.nappe tbody th,
-.nappe table::after {
-  content: '';
-  position: relative;
-  grid-column: 1 / -1;
-  height: var(--raie);
-  text-align: left;
-}
-.nappe tbody th::before,
-.nappe table::after {
-  background: var(--noeuds), url('/serge.svg');
-}
-.nappe tbody th::before {
-  content: '';
-  position: absolute;
-  inset: 0 calc(-1 * var(--reste));
-}
-.nappe table::after {
-  margin-inline: calc(-1 * var(--reste));
-}
-.nappe tbody th > span {
-  position: relative;
-  display: inline-block;
-  padding-inline: 0.65rem 0.8rem;
-  background: var(--radis);
-  color: #fff;
-  font: 700 1.0625rem / var(--raie) var(--titre);
-}
-.nappe thead th {
-  padding: 0.55rem 0.65rem 0.4rem;
-  font: 800 1.3125rem/1.1 var(--titre);
-  text-align: left;
-}
-.nappe td {
-  position: relative;
-  min-height: 6.6rem;
-  padding: 0.75rem 0.65rem 1rem;
-  font-size: 0.9688rem;
-  line-height: 1.38;
-  hyphens: auto;
-  hyphenate-limit-chars: 10 4 4;
-  transition: background-color 0.18s;
-}
-.nappe ins {
-  display: none;
-  font-weight: 700;
   text-decoration: none;
 }
+.entete nav a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
 
-.motif {
+/* --- Accueil ------------------------------------------------------------------ */
+
+.accueil {
+  background: var(--voile);
+}
+.accueil .page {
   display: grid;
-  gap: 2rem clamp(2rem, 6vw, 5.5rem);
-  padding-top: clamp(1.75rem, 4vw, 3rem);
+  gap: 2rem 4rem;
+  align-items: center;
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(2rem, 5vw, 4rem);
 }
-.motif h2 {
-  margin-bottom: 0.9rem;
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+.accueil h1 {
+  font-size: clamp(2.2rem, 4.4vw, 3.25rem);
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  color: var(--bleu-fonce);
 }
-.motif-approche p + p {
-  margin-top: 0.7em;
+.accueil sup {
+  font-size: 0.55em;
+  line-height: 0;
 }
-.motif-approche .bouton {
-  margin-top: 1.35rem;
+.accueil-texte > p {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  font-size: 1.25rem;
 }
-.motif-raisons {
-  margin: 0;
-}
-.motif-raisons > div {
-  display: grid;
-  gap: 0.1rem 1.25rem;
-  padding-block: 0.95rem;
-  border-top: 2px solid var(--encre);
-}
-.motif-raisons > div:last-child {
-  border-bottom: 2px solid var(--encre);
-}
-.motif-raisons dt {
-  font: 700 1.125rem/1.4 var(--titre);
-  color: var(--radis);
-}
-.motif-raisons > div:last-child dt {
-  color: var(--encre);
-}
-.motif-raisons dd {
-  margin: 0;
-}
-.semaine-note {
+.accueil-texte > .accueil-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-top: 1.75rem;
-  color: var(--encre-douce);
+  font-size: 1.125rem;
 }
-
-@media (min-width: 60rem) {
-  .motif {
-    grid-template-columns: 5fr 7fr;
-  }
-  .motif-raisons > div {
-    grid-template-columns: 9.5rem 1fr;
-  }
-}
-
-/* Le motif choisi ouvre ses explications et beurre les repas qui changent. */
-@supports selector(:has(*)) {
-  .motif {
-    display: none;
-  }
-  .semaine:has(#pour-poids:checked) .motif[data-pour='poids'],
-  .semaine:has(#pour-digestion:checked) .motif[data-pour='digestion'],
-  .semaine:has(#pour-grossesse:checked) .motif[data-pour='grossesse'],
-  .semaine:has(#pour-sport:checked) .motif[data-pour='sport'],
-  .semaine:has(#pour-metabolique:checked) .motif[data-pour='metabolique'],
-  .semaine:has(#pour-pediatrie:checked) .motif[data-pour='pediatrie'] {
-    display: grid;
-  }
-  .semaine:has(#pour-poids:checked) td:has([data-pour='poids']),
-  .semaine:has(#pour-digestion:checked) td:has([data-pour='digestion']),
-  .semaine:has(#pour-grossesse:checked) td:has([data-pour='grossesse']),
-  .semaine:has(#pour-sport:checked) td:has([data-pour='sport']),
-  .semaine:has(#pour-metabolique:checked) td:has([data-pour='metabolique']),
-  .semaine:has(#pour-pediatrie:checked) td:has([data-pour='pediatrie']) {
-    background: var(--beurre);
-
-    .repas {
-      display: block;
-      margin-bottom: 0.15rem;
-      font-size: 0.86em;
-      color: var(--encre-douce);
-      text-decoration: line-through;
-    }
-  }
-  .semaine:has(#pour-poids:checked) ins[data-pour='poids'],
-  .semaine:has(#pour-digestion:checked) ins[data-pour='digestion'],
-  .semaine:has(#pour-grossesse:checked) ins[data-pour='grossesse'],
-  .semaine:has(#pour-sport:checked) ins[data-pour='sport'],
-  .semaine:has(#pour-metabolique:checked) ins[data-pour='metabolique'],
-  .semaine:has(#pour-pediatrie:checked) ins[data-pour='pediatrie'] {
-    display: block;
-  }
-}
-
-/* Sur un téléphone la nappe pivote : un jour par raie, trois repas côte à côte. */
-@media (max-width: 59.99rem) {
-  .nappe table {
-    --colonnes: 3;
-    --raie: 20px;
-    --cote: 10px;
-  }
-  .nappe tbody th,
-  .nappe thead th {
-    padding: 0.35rem 0.3rem;
-    font: 800 1.125rem/1.2 var(--titre);
-  }
-  .nappe tbody th {
-    height: auto;
-    grid-row: 1;
-    grid-column: auto;
-  }
-  .nappe tbody th::before {
-    content: none;
-  }
-  .nappe tbody th > span {
-    display: inline;
-    padding: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-  }
-  .nappe thead th {
-    position: relative;
-    grid-column: 1 / -1;
-    height: 28px;
-    padding: 0;
-  }
-  .nappe thead th::before {
-    content: '';
-    position: absolute;
-    inset: 0 calc(-1 * var(--reste));
-    background: var(--noeuds), url('/serge.svg');
-  }
-  .nappe thead th > span {
-    position: relative;
-    display: inline-block;
-    padding-inline: 0.5rem 0.65rem;
-    background: var(--radis);
-    color: #fff;
-    font: 700 1rem/28px var(--titre);
-  }
-  .nappe td {
-    min-height: 4.9rem;
-    padding: 0.5rem 0.3rem 0.8rem;
-    font-size: 0.875rem;
-    line-height: 1.32;
-  }
-  .nappe tbody tr:nth-child(1) > * {
-    grid-column: 1;
-  }
-  .nappe tbody tr:nth-child(2) > * {
-    grid-column: 2;
-  }
-  .nappe tbody tr:nth-child(3) > * {
-    grid-column: 3;
-  }
-  .nappe thead th:nth-child(2) { grid-row: 2; }
-  .nappe tbody td:nth-child(2) { grid-row: 3; }
-  .nappe thead th:nth-child(3) { grid-row: 4; }
-  .nappe tbody td:nth-child(3) { grid-row: 5; }
-  .nappe thead th:nth-child(4) { grid-row: 6; }
-  .nappe tbody td:nth-child(4) { grid-row: 7; }
-  .nappe thead th:nth-child(5) { grid-row: 8; }
-  .nappe tbody td:nth-child(5) { grid-row: 9; }
-  .nappe thead th:nth-child(6) { grid-row: 10; }
-  .nappe tbody td:nth-child(6) { grid-row: 11; }
-  .nappe thead th:nth-child(7) { grid-row: 12; }
-  .nappe tbody td:nth-child(7) { grid-row: 13; }
-  .nappe thead th:nth-child(8) { grid-row: 14; }
-  .nappe tbody td:nth-child(8) { grid-row: 15; }
-  .nappe table::after {
-    grid-row: 16;
-  }
-}
-
-/* --- Un trimestre à l'échelle ------------------------------------------------ */
-
-.trimestre {
-  padding-block: clamp(4rem, 9vw, 7.5rem) clamp(3.5rem, 8vw, 6.5rem);
-}
-.trimestre header {
-  max-width: 54rem;
-}
-.trimestre h2 {
-  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
-}
-.trimestre header p {
-  max-width: 42rem;
-  margin-top: 1.1rem;
-  font-size: 1.1875rem;
-}
-.trimestre-frise {
-  display: grid;
-  gap: 1.75rem clamp(1.5rem, 4vw, 3.5rem);
-  margin-top: clamp(2rem, 4vw, 3rem);
-}
-.trimestre svg {
+.accueil img {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: var(--rayon);
 }
-#jour {
-  fill: #eba9bd;
+@media (min-width: 60rem) {
+  .accueil .page {
+    grid-template-columns: 1fr 1fr;
+    padding-bottom: 6.5rem;
+  }
 }
-.trimestre-rdv {
-  fill: var(--beurre);
-  stroke: var(--encre);
-  stroke-width: 3;
-}
-.trimestre-blanc {
-  fill: #fff;
-  stroke: none;
-}
-.trimestre ol {
+
+/* --- Adresse, horaires, tarifs ---------------------------------------------------- */
+
+.pratique {
   display: grid;
-  gap: 1.4rem;
+  border: 1px solid var(--filet);
+  border-top: 3px solid var(--bleu);
+  border-radius: 0 0 var(--rayon) var(--rayon);
+  background: var(--fond);
+}
+.pratique > div {
+  padding: 1.35rem 1.6rem 1.5rem;
+}
+.pratique > div + div {
+  border-top: 1px solid var(--filet);
+}
+.pratique h2 {
+  margin-bottom: 0.45rem;
+  font-size: 1.25rem;
+  color: var(--bleu-fonce);
+}
+.pratique p + p,
+.pratique table + p {
+  margin-top: 0.35rem;
+}
+.horaires {
+  width: 100%;
+  border-collapse: collapse;
+}
+.horaires :is(th, td) {
+  padding: 0.1rem 0;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: baseline;
+}
+.horaires td {
+  padding-left: 1rem;
+  text-align: right;
+  white-space: nowrap;
+}
+@media (min-width: 60rem) {
+  .pratique {
+    position: relative;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    margin-top: -2.75rem;
+  }
+  .pratique > div + div {
+    border-top: 0;
+    border-left: 1px solid var(--filet);
+  }
+}
+@media (max-width: 59.99rem) {
+  .pratique {
+    width: 100%;
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .pratique > div {
+    padding-inline: var(--marge);
+  }
+}
+
+/* --- Parties de la page -------------------------------------------------------------- */
+
+.partie {
+  padding-block: clamp(3rem, 6.5vw, 5rem);
+}
+.teintee {
+  background: var(--voile);
+}
+.partie h2 {
+  margin-bottom: 1.75rem;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  color: var(--bleu-fonce);
+}
+.partie h3 {
+  font-size: 1.3125rem;
+  line-height: 1.3;
+  color: var(--bleu-fonce);
+}
+
+.motifs {
+  display: grid;
+  gap: 0 4rem;
+}
+.motifs article {
+  padding-block: 1.35rem 1.5rem;
+  border-top: 1px solid var(--filet);
+}
+.motifs h3 {
+  margin-bottom: 0.4rem;
+}
+.motifs-apporter {
+  margin-top: 0.4rem;
+  color: var(--encre-douce);
+}
+@media (min-width: 52rem) {
+  .motifs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Quatre étapes reliées par un trait : c'est bien une suite, dans cet ordre. */
+.etapes {
+  display: grid;
+  gap: 1.75rem 2.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  counter-reset: etape;
 }
-.trimestre-semaine {
+.etapes li {
+  position: relative;
+  padding-left: 3.6rem;
+  counter-increment: etape;
+}
+.etapes li::before {
+  content: counter(etape);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--bleu);
+  border-radius: 50%;
+  background: var(--fond);
+  color: var(--bleu);
+  font: 600 1.1875rem / calc(2.5rem - 4px) var(--titre);
+  text-align: center;
+}
+.etapes li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 2.5rem;
+  bottom: -1.75rem;
+  left: calc(1.25rem - 1px);
+  border-left: 2px solid #b9cddc;
+}
+.etapes-detail {
+  margin: 0.1rem 0 0.45rem;
   color: var(--encre-douce);
-}
-.trimestre h3 {
-  margin-bottom: 0.2rem;
-  font-size: 1.375rem;
-  font-weight: 700;
-}
-.trimestre-note {
-  margin-top: 1.75rem;
-  color: var(--encre-douce);
-}
-@media (min-width: 40rem) {
-  .trimestre ol {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem 2rem;
-  }
 }
 @media (min-width: 60rem) {
-  .trimestre ol {
+  .etapes {
     grid-template-columns: repeat(4, 1fr);
   }
-}
-@media (min-width: 77rem) {
-  .trimestre-frise {
-    grid-template-columns: 41.5rem 1fr;
+  .etapes li {
+    padding: 3.6rem 0 0;
   }
-  /* Chaque texte tombe en face de sa semaine : lignes 1, 5, 9 et 13 sur 13. Le dernier dépasse, exprès. */
-  .trimestre ol {
-    grid-template: repeat(13, minmax(0, 1fr)) / 1fr;
-    gap: 0;
-    height: 0;
-    min-height: 100%;
-  }
-  .trimestre li {
-    position: relative;
-    padding-left: 1.25rem;
-    font-size: 1rem;
-    line-height: 1.45;
-  }
-  .trimestre li:nth-child(2) {
-    grid-row: 5;
-  }
-  .trimestre li:nth-child(3) {
-    grid-row: 9;
-  }
-  .trimestre li:nth-child(4) {
-    grid-row: 13;
-  }
-  .trimestre li::before {
-    content: '';
-    position: absolute;
-    top: 0.95rem;
-    left: calc(-1 * clamp(1.5rem, 4vw, 3.5rem) + 0.5rem);
-    width: calc(clamp(1.5rem, 4vw, 3.5rem) + 0.1rem);
-    border-top: 3px solid var(--encre);
-  }
-  .trimestre-note {
-    margin-top: 5.5rem;
+  .etapes li:not(:last-child)::after {
+    top: calc(1.25rem - 1px);
+    right: -2.5rem;
+    bottom: auto;
+    left: 2.5rem;
+    border-top: 2px solid #b9cddc;
+    border-left: 0;
   }
 }
 
-/* --- Claire ------------------------------------------------------------------- */
-
-.claire {
-  padding-block: clamp(3.5rem, 8vw, 6.5rem);
-  background: var(--radis);
-  color: #fff;
-}
-.claire h2 {
-  max-width: 17ch;
-  font-size: clamp(2.5rem, 6.6vw, 5.4rem);
-  font-weight: 900;
-  line-height: 0.98;
-}
-.claire-texte {
+.deux {
   display: grid;
-  gap: 2rem clamp(2rem, 6vw, 5.5rem);
-  margin-top: clamp(1.75rem, 4vw, 3rem);
+  gap: 2rem 4rem;
 }
-.claire-texte > p {
-  font-size: 1.1875rem;
+.chapeau {
+  font-size: 1.25rem;
 }
-.claire ul {
-  margin: 0;
+.chapeau + p {
+  margin-top: 1rem;
+}
+.diplomes {
+  margin: 0.75rem 0 0;
   padding: 0;
   list-style: none;
 }
-.claire li + li {
-  margin-top: 0.7rem;
+.diplomes li {
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--filet);
 }
-.claire li span {
+.diplomes li:last-child {
+  border-bottom: 1px solid var(--filet);
+}
+.diplomes strong {
   display: block;
+  font-weight: 600;
 }
-.claire ::selection {
-  color: var(--encre);
+.diplomes span {
+  color: var(--encre-douce);
 }
 @media (min-width: 60rem) {
-  .claire-texte {
+  .deux {
     grid-template-columns: 7fr 5fr;
   }
 }
 
-/* --- Tarifs --------------------------------------------------------------------- */
+/* --- Tarifs --------------------------------------------------------------------------- */
 
 .tarifs {
-  padding-block: clamp(3.5rem, 7vw, 6rem);
-  background: var(--beurre);
-}
-.tarifs h2 {
-  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
-}
-.tarifs table {
   width: 100%;
-  margin-top: 1.5rem;
+  border: 1px solid var(--filet);
   border-collapse: collapse;
+  background: var(--fond);
 }
 .tarifs :is(th, td) {
-  padding: 1.1rem 1.5rem 1.1rem 0;
-  border-bottom: 3px solid var(--encre);
+  padding: 0.95rem 1.5rem;
   text-align: left;
   vertical-align: baseline;
 }
 .tarifs thead th {
-  padding-block: 0.5rem;
-  font-weight: 400;
+  padding-block: 0.7rem;
+  background: var(--bleu-pale);
+  color: var(--bleu-fonce);
+  font-weight: 600;
+}
+.tarifs tbody tr {
+  border-top: 1px solid var(--filet);
 }
 .tarifs tbody th {
-  font: 800 clamp(1.7rem, 3.4vw, 2.5rem) / 1.1 var(--titre);
-  letter-spacing: -0.015em;
+  font-weight: 600;
 }
 .tarifs td {
-  font-size: 1.1875rem;
+  font-variant-numeric: tabular-nums;
 }
-.tarifs td:last-child {
-  padding-right: 0;
-}
-.tarifs .tarifs-prix {
-  font: 900 clamp(2rem, 4.4vw, 3.4rem) / 1 var(--titre);
-  letter-spacing: -0.02em;
+.tarifs-prix {
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 .tarifs small {
   display: block;
-  margin-top: 0.35rem;
-  font: 400 1rem/1.4 var(--texte);
-  letter-spacing: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--encre-douce);
+}
+.tarifs-prix small {
+  display: inline;
+  margin-left: 0.4rem;
 }
 .tarifs-notes {
   display: grid;
-  gap: 1rem clamp(2rem, 6vw, 5.5rem);
-  margin-top: 1.75rem;
+  gap: 1.5rem 4rem;
+  margin-top: 2.25rem;
 }
-@media (min-width: 60rem) {
+.tarifs-notes h3 {
+  margin-bottom: 0.35rem;
+}
+@media (min-width: 52rem) {
   .tarifs-notes {
-    grid-template-columns: 5fr 7fr;
-  }
-}
-@media (min-width: 48rem) {
-  .tarifs table {
-    table-layout: fixed;
-  }
-  .tarifs thead th {
-    width: 30%;
-    vertical-align: bottom;
-  }
-  .tarifs thead th:nth-child(2) {
-    width: 18%;
-  }
-  .tarifs thead th:last-child {
-    width: 22%;
+    grid-template-columns: 1fr 1fr;
   }
 }
 @media (max-width: 47.99rem) {
+  .tarifs,
+  .tarifs tbody {
+    display: block;
+  }
   .tarifs thead {
     position: absolute;
     clip-path: inset(50%);
@@ -607,52 +411,82 @@ html {
   .tarifs tr {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 0.35rem 1rem;
-    padding-block: 1.1rem;
-    border-bottom: 3px solid var(--encre);
+    gap: 0.1rem 1rem;
+    padding: 0.95rem 1.1rem;
   }
   .tarifs tbody tr:first-child {
-    border-top: 3px solid var(--encre);
+    border-top: 0;
   }
   .tarifs :is(th, td) {
     padding: 0;
-    border: 0;
   }
   .tarifs .tarifs-prix {
     grid-area: 1 / 2;
     text-align: right;
   }
-  .tarifs .tarifs-prix small {
-    max-width: 11rem;
+  .tarifs-prix small {
+    display: block;
+    margin: 0;
   }
-  .tarifs td:last-child:not(:has(.lecteur))::before {
-    content: 'Étudiants, demandeurs d’emploi : ';
-  }
-  .tarifs td {
-    font-size: 1.0625rem;
-  }
-  .tarifs td:last-child {
+  .tarifs td[data-reduit] {
     grid-column: 1 / -1;
   }
+  .tarifs td[data-reduit]::before {
+    content: 'Tarif réduit : ';
+  }
 }
 
-/* --- Venir ------------------------------------------------------------------------ */
+/* --- Accès ------------------------------------------------------------------------------- */
 
-.venir {
-  position: relative;
-  overflow: clip;
-  background: var(--radis-pale);
+.acces {
+  display: grid;
+  gap: 1.75rem 3rem;
 }
+.acces figure {
+  min-width: 0;
+  margin: 0;
+}
+.acces figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.9375rem;
+  color: var(--encre-douce);
+}
+.acces dl {
+  margin: 0;
+}
+.acces dl > div {
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--filet);
+}
+.acces dl > div:last-child {
+  border-bottom: 1px solid var(--filet);
+}
+.acces dt {
+  font-weight: 600;
+  color: var(--bleu-fonce);
+}
+.acces dd {
+  margin: 0;
+}
+@media (min-width: 60rem) {
+  .acces {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+
 .plan {
   display: block;
   width: 100%;
-  height: clamp(20rem, 62vw, 44rem);
+  height: clamp(18rem, 42vw, 28rem);
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon);
+  background: #ebeeef;
 }
 .plan-eau {
-  fill: #c9dcf0;
+  fill: #bcd7e8;
 }
 .plan-parc {
-  fill: #bfe0c9;
+  fill: #cde3cd;
 }
 .plan-rue {
   fill: none;
@@ -665,40 +499,41 @@ html {
   fill: var(--encre);
 }
 .plan-nom {
-  font-size: 9.5px;
+  font-size: 10.5px;
+}
+.plan .plan-nom {
+  fill: #4d5b67;
 }
 .plan-trajet {
   fill: none;
-  stroke: var(--radis);
-  stroke-width: 5;
-  stroke-dasharray: 11 6;
+  stroke: var(--bleu);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 8;
 }
 .plan-metro {
   fill: var(--encre);
 }
 .plan .plan-metro-lettre {
-  font: 900 16px var(--titre);
+  font: 700 14px var(--texte);
   fill: #fff;
 }
-.plan-porte {
-  fill: var(--beurre);
-  stroke: var(--encre);
-  stroke-width: 3.5;
+.plan-epingle {
+  fill: var(--rouge);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.plan-epingle-coeur {
+  fill: #fff;
 }
 .plan .plan-repere {
   font: 700 13px var(--texte);
   paint-order: stroke;
   stroke: #fff;
-  stroke-width: 5px;
+  stroke-width: 4px;
   stroke-linejoin: round;
 }
 @media (max-width: 47.99rem) {
-  /* Plus grand que l'écran, et recadré sur le trajet métro-cabinet. */
-  .plan {
-    width: 160%;
-    height: 22rem;
-    margin-left: -20%;
-  }
   .plan-nom {
     font-size: 15px;
   }
@@ -706,77 +541,34 @@ html {
     display: none;
   }
   .plan .plan-repere {
-    font-size: 21px;
-  }
-}
-.venir-texte {
-  padding: clamp(1.75rem, 4vw, 2.75rem) var(--marge);
-  background: #fff;
-}
-.venir h2 {
-  max-width: 12ch;
-  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
-}
-.venir address {
-  margin: 1.1rem 0;
-  font: 700 1.25rem/1.35 var(--titre);
-}
-.venir-texte p + p {
-  margin-top: 0.8rem;
-}
-.venir table {
-  margin-top: 1.1rem;
-  border-collapse: collapse;
-}
-.venir :is(th, td) {
-  padding: 0.3rem 0;
-  text-align: left;
-}
-.venir th {
-  padding-right: 1.1rem;
-}
-.venir-texte .venir-source {
-  margin-top: 1.25rem;
-  font-size: 0.875rem;
-  color: var(--encre-douce);
-}
-@media (min-width: 60rem) {
-  .venir-texte {
-    position: absolute;
-    right: max(var(--marge), (100% - 77.5rem) / 2);
-    bottom: 0;
-    width: 25.5rem;
-    padding: 2.25rem 2.25rem 1.75rem;
+    font-size: 18px;
   }
 }
 
-/* --- Rendez-vous -------------------------------------------------------------------- */
+/* --- Rendez-vous ---------------------------------------------------------------------------- */
 
 .rdv {
   display: grid;
-  gap: 3rem clamp(2rem, 6vw, 5.5rem);
-  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+  gap: 2.5rem 4rem;
 }
-.rdv h2 {
-  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+.rdv h3 {
+  margin: 1.5rem 0 0.25rem;
+}
+.rdv h2 + h3 {
+  margin-top: 0;
 }
 .rdv-telephone {
-  display: inline-block;
-  margin: 1.25rem 0 0.75rem;
-  font: 800 clamp(1.9rem, 3.6vw, 2.75rem) / 1.1 var(--titre);
-  color: var(--radis);
-  text-decoration-thickness: 3px;
+  font-size: 1.625rem;
+  font-weight: 600;
   white-space: nowrap;
 }
-.rdv-telephone:hover {
-  color: var(--radis-fonce);
+.rdv .horaires {
+  max-width: 21rem;
 }
-.rdv-direct p + p,
-.rdv-direct .bouton {
-  margin-top: 0.9rem;
+.rdv .horaires + p {
+  margin-top: 0.35rem;
 }
-.bloc,
-.pied a {
+.bloc {
   display: inline-block;
 }
 @media (min-width: 60rem) {
@@ -787,9 +579,13 @@ html {
 
 .formulaire {
   display: grid;
-  gap: 1.25rem 1.5rem;
+  gap: 1.15rem 1.5rem;
   align-content: start;
   min-width: 0;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon);
+  background: var(--fond);
 }
 @media (min-width: 40rem) {
   .formulaire {
@@ -810,100 +606,104 @@ html {
 }
 .formulaire-fini {
   display: block;
-  padding: 2rem;
-  background: var(--beurre);
+  border-color: var(--vert);
+  background: var(--vert-pale);
 }
-.formulaire-fini h3 {
-  margin-bottom: 0.5rem;
-  font-size: 1.75rem;
+.formulaire .formulaire-fini h3 {
+  margin: 0 0 0.35rem;
 }
 
-/* --- Pages de texte et pied de page ----------------------------------------------------- */
+/* --- Pages de texte et pied de page ------------------------------------------------------------ */
 
 .document {
-  padding-block: clamp(2rem, 6vw, 4rem) clamp(4rem, 9vw, 7rem);
+  padding-block: clamp(2rem, 5vw, 3.5rem) clamp(4rem, 8vw, 6rem);
 }
 .document > * {
   max-width: 44rem;
 }
 .document h1 {
-  max-width: 14ch;
   margin-bottom: 1.5rem;
-  font-size: clamp(2.5rem, 6vw, 4.4rem);
-  font-weight: 900;
-  line-height: 1;
-  color: var(--radis);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  color: var(--bleu-fonce);
 }
 .document h2 {
-  margin: 2.5rem 0 0.6rem;
-  font-size: 1.5rem;
+  margin: 2.25rem 0 0.5rem;
+  font-size: 1.4375rem;
+  color: var(--bleu-fonce);
 }
 .document p + p,
 .document p + ul {
-  margin-top: 0.9rem;
+  margin-top: 0.8rem;
 }
 .document ul {
   padding-left: 1.2rem;
 }
 .document li + li {
-  margin-top: 0.5rem;
+  margin-top: 0.4rem;
 }
 
 .pied {
-  padding-bottom: 2.5rem;
-}
-.pied::before {
-  content: '';
-  display: block;
-  height: 34px;
-  background: url('/serge.svg');
+  --foyer: #fff;
+  background: var(--bleu-fonce);
+  color: #dbe6ee;
+  font-size: 1rem;
 }
 .pied .page {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 2rem;
-  padding-top: 2rem;
+  display: grid;
+  gap: 1.75rem 3rem;
+  padding-block: 2.75rem 3rem;
+}
+.pied a {
+  color: #fff;
 }
 .pied-nom {
-  margin-right: auto;
-  font: 700 1.125rem/1.5 var(--titre);
+  margin-bottom: 0.35rem;
+  font: 600 1.375rem/1.3 var(--titre);
+  color: #fff;
 }
-.pied p:not([class]) {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 1.5rem;
+.pied p + p:not(.pied-nom + p) {
+  margin-top: 0.9rem;
 }
-.pied-avis {
-  flex-basis: 100%;
-  margin-top: 1rem;
-  font-size: 0.9375rem;
-  color: var(--encre-douce);
+@media (min-width: 52rem) {
+  .pied .page {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
+/* --- Petits écrans --------------------------------------------------------------------------------- */
+
+@media (max-width: 59.99rem) {
+  .bandeau p:nth-child(2) {
+    display: none;
+  }
+}
 @media (max-width: 47.99rem) {
-  .entete {
-    gap: 0.9rem 1rem;
+  .bandeau p span {
+    display: none;
   }
-  .entete-nom {
-    flex: 1 1 11rem;
-  }
-  .entete-nom span {
-    display: block;
-    line-height: 1.35;
+  .entete .page {
+    gap: 0.6rem 1rem;
+    padding-block: 0.9rem 0.6rem;
   }
   .entete nav {
     order: 3;
     flex-basis: 100%;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 0.5rem;
   }
+  /* Sur un téléphone, ce bouton est déjà en grand juste en dessous. */
   .entete .bouton {
-    max-width: 9.5rem;
-    padding: 0.65rem 0.9rem;
-    font-size: 1rem;
-    text-align: center;
+    display: none;
   }
-  .pied-nom {
-    flex-basis: 100%;
+  .accueil-actions .bouton {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 22.4rem) {
+  .entete nav {
+    font-size: 1rem;
   }
 }
 
@@ -911,15 +711,9 @@ html {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-  }
 }
 
 @media print {
-  .motifs,
   .formulaire,
   .bouton,
   .entete nav {

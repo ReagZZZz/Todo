@@ -36,7 +36,7 @@ export function reportDraft(patient: Patient, notes: string, now: Day): string {
     ...measures,
     `- ${cautions(patient)}`,
     '',
-    '### Ce qu’on s’est dit',
+    '### Points abordés',
     notes.trim() || TO_FILL,
     '',
     '### D’ici au prochain rendez-vous',

@@ -1,7 +1,7 @@
 @import '../styles/tokens.css';
 @import '../styles/controls.css';
 
-/* La porte de Diétia : une feuille blanche posée sur la nappe. */
+/* Les pages devant Diétia : une feuille blanche sur fond clair, comme les encadrés de la vitrine. */
 
 :root {
   color-scheme: light;
@@ -9,53 +9,66 @@
 
 body {
   min-height: 100vh;
-  /* La feuille couvre exactement trois carreaux (504 px) : ses bords tombent sur les raies. */
-  background: url('/nappe.svg') calc(50% - 18px) 0;
+  background: var(--voile);
+  font-size: 1.0625rem;
 }
 
 .porte {
-  width: min(504px, 100% - 32px);
-  margin: 36px auto;
-  padding: 2rem clamp(1.25rem, 6vw, 2.75rem) 1.75rem;
+  width: min(30rem, 100% - 2rem);
+  margin: 2rem auto;
+  padding: 1.75rem clamp(1.25rem, 6vw, 2.5rem) 1.5rem;
+  border: 1px solid var(--filet);
+  border-top: 3px solid var(--bleu);
+  border-radius: 0 0 var(--rayon) var(--rayon);
   background: var(--fond);
 }
 @media (min-height: 50rem) and (min-width: 34rem) {
   .porte {
-    margin-top: 176px;
-  }
-}
-@media (max-width: 33.49rem) {
-  body {
-    background-position-x: -20px;
+    margin-top: 12vh;
   }
 }
 
 .porte-nom {
   margin-bottom: 1.5rem;
-  font: 900 1.375rem/1 var(--titre);
-  color: var(--radis);
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--filet);
+  color: var(--encre-douce);
+}
+.porte-nom strong {
+  margin-right: 0.5rem;
+  font: 600 1.375rem/1.2 var(--titre);
+  color: var(--bleu-fonce);
+}
+.porte-etape {
+  margin-bottom: -0.75rem;
+  color: var(--encre-douce);
 }
 .porte h1 {
-  font-size: clamp(2rem, 7vw, 2.6rem);
-  font-weight: 800;
+  font-size: 1.75rem;
+  color: var(--bleu-fonce);
 }
 .porte h1:focus {
   outline: none;
 }
-.porte h1 + p {
-  margin-top: 0.8rem;
+.porte h1 + p,
+.porte h1 + p + p {
+  margin-top: 0.6rem;
 }
 .porte form h1 + p {
-  margin-top: -0.3rem;
+  margin-top: -0.4rem;
 }
 .porte form {
   display: grid;
   justify-items: start;
   gap: 1.15rem;
 }
-.porte h1 + form,
-.porte noscript + form {
+.porte > form:not(:first-of-type),
+.porte > p + form,
+.porte > noscript + form {
   margin-top: 1.5rem;
+}
+.porte > :is(form, section):has(> .porte-etape) {
+  margin-top: 0;
 }
 .porte :is([hidden]) {
   display: none;
@@ -64,44 +77,56 @@ body {
   width: 100%;
 }
 .chiffres {
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
 }
 .porte-erreur:empty {
   display: none;
 }
 code {
-  font: 700 0.95em/1.4 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 600 0.92em/1.4 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   overflow-wrap: anywhere;
 }
 .porte-pied {
-  margin-top: 2rem;
+  margin-top: 1.75rem;
   padding-top: 1rem;
-  border-top: 2px solid var(--encre);
-  font-size: 0.9375rem;
+  border-top: 1px solid var(--filet);
+  font-size: 1rem;
 }
 
 #qr svg {
   display: block;
   width: 13rem;
-  border: 2px solid var(--encre);
+  border: 1px solid var(--filet);
 }
 .porte-cle {
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 #etape-secours > * + * {
   margin-top: 1.15rem;
+}
+#etape-secours > .porte-etape {
+  margin-bottom: 0;
+}
+#etape-secours > .porte-etape + h1 {
+  margin-top: 0.4rem;
+}
+#etape-secours > h1 + p {
+  margin-top: 0.75rem;
 }
 #codes {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 1.5rem;
-  padding: 0.9rem 1.1rem;
-  background: var(--beurre);
+  margin-bottom: 0;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon);
+  background: var(--voile);
   list-style: none;
 }
 #codes li {
-  font: 700 1.125rem/2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 600 1.0625rem/2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   white-space: nowrap;
 }
 .porte-actions {
@@ -115,8 +140,10 @@ code {
   }
   .porte {
     margin: 0;
+    border: 0;
   }
   .porte-actions,
+  .porte-etape,
   .porte .champ,
   .porte .bouton,
   .porte-pied {
