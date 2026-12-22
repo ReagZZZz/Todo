@@ -8,6 +8,7 @@ test('les signes doubles et les unités ne sont jamais séparés de leur mot', (
   assert.equal(frenchSpaces('04 72 00 14 82'), '04\u00A072\u00A000\u00A014\u00A082');
   assert.equal(frenchSpaces('SIRET 894 312 054 00028'), 'SIRET 894\u00A0312\u00A0054\u00A000028');
   assert.equal(frenchSpaces('quatre rendez-vous, puis rien'), 'quatre rendez-vous, puis rien');
+  assert.equal(frenchSpaces('Alertes suivi (> 30 j)'), 'Alertes suivi (>\u00A030\u00A0j)');
 });
 
 test('une date ou une cuillère à soupe ne se coupe pas en fin de ligne', () => {

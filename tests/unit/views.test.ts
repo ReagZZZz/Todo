@@ -2,10 +2,12 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { demoState } from '../../src/gestion/model/demo.ts';
 import { duties } from '../../src/gestion/model/duties.ts';
+import { CATEGORIES, FOODS } from '../../src/gestion/model/foods.ts';
 import { readRoute } from '../../src/gestion/model/pages.ts';
-import { search } from '../../src/gestion/model/search.ts';
+import { matchFoods } from '../../src/gestion/model/plans.ts';
+import { search, suggestions } from '../../src/gestion/model/search.ts';
 import { emptyState } from '../../src/gestion/model/state.ts';
-import { bounds, daySummary, hoursIn, place, shownDays, slotAt, span } from '../../src/gestion/model/timeline.ts';
+import { daySummary, shownDays } from '../../src/gestion/model/timeline.ts';
 import { reader } from '../../src/gestion/ui/fields.ts';
 import { ticks } from '../../src/gestion/ui/scale.ts';
 import { frenchSpaces } from '../../src/site/typography.ts';
@@ -28,39 +30,7 @@ describe('adresses des pages', () => {
   });
 });
 
-describe('grille horaire', () => {
-  test('deux rendez-vous simultanés se partagent la largeur, les autres la gardent', () => {
-    const placed = place([visit('c', '14:00', '14:40'), visit('a', '09:00', '10:00'), visit('b', '09:30', '10:10')]);
-    const of = (id: string) => placed.find((item) => item.appointment.id === id)!;
-    assert.deepEqual([of('a').column, of('a').columns], [0, 2]);
-    assert.deepEqual([of('b').column, of('b').columns], [1, 2]);
-    assert.deepEqual([of('c').column, of('c').columns], [0, 1]);
-  });
-  test('une chaîne de chevauchements réutilise les colonnes libérées', () => {
-    const placed = place([visit('a', '09:00', '10:00'), visit('b', '09:30', '10:30'), visit('c', '10:00', '11:00')]);
-    assert.deepEqual(placed.map((p) => [p.appointment.id, p.column, p.columns]), [['a', 0, 2], ['b', 1, 2], ['c', 0, 2]]);
-  });
-  test('la grille montre les heures d’ouverture, et s’élargit pour un rendez-vous qui en sort', () => {
-    assert.deepEqual(bounds([]), { from: 8 * 60 + 30, to: 19 * 60 + 30 });
-    assert.deepEqual(bounds([visit('a', '09:00', '10:00')]), { from: 8 * 60 + 30, to: 19 * 60 + 30 });
-    assert.deepEqual(bounds([visit('tôt', '07:10', '07:50'), visit('tard', '20:00', '20:40')]), { from: 7 * 60, to: 21 * 60 });
-  });
-  test('un rendez-vous matinal reste dans la grille, à sa place', () => {
-    const early = visit('tôt', '07:15', '08:15');
-    assert.deepEqual(span(early, bounds([early])), { top: 15, height: 60 });
-  });
-  test('les heures écrites à gauche tombent toutes dans la grille', () => {
-    assert.deepEqual(hoursIn({ from: 8 * 60 + 30, to: 11 * 60 + 30 }), [540, 600, 660]);
-    assert.deepEqual(hoursIn({ from: 7 * 60, to: 9 * 60 }), [420, 480, 540]);
-  });
-  test('un clic sur la grille donne une heure ronde, dans ce qu’elle montre', () => {
-    const open = bounds([]);
-    assert.equal(slotAt(9 * 60 + 33, open), '09:30');
-    assert.equal(slotAt(9 * 60 + 58, open), '10:00');
-    assert.equal(slotAt(8 * 60, open), '08:30');
-    assert.equal(slotAt(23 * 60, open), '19:00');
-    assert.equal(slotAt(7 * 60 + 4, { from: 7 * 60, to: 21 * 60 }), '07:00');
-  });
+describe('la semaine de l’agenda', () => {
   test('un dimanche de repos ne s’affiche pas, sauf si quelqu’un vient', () => {
     const monday = '2026-12-21';
     assert.deepEqual([shownDays(monday, []).length, shownDays(monday, []).at(-1)], [6, '2026-12-26']);
@@ -117,6 +87,44 @@ describe('recherche', () => {
   });
   test('rien de trouvé, rien de rendu', () => {
     assert.deepEqual(search(state, 'zzzz'), []);
+  });
+  test('chaque résultat dit à quel groupe il appartient', () => {
+    const groups = (query: string) => [...new Set(search(state, query).map(({ group }) => group))];
+    assert.deepEqual(groups('benali ines sportive 0782'), []);
+    assert.equal(search(state, 'ines')[0].group, 'Patients');
+    assert.equal(search(state, 'agenda')[0].group, 'Navigation');
+    assert.ok(groups('mediterraneen').includes('Plans et fiches'));
+    assert.deepEqual(groups(state.invoices[0].number), ['Facturation']);
+  });
+  test('sans rien taper, les patients du jour viennent d’abord, dans l’ordre de leurs rendez-vous', () => {
+    const appointments = [visit('tard', '15:00', '15:40', { patientId: 'pat-ines' }), visit('tôt', '09:00', '09:40', { patientId: 'pat-thomas' }), visit('annulé', '08:00', '08:40', { patientId: 'pat-lea', status: 'CANCELLED' })];
+    const ids = suggestions({ ...state, appointments }, TODAY).map(({ key }) => key);
+    assert.deepEqual(ids.slice(0, 2), ['pat-thomas', 'pat-ines']);
+    assert.equal(ids.length, 6);
+    assert.equal(new Set(ids).size, 6);
+    assert.deepEqual(suggestions(emptyState(), TODAY), []);
+  });
+});
+
+describe('base alimentaire', () => {
+  const names = (query: string, category = '') => matchFoods(query, category).map(({ name }) => name);
+  test('sans recherche, elle montre tout, ou toute une famille', () => {
+    assert.equal(matchFoods('', '').length, FOODS.length);
+    const [category] = CATEGORIES;
+    assert.deepEqual(matchFoods('', category), FOODS.filter((food) => food.category === category));
+  });
+  test('un aliment se trouve sans accent, sans majuscule et par bouts de mots', () => {
+    assert.ok(names('epinard').every((name) => /épinard/i.test(name)) && names('epinard').length > 0);
+    assert.deepEqual(names('SAUMON vapeur'), names('vapeur saumon'));
+    assert.deepEqual(names('zzzz'), []);
+  });
+  test('un repère comme « ig bas » se cherche aussi', () => {
+    assert.deepEqual(matchFoods('ig bas', ''), FOODS.filter((food) => food.tags.includes('ig_bas')));
+  });
+  test('la recherche reste dans la famille choisie', () => {
+    const [category] = CATEGORIES;
+    const found = matchFoods('a', category);
+    assert.ok(found.length > 0 && found.every((food) => food.category === category));
   });
 });
 

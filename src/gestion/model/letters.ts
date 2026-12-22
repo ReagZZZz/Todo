@@ -9,13 +9,13 @@ import type { Appointment, Day, Invoice, LetterKind, Patient, State } from './ty
  * Diétia n'envoie rien toute seule : elle prépare un e-mail, la praticienne le relit et l'envoie
  * depuis sa messagerie. Un e-mail ordinaire n'est pas confidentiel, donc aucun modèle ne parle de santé.
  */
-export const LETTERS: Record<LetterKind, { name: string; when: string }> = {
-  rappel: { name: 'Rappel de rendez-vous', when: 'La veille ou l’avant-veille, avec l’accord du patient' },
-  questionnaire: { name: 'Avant un premier bilan', when: 'Dans les quatre jours qui précèdent' },
-  quinzaine: { name: 'Point à quinze jours', when: 'Deux semaines après une visite, avec l’accord du patient' },
-  nouvelles: { name: 'Reprise de contact', when: 'Plus de trente jours sans visite ni rendez-vous prévu' },
-  avis: { name: 'Avis sur le suivi', when: 'Après la troisième visite, une seule fois' },
-  impaye: { name: 'Note d’honoraires en retard', when: 'Dès le lendemain de l’échéance' },
+export const LETTERS: Record<LetterKind, { name: string; when: string; about: string }> = {
+  rappel: { name: 'Rappel de rendez-vous', when: 'La veille ou l’avant-veille, avec l’accord du patient', about: 'Redonne le jour, l’heure et le lieu, et demande de prévenir en cas d’empêchement.' },
+  questionnaire: { name: 'Avant un premier bilan', when: 'Dans les quatre jours qui précèdent', about: 'Invite à noter trois jours de repas et à apporter les derniers résultats d’analyses.' },
+  quinzaine: { name: 'Point à quinze jours', when: 'Deux semaines après une visite, avec l’accord du patient', about: 'Demande ce qui fonctionne et ce qui reste difficile, sans attendre le rendez-vous suivant.' },
+  nouvelles: { name: 'Reprise de contact', when: 'Plus de trente jours sans visite ni rendez-vous prévu', about: 'Prend des nouvelles en douceur et propose de reprendre le suivi.' },
+  avis: { name: 'Avis sur le suivi', when: 'Après la troisième visite, une seule fois', about: 'Demande ce qui a été utile et ce qui pourrait être amélioré.' },
+  impaye: { name: 'Note d’honoraires en retard', when: 'Dès le lendemain de l’échéance', about: 'Rappelle le numéro, le montant et les moyens de régler la note.' },
 };
 
 /** Entre deux relances d'une même note. */

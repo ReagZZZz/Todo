@@ -18,6 +18,9 @@ export const isOverdue = (invoice: Invoice, now: Day): boolean => invoice.status
 
 export const sum = (invoices: Invoice[]): number => invoices.reduce((total, { euros }) => total + euros, 0);
 
+/** Ce qui a été encaissé dans l'année du jour donné : c'est ce que déclare une profession libérale. */
+export const received = (invoices: Invoice[], now: Day): number => sum(invoices.filter(({ status, paidAt }) => status === 'PAID' && paidAt?.slice(0, 4) === now.slice(0, 4)));
+
 /** Le livre des recettes, prêt pour le tableur. */
 export function invoiceRows(invoices: Invoice[]): (string | number)[][] {
   return [

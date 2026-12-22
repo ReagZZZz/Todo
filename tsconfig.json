@@ -17,5 +17,5 @@
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["src/cabinet", "src/site", "src/access", "src/gestion"]
+  "include": ["src/cabinet", "src/ui", "src/site", "src/access", "src/gestion"]
 }

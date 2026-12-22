@@ -21,11 +21,11 @@ export const PRACTICE = {
   phoneHref: 'tel:+33472001482',
   email: 'contact@claire-delacroix-dieteticienne.fr',
   /**
-   * Adresse de la fiche de réservation en ligne, par exemple
-   * https://www.doctolib.fr/dieteticien/lyon/prenom-nom. Tant qu'elle est vide, le site
-   * propose le téléphone et le formulaire.
+   * Adresse de la réservation en ligne. Celle-ci ouvre l'accueil de Doctolib : à remplacer par la
+   * fiche du cabinet, par exemple https://www.doctolib.fr/dieteticien/lyon/prenom-nom.
    */
-  bookingUrl: '',
+  bookingUrl: 'https://www.doctolib.fr/',
+  bookingPlatform: 'Doctolib',
   /** Adresse publique du site. À changer le jour où un nom de domaine y est rattaché. */
   siteUrl: 'https://dietia.paulanne50490.workers.dev',
   /**
@@ -54,10 +54,10 @@ export const TARIFFS = {
 } as const;
 
 export const CREDENTIALS = [
-  { title: 'Diplôme d’État de diététicienne-nutritionniste', detail: `RPPS ${PRACTICE.rpps}` },
-  { title: 'DU Nutrition clinique et métabolisme', detail: 'Université Claude-Bernard Lyon 1' },
-  { title: 'Approche psycho-comportementale', detail: 'Sensations alimentaires, suivi sans restriction' },
-  { title: 'Troubles digestifs et FODMAP', detail: 'Protocole de l’université Monash' },
+  { title: 'Diplôme d’État de diététicienne-nutritionniste', detail: `N° RPPS ${PRACTICE.rpps}` },
+  { title: 'DU Nutrition clinique et métabolisme', detail: 'Université Claude Bernard Lyon 1' },
+  { title: 'Formation approche psycho-comportementale', detail: 'Sensations alimentaires et suivi sans restriction' },
+  { title: 'Formation troubles digestifs et FODMAPs', detail: 'Protocole clinique Monash University' },
 ];
 
 /** Où se passe la consultation ; aussi la liste des valeurs acceptées par le formulaire. */
@@ -70,14 +70,14 @@ export type PlaceId = keyof typeof PLACES;
 
 /** Sujets proposés par le formulaire ; aussi la liste des valeurs acceptées par le serveur. */
 export const SUBJECTS = {
-  poids: 'Poids et équilibre',
-  digestion: 'Digestion, intestin irritable',
-  grossesse: 'Grossesse et allaitement',
-  sport: 'Sport',
-  metabolique: 'Diabète, cholestérol, SOPK, thyroïde',
-  pediatrie: 'Enfants et adolescents',
-  creneau: 'Un créneau hors horaires habituels',
-  tarif: 'Tarif étudiant ou mutuelle',
+  poids: 'Bilan initial : gestion du poids',
+  digestion: 'Bilan initial : troubles digestifs',
+  grossesse: 'Bilan initial : grossesse & post-partum',
+  sport: 'Bilan initial : nutrition du sportif',
+  metabolique: 'Bilan initial : pathologie métabolique',
+  pediatrie: 'Bilan initial : pédiatrie / enfant',
+  creneau: 'Demande de créneau sur mesure',
+  tarif: 'Question sur le tarif étudiant ou la mutuelle',
 } as const;
 export type SubjectId = keyof typeof SUBJECTS;
 

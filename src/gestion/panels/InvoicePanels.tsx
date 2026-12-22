@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { PRACTICE, TARIFFS } from '../../cabinet/practice.ts';
+import { Icon } from '../../ui/Icon.tsx';
 import * as actions from '../model/actions.ts';
-import { capital, fullDate } from '../model/dates.ts';
+import { fullDate } from '../model/dates.ts';
 import { isOverdue, METHODS, PAID_BY } from '../model/invoices.ts';
 import { decimal, euros, parseDecimal } from '../model/numbers.ts';
-import type { Invoice, PaymentMethod } from '../model/types.ts';
+import { fullName } from '../model/patients.ts';
+import type { Invoice, PaymentMethod, VisitKind } from '../model/types.ts';
 import { type Panel, useClock, useDesk, useRecords } from '../app/desk.tsx';
-import { Choice, Dialog, Field, useForm } from '../ui/pieces.tsx';
+import { Chip, Dialog, Field, useForm } from '../ui/pieces.tsx';
+import { PaperHead } from '../ui/Paper.tsx';
 
 const { first, followUp, quarter } = TARIFFS;
 const SERVICES: [string, string, number][] = [
@@ -18,72 +21,97 @@ const SERVICES: [string, string, number][] = [
 ];
 const LATER = 'plus-tard';
 
-export function NewInvoicePanel({ patientId = '', type, onClose }: Extract<Panel, { kind: 'honoraires' }> & { onClose: () => void }) {
+export function InvoiceChip({ invoice }: { invoice: Invoice }) {
+  const { day } = useClock();
+  if (invoice.status === 'PAID') return <Chip>Payée{invoice.method && ` · ${METHODS[invoice.method]}`}</Chip>;
+  if (!isOverdue(invoice, day)) return <Chip tone="ambre">En attente</Chip>;
+  return <Chip tone="rouge">Impayée{invoice.reminders > 0 && ` (${invoice.reminders} ${invoice.reminders > 1 ? 'relances' : 'relance'})`}</Chip>;
+}
+
+/** Dans une fenêtre, on choisit le patient ; dans son dossier, il est déjà connu. */
+export function InvoiceForm({ patientId, type, choosePatient }: { patientId?: string; type?: VisitKind; choosePatient?: boolean }) {
   const state = useRecords();
   const { act, open, store } = useDesk();
   const { day } = useClock();
   const [service, setService] = useState(SERVICES[!type || type === 'Suivi' ? 1 : 0]);
   const [label, setLabel] = useState(service[1]);
   const [amount, setAmount] = useState(decimal(service[2]));
-  const [method, setMethod] = useState<PaymentMethod | typeof LATER>(LATER);
   const people = [...state.patients].sort((a, b) => a.lastName.localeCompare(b.lastName, 'fr'));
 
   const form = useForm((field) => {
     const value = parseDecimal(amount);
     if (!value || value > 10_000) return 'Le montant doit être un nombre supérieur à zéro.';
-    act((s) => actions.issueInvoice(s, { patientId: field('patient'), label, euros: Math.round(value * 100) / 100, method: method === LATER ? undefined : method }, day));
+    const method = field('reglement');
+    act((s) => actions.issueInvoice(s, { patientId: choosePatient ? field('patient') : patientId!, label, euros: Math.round(value * 100) / 100, method: method === LATER ? undefined : (method as PaymentMethod) }, day));
     open({ kind: 'note', invoice: store.state.invoices.at(-1)! });
   });
 
   return (
-    <Dialog title="Nouvelle note d’honoraires" onClose={onClose}>
-      <form className="grille-champs" onSubmit={form.onSubmit}>
+    <form className={choosePatient ? 'grille-champs' : 'champs'} onSubmit={form.onSubmit}>
+      {choosePatient && (
         <Field label="Patient" className="large">
           {(id) => (
-            <select id={id} name="patient" required defaultValue={patientId}>
+            <select id={id} name="patient" required defaultValue={patientId ?? ''}>
               <option value="">Choisir un dossier</option>
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.lastName} {p.firstName}
+                  {fullName(p)}
                 </option>
               ))}
             </select>
           )}
         </Field>
-        <Field label="Séance" className="large">
-          {(id) => (
-            <select
-              id={id}
-              value={service[0]}
-              onChange={(event) => {
-                const chosen = SERVICES.find(([key]) => key === event.target.value)!;
-                setService(chosen);
-                setLabel(chosen[1]);
-                setAmount(decimal(chosen[2]));
-              }}
-            >
-              {SERVICES.map(([key, name, price]) => (
-                <option key={key} value={key}>
-                  {name}, {euros(price)}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-        <Field label="Libellé sur la note">{(id) => <input id={id} required maxLength={120} value={label} onChange={(event) => setLabel(event.target.value)} />}</Field>
-        <Field label="Montant en euros">{(id) => <input id={id} required inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} />}</Field>
-        <Choice legend="Règlement" options={[[LATER, 'À payer'], ...(Object.entries(METHODS) as [PaymentMethod, string][])]} value={method} onChange={setMethod} />
-        <p className="aide large">Le numéro d’une note émise est définitif : relisez avant de valider.</p>
-        <div className="large">{form.problem}</div>
-        <div className="actions large">
-          <button type="submit" className="bouton">
-            Émettre la note
-          </button>
-        </div>
-      </form>
-    </Dialog>
+      )}
+      <Field label="Prestation" className="large">
+        {(id) => (
+          <select
+            id={id}
+            value={service[0]}
+            onChange={(event) => {
+              const chosen = SERVICES.find(([key]) => key === event.target.value)!;
+              setService(chosen);
+              setLabel(chosen[1]);
+              setAmount(decimal(chosen[2]));
+            }}
+          >
+            {SERVICES.map(([key, name, price]) => (
+              <option key={key} value={key}>
+                {name}, {euros(price)}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      <Field label="Intitulé sur la note" className="large">
+        {(id) => <input id={id} required maxLength={120} value={label} onChange={(event) => setLabel(event.target.value)} />}
+      </Field>
+      <Field label="Montant net (€, sans TVA)">{(id) => <input id={id} required inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} />}</Field>
+      <Field label="Règlement">
+        {(id) => (
+          <select id={id} name="reglement" defaultValue={LATER}>
+            <option value={LATER}>En attente</option>
+            {(Object.entries(PAID_BY) as [PaymentMethod, string][]).map(([method, by]) => (
+              <option key={method} value={method}>
+                Payée {by}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      <p className="aide large">Le numéro d’une note émise est définitif : relisez avant de valider.</p>
+      {form.problem}
+      <button type="submit" className="bouton large">
+        <Icon name="facture" /> Générer la note d’honoraires
+      </button>
+    </form>
   );
 }
+
+export const NewInvoicePanel = ({ patientId, type, onClose }: Extract<Panel, { kind: 'honoraires' }> & { onClose: () => void }) => (
+  <Dialog title="Nouvelle note d’honoraires" icon="facture" onClose={onClose}>
+    <InvoiceForm patientId={patientId} type={type} choosePatient />
+  </Dialog>
+);
 
 export function InvoicePanel({ invoice: given, onClose }: { invoice: Invoice; onClose: () => void }) {
   const state = useRecords();
@@ -91,31 +119,29 @@ export function InvoicePanel({ invoice: given, onClose }: { invoice: Invoice; on
   const { day } = useClock();
   const invoice = state.invoices.find(({ id }) => id === given.id) ?? given;
   return (
-    <Dialog title={`Note ${invoice.number}`} onClose={onClose} size="papier">
+    <Dialog title={`Note d’honoraires ${invoice.number}`} icon="facture" onClose={onClose} size="papier">
       <div className="actions">
         <button type="button" className="bouton" onClick={() => print(<InvoicePaper invoice={invoice} />)}>
-          Imprimer ou enregistrer en PDF
+          <Icon name="imprimer" /> Imprimer / Enregistrer PDF
         </button>
         {invoice.status === 'PAID' ? (
-          <button type="button" className="lien" onClick={() => act((s) => actions.unpayInvoice(s, invoice.id), 'La note est de nouveau à payer.')}>
+          <button type="button" className="bouton secondaire" onClick={() => act((s) => actions.unpayInvoice(s, invoice.id), 'La note est de nouveau en attente.')}>
             Annuler le paiement
           </button>
         ) : (
-          <span>
-            Payée aujourd’hui{' '}
-            {(Object.entries(PAID_BY) as [PaymentMethod, string][]).map(([method, by], i) => (
-              <span key={method}>
-                {i > 0 && (i === 3 ? ' ou ' : ', ')}
-                <button type="button" className="lien" onClick={() => act((s) => actions.payInvoice(s, invoice.id, method, day), `Paiement enregistré, ${by}.`)}>
-                  {by}
-                </button>
-              </span>
+          <div className="encaisser" role="group" aria-label="Encaisser">
+            <span>Encaisser :</span>
+            {(Object.entries(METHODS) as [PaymentMethod, string][]).map(([method, name]) => (
+              <button key={method} type="button" className="bouton secondaire petit" onClick={() => act((s) => actions.payInvoice(s, invoice.id, method, day), `Paiement enregistré, ${PAID_BY[method]}.`)}>
+                {name}
+              </button>
             ))}
-            .
-          </span>
+          </div>
         )}
       </div>
-      <InvoicePaper invoice={invoice} />
+      <div className="papier">
+        <InvoicePaper invoice={invoice} />
+      </div>
     </Dialog>
   );
 }
@@ -123,56 +149,52 @@ export function InvoicePanel({ invoice: given, onClose }: { invoice: Invoice; on
 export function InvoicePaper({ invoice }: { invoice: Invoice }) {
   const { day } = useClock();
   return (
-    <article className="papier-note">
-      <header>
-        <div>
-          <strong>{PRACTICE.fullName}</strong>
-          <p>
-            {capital(PRACTICE.title)}
-            <br />
-            {PRACTICE.street}, {PRACTICE.postalCode} {PRACTICE.city}
-            <br />
-            {PRACTICE.phone}, {PRACTICE.email}
-          </p>
-        </div>
+    <article className="document">
+      <PaperHead kind="Note d’honoraires" bill>
         <p>
-          RPPS {PRACTICE.rpps}
-          <br />
-          SIRET {PRACTICE.siret}
+          <code>{invoice.number}</code>
         </p>
-      </header>
-      <h3>Note d’honoraires {invoice.number}</h3>
-      <p>
-        Émise le {fullDate(invoice.issuedAt)} pour <strong>{invoice.patientName}</strong>
-      </p>
+        <small>Émise le {fullDate(invoice.issuedAt)}</small>
+      </PaperHead>
+      <div className="papier-encart">
+        <p className="petit-titre">Patient / Destinataire</p>
+        <p>
+          <strong>{invoice.patientName}</strong>
+        </p>
+      </div>
       <table>
         <thead>
           <tr>
-            <th scope="col">Prestation</th>
+            <th scope="col">Désignation de l’acte</th>
             <th scope="col" className="nombre">
-              Montant
+              TVA
+            </th>
+            <th scope="col" className="nombre">
+              Total net à payer
             </th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>{invoice.label}</td>
-            <td className="nombre">{euros(invoice.euros)}</td>
+            <td className="nombre">Exonérée</td>
+            <td className="nombre">
+              <strong>{euros(invoice.euros)}</strong>
+            </td>
           </tr>
         </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">Total</th>
-            <td className="nombre">{euros(invoice.euros)}</td>
-          </tr>
-        </tfoot>
       </table>
-      <p>
-        {invoice.status === 'PAID' && invoice.paidAt && invoice.method
-          ? `Payée le ${fullDate(invoice.paidAt)}, ${PAID_BY[invoice.method]}.`
-          : `À régler avant le ${fullDate(invoice.dueAt)}${isOverdue(invoice, day) ? ' (échéance dépassée)' : ''}, par carte, virement, chèque ou espèces.`}
-      </p>
-      <p className="petit">{PRACTICE.vatMention}. Les consultations de diététique ne sont pas remboursées par la Sécurité sociale ; votre mutuelle peut en prendre une partie en charge sur présentation de cette note.</p>
+      <div className="papier-encart vert">
+        <p>
+          <strong>{PRACTICE.vatMention}.</strong>
+        </p>
+        <p>
+          {invoice.status === 'PAID' && invoice.paidAt && invoice.method
+            ? `Payée le ${fullDate(invoice.paidAt)}, ${PAID_BY[invoice.method]}.`
+            : `En attente de règlement, avant le ${fullDate(invoice.dueAt)}${isOverdue(invoice, day) ? ' (échéance dépassée)' : ''}, par carte, virement, chèque ou espèces.`}
+        </p>
+        <p>Les consultations de diététique ne sont pas remboursées par la Sécurité sociale ; votre mutuelle peut en prendre une partie en charge sur présentation de cette note.</p>
+      </div>
     </article>
   );
 }

@@ -1,15 +1,16 @@
 import { useState } from 'react';
+import { Icon } from '../../ui/Icon.tsx';
 import * as actions from '../model/actions.ts';
 import { fullDate } from '../model/dates.ts';
 import { menuDraft, reportDraft, SHEET_TOPICS, sheetDraft, TO_FILL, toSections } from '../model/drafts.ts';
 import { fullName } from '../model/patients.ts';
 import { newId } from '../model/plans.ts';
 import type { Note, Patient, Plan } from '../model/types.ts';
-import { go, type Panel, useClock, useDesk, useRecords } from '../app/desk.tsx';
-import { Choice, Dialog, Field, Report, Sure } from '../ui/pieces.tsx';
+import { go, type Panel, useClock, useDesk, useRecords, useRoute } from '../app/desk.tsx';
+import { Chip, Choice, Dialog, Field, Report, Sure } from '../ui/pieces.tsx';
 
 type Mode = 'compte-rendu' | 'menu' | 'fiche';
-const MODES = [['compte-rendu', 'Compte rendu'], ['menu', 'Échanges de menu'], ['fiche', 'Fiche']] as const;
+const MODES = [['compte-rendu', 'Compte rendu', 'bilan'], ['menu', 'Adapter menu', 'couverts'], ['fiche', 'Fiche patient', 'livret']] as const;
 const OTHER = 'Autre sujet';
 
 /** La note à mettre en forme : celle du jour, sinon un brouillon en attente, sinon la dernière. */
@@ -20,12 +21,14 @@ const noteToWrite = (patient: Patient | undefined, day: string): Note | undefine
  * Prépare un texte à partir du dossier, que la praticienne complète et relit. Rien ne part et rien
  * n'entre dans le livret du patient sans ces deux étapes.
  */
-export function DraftPanel({ patientId: wanted = '', mode: wantedMode = 'compte-rendu', onClose }: Extract<Panel, { kind: 'redaction' }> & { onClose: () => void }) {
+export function DraftPanel({ patientId: wanted, mode: wantedMode = 'compte-rendu', onClose }: Extract<Panel, { kind: 'redaction' }> & { onClose: () => void }) {
   const state = useRecords();
   const { act } = useDesk();
   const { day } = useClock();
   const [mode, setMode] = useState<Mode>(wantedMode);
-  const [patientId, setPatientId] = useState(wanted);
+  // Ouverte depuis un dossier, la rédaction porte sur lui.
+  const [page, item = ''] = useRoute();
+  const [patientId, setPatientId] = useState(wanted ?? (page === 'patient' ? item : ''));
   const patient = state.patients.find((p) => p.id === patientId);
   const note = noteToWrite(patient, day);
   const [text, setText] = useState(() => (wantedMode === 'compte-rendu' && note?.status === 'DRAFT' ? note.report! : ''));
@@ -80,28 +83,44 @@ export function DraftPanel({ patientId: wanted = '', mode: wantedMode = 'compte-
   };
 
   return (
-    <Dialog title="Rédiger" onClose={onClose} size="large">
-      <p className="aide">La trame reprend les informations du dossier. Ce qui manque est marqué « {TO_FILL} ».</p>
+    <Dialog title="Comptes rendus & fiches" about="Brouillons préparés à partir du dossier · Rien ne part sans vous" icon="rediger" onClose={onClose} size="cote">
+      <p className="note-ambre">
+        <Icon name="alerte" />
+        <span>
+          <strong>Relecture obligatoire :</strong> la trame reprend ce qui est au dossier, et marque « {TO_FILL} » ce qui manque. Rien n’est enregistré comme relu sans votre accord.
+        </span>
+      </p>
+      <Field label="Contexte dossier :" className="en-ligne">
+        {(id) => (
+          <select id={id} value={patientId} onChange={(event) => reset({ patientId: event.target.value })}>
+            <option value="">{mode === 'fiche' ? 'Pour tous mes patients' : 'Choisir un dossier'}</option>
+            {people.map((p) => (
+              <option key={p.id} value={p.id}>
+                {[fullName(p), p.goal].filter(Boolean).join(' · ')}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      {!!patient?.allergies.length && (
+        <p className="rappel-allergie">
+          <Icon name="attention" /> Allergies au dossier : {patient.allergies.join(', ')}
+        </p>
+      )}
       <Choice legend="Que voulez-vous écrire ?" options={MODES} value={mode} onChange={(next) => reset({ mode: next })} />
 
-      <div className="grille-champs">
-        <Field label="Patient" optional={mode === 'fiche'}>
-          {(id) => (
-            <select id={id} value={patientId} onChange={(event) => reset({ patientId: event.target.value })}>
-              <option value="">{mode === 'fiche' ? 'Pour tous mes patients' : 'Choisir un dossier'}</option>
-              {people.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.lastName} {p.firstName}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-        {mode === 'compte-rendu' && patient && <p className="aide en-bas">{note ? `À partir de la note du ${fullDate(note.date)}.` : 'Aucune note au dossier : la trame sera presque vide.'}</p>}
-        {mode === 'compte-rendu' && note?.status === 'VALIDATED' && <p className="attention large">Le compte rendu du {fullDate(note.date)} est déjà relu. En écrire un autre le remplacera.</p>}
+      <div className="champs">
+        {mode === 'compte-rendu' && patient && (
+          <section className="encart">
+            <h3 className="petit-titre">Notes de consultation</h3>
+            <p className="note-texte">{note?.text.trim() || 'Aucune note au dossier : la trame sera presque vide.'}</p>
+            {note && <p className="aide">Séance du {fullDate(note.date)}.</p>}
+          </section>
+        )}
+        {mode === 'compte-rendu' && note?.status === 'VALIDATED' && <p className="note-ambre">Le compte rendu du {fullDate(note.date)} est déjà relu. En écrire un autre le remplacera.</p>}
         {mode === 'menu' && (
           <>
-            <Field label="Budget">
+            <Field label="Contrainte budgétaire">
               {(id) => (
                 <select id={id} value={budget} onChange={(event) => setBudget(event.target.value as Plan['budget'])}>
                   {['Économique', 'Modéré', 'Confort'].map((value) => (
@@ -112,15 +131,15 @@ export function DraftPanel({ patientId: wanted = '', mode: wantedMode = 'compte-
                 </select>
               )}
             </Field>
-            <Field label="Souhaits" optional className="large">
+            <Field label="Préférences et rythme" optional>
               {(id) => <input id={id} value={wishes} maxLength={200} onChange={(event) => setWishes(event.target.value)} />}
             </Field>
-            {patient && !plan && <p className="attention large">{fullName(patient)} n’a pas encore de plan alimentaire. Créez-en un d’abord.</p>}
+            {patient && !plan && <p className="note-ambre">{fullName(patient)} n’a pas encore de plan alimentaire. Créez-en un d’abord.</p>}
           </>
         )}
         {mode === 'fiche' && (
           <>
-            <Field label="Sujet">
+            <Field label="Thème de la fiche">
               {(id) => (
                 <select id={id} value={topic} onChange={(event) => setTopic(event.target.value)}>
                   {[...SHEET_TOPICS, OTHER].map((value) => (
@@ -132,7 +151,7 @@ export function DraftPanel({ patientId: wanted = '', mode: wantedMode = 'compte-
               )}
             </Field>
             {topic === OTHER && (
-              <Field label="Titre" className="large">
+              <Field label="Titre">
                 {(id) => <input id={id} value={title} maxLength={100} onChange={(event) => setTitle(event.target.value)} />}
               </Field>
             )}
@@ -141,39 +160,47 @@ export function DraftPanel({ patientId: wanted = '', mode: wantedMode = 'compte-
       </div>
 
       {!text ? (
-        <button type="button" className="bouton" disabled={!canPrepare} onClick={prepare}>
-          Préparer la trame
+        <button type="button" className="bouton entier" disabled={!canPrepare} onClick={prepare}>
+          <Icon name="rediger" /> Préparer un brouillon
         </button>
       ) : (
         <>
-          <div className="redaction">
+          <div className="brouillon">
+            <p>
+              <strong>Brouillon modifiable</strong>
+              <Chip tone="ambre">À relire</Chip>
+            </p>
             <Field label="Texte" hint="« ### » fait un titre, « - » une ligne de liste.">
-              {(id, hint) => <textarea id={id} rows={18} value={text} aria-describedby={hint} onChange={(event) => change(event.target.value)} spellCheck />}
+              {(id, hint) => <textarea id={id} rows={14} value={text} aria-describedby={hint} onChange={(event) => change(event.target.value)} spellCheck />}
             </Field>
-            <section aria-label="Aperçu">
+            <section className="encart" aria-label="Aperçu">
+              <h3 className="petit-titre">Aperçu</h3>
               <Report text={text} />
             </section>
           </div>
           {gaps > 0 ? (
-            <p className="attention">
+            <p className="note-ambre">
               Il reste {gaps > 1 ? `${gaps} passages` : 'un passage'} « {TO_FILL} ».
             </p>
           ) : (
-            <div className="champ">
+            <div className="note-verte empiles">
               <label className="case">
-                <input type="checkbox" checked={read} onChange={(event) => setRead(event.target.checked)} /> J’ai tout relu
+                <input type="checkbox" checked={read} onChange={(event) => setRead(event.target.checked)} />
+                <span>
+                  <strong>J’ai tout relu</strong> et corrigé si nécessaire. J’assume la responsabilité de ce texte.
+                </span>
               </label>
               <label className="case">
-                <input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} /> Ajouter au livret {patient ? `de ${patient.firstName}` : 'des patients'}
+                <input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} /> <span>Ajouter au livret {patient ? `de ${patient.firstName}` : 'des patients'}</span>
               </label>
             </div>
           )}
           <div className="actions">
             <button type="button" className="bouton" disabled={!ready} onClick={() => (mode === 'compte-rendu' ? saveReport(true) : saveSheet())}>
-              {mode === 'compte-rendu' ? 'Valider le compte rendu' : 'Enregistrer la fiche'}
+              <Icon name="fait" /> {mode === 'compte-rendu' ? 'Valider le compte rendu' : 'Enregistrer la fiche'}
             </button>
             {mode === 'compte-rendu' && (
-              <button type="button" className="lien" onClick={() => saveReport(false)}>
+              <button type="button" className="bouton secondaire" onClick={() => saveReport(false)}>
                 Enregistrer le brouillon
               </button>
             )}

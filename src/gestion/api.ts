@@ -41,7 +41,8 @@ async function call<T>(method: 'GET' | 'POST', route: string, body?: unknown): P
     throw new Refusal('Le site ne répond pas. Vérifiez votre connexion, puis réessayez.');
   }
   const data = await response.json().catch(() => ({}));
-  if (data.closed) {
+  // Le statut compte aussi : « securite/fermer-sessions » rend le nombre de sessions fermées sous le même nom.
+  if (response.status === 401 && data.closed) {
     onClosed();
     return new Promise(() => {}); // la page s'en va : personne n'attend plus la réponse
   }

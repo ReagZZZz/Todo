@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { PRACTICE } from '../cabinet/practice.ts';
 import type { Entry } from '../site/Shell.tsx';
+import { Brand, Icon, type IconName } from '../ui/Icon.tsx';
 
 /**
  * Les trois pages devant Diétia : connexion, installation, et « pas encore ouverte ».
@@ -22,9 +23,8 @@ function AccessPage({ entry, mode, title, children }: Props) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <meta name="robots" content="noindex" />
-        <meta name="theme-color" content="#143b59" />
+        <meta name="theme-color" content="#2f6f5e" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-        <link rel="preload" href="/fonts/source-sans-3-5.3.2.woff2" as="font" type="font/woff2" crossOrigin="" />
         {entry.styles.map((href) => (
           <link key={href} rel="stylesheet" href={href} />
         ))}
@@ -32,12 +32,14 @@ function AccessPage({ entry, mode, title, children }: Props) {
       </head>
       <body data-mode={mode}>
         <main className="porte">
-          <p className="porte-nom">
-            <strong>Diétia</strong> Espace praticien
+          <p className="marque">
+            <Brand />
           </p>
-          {children}
+          <div className="porte-carte">{children}</div>
           <p className="porte-pied">
-            <a href="/">Retour au site du cabinet</a>
+            <a href="/">
+              <Icon name="gauche" /> Retour au site du cabinet
+            </a>
           </p>
         </main>
       </body>
@@ -51,7 +53,18 @@ const NeedsScript = () => (
   </noscript>
 );
 
-const Step = ({ number }: { number: 1 | 2 | 3 }) => <p className="porte-etape">Étape {number} sur 3</p>;
+/** Le titre d'une étape, avec son icône, et une phrase pour savoir où l'on en est. */
+const Heading = ({ icon, title, focusable, children }: { icon: IconName; title: string; focusable?: boolean; children: string }) => (
+  <div className="porte-titre">
+    <span className="porte-icone">
+      <Icon name={icon} />
+    </span>
+    <div>
+      <h1 tabIndex={focusable ? -1 : undefined}>{title}</h1>
+      <p>{children}</p>
+    </div>
+  </div>
+);
 
 /** Aide les gestionnaires de mots de passe à ranger l'accès sous un nom. */
 const HiddenUser = () => <input className="lecteur" type="text" name="username" autoComplete="username" defaultValue={PRACTICE.fullName} readOnly tabIndex={-1} aria-hidden="true" />;
@@ -59,8 +72,9 @@ const HiddenUser = () => <input className="lecteur" type="text" name="username" 
 export function SignIn({ entry }: { entry: Entry }) {
   return (
     <AccessPage entry={entry} mode="connexion" title="Connexion à Diétia">
-      <h1>Connexion</h1>
-      <p>Cet espace est réservé à la praticienne du cabinet.</p>
+      <Heading icon="bouclier" title="Authentification forte (2FA)">
+        Accès réservé à la praticienne du cabinet
+      </Heading>
       <NeedsScript />
       <form id="connexion" action="/gestion/api/connexion" method="post">
         <HiddenUser />
@@ -77,7 +91,7 @@ export function SignIn({ entry }: { entry: Entry }) {
         </p>
         <p className="porte-erreur erreur" role="alert" />
         <button className="bouton" type="submit">
-          Se connecter
+          <Icon name="cadenas" /> Se connecter
         </button>
         <button className="lien" type="button" id="secours">
           Utiliser un code de secours
@@ -93,8 +107,9 @@ export function Installation({ entry }: { entry: Entry }) {
       <NeedsScript />
 
       <form id="etape-code" action="/gestion/api/installation/preparation" method="post">
-        <Step number={1} />
-        <h1>Installation de votre accès</h1>
+        <Heading icon="cle" title="Installation de votre accès">
+          Étape 1 sur 3
+        </Heading>
         <p>Comptez cinq minutes, et gardez votre téléphone à portée de main.</p>
         <p className="champ">
           <label htmlFor="setupCode">Code d’installation</label>
@@ -110,8 +125,9 @@ export function Installation({ entry }: { entry: Entry }) {
       </form>
 
       <form id="etape-acces" action="/gestion/api/installation" method="post" hidden>
-        <Step number={2} />
-        <h1>Associer votre téléphone</h1>
+        <Heading icon="telephone" title="Associer votre téléphone">
+          Étape 2 sur 3
+        </Heading>
         <p>
           Scannez ce code avec une application d’authentification : Aegis, 2FAS, Google Authenticator, ou celle de votre gestionnaire de mots de
           passe. Elle affichera un code à six chiffres, renouvelé toutes les trente secondes.
@@ -143,19 +159,20 @@ export function Installation({ entry }: { entry: Entry }) {
       </form>
 
       <section id="etape-secours" hidden>
-        <Step number={3} />
-        <h1 tabIndex={-1}>Vos codes de secours</h1>
+        <Heading icon="bouclier" title="Vos codes de secours" focusable>
+          Étape 3 sur 3
+        </Heading>
         <p>
           Si vous perdez votre téléphone, un de ces huit codes permet de vous connecter. Chacun sert une seule fois. Ils ne seront plus affichés :
           imprimez-les, ou recopiez-les dans un endroit sûr.
         </p>
         <ol id="codes" />
         <p className="porte-actions">
-          <button className="lien" type="button" id="copier">
+          <button className="bouton secondaire" type="button" id="copier">
             Copier les codes
           </button>
-          <button className="lien" type="button" id="imprimer">
-            Imprimer
+          <button className="bouton secondaire" type="button" id="imprimer">
+            <Icon name="imprimer" /> Imprimer
           </button>
         </p>
         <p className="champ champ-accord">
@@ -173,7 +190,9 @@ export function Installation({ entry }: { entry: Entry }) {
 export function Unavailable({ entry }: { entry: Entry }) {
   return (
     <AccessPage entry={entry} mode="indisponible" title="Espace fermé">
-      <h1>Espace fermé</h1>
+      <Heading icon="cadenas" title="Espace fermé">
+        Diétia n’est pas encore en service
+      </Heading>
       <p>Cet espace n’est pas accessible pour le moment. Ses clés de sécurité manquent, ou ne correspondent plus à celles de l’installation.</p>
       <p>
         Si vous administrez ce site, la marche à suivre est dans <code>ARCHITECTURE.md</code>, au chapitre « Mettre en service ».

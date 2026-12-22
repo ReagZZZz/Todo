@@ -1,204 +1,449 @@
 import { type ReactNode, useState } from 'react';
+import { PRACTICE } from '../../cabinet/practice.ts';
+import { Icon, type IconName } from '../../ui/Icon.tsx';
 import * as actions from '../model/actions.ts';
-import { capital, count, fullDate, hour, longDate, shortDate } from '../model/dates.ts';
-import { isOverdue, PAID_BY } from '../model/invoices.ts';
-import { decimal, euros, parseDecimal } from '../model/numbers.ts';
-import { ageAt, bmi, CONSENTS, fullName, latest, nextVisit } from '../model/patients.ts';
-import { copyPlan } from '../model/plans.ts';
+import { fullDate, hour, longDate } from '../model/dates.ts';
+import { decimal, euros, parseDecimal, signed } from '../model/numbers.ts';
+import { ageAt, bmi, CONSENTS, followUp, fullName, hasConsent, latest, nextVisit } from '../model/patients.ts';
+import { copyPlan, totals } from '../model/plans.ts';
 import type { ConsentKind, LabResult, Measurement, Note, Patient, VisitKind } from '../model/types.ts';
 import { go, useClock, useDesk, useRecords } from '../app/desk.tsx';
+import { InvoiceChip, InvoiceForm } from '../panels/InvoicePanels.tsx';
 import { Chart, type Point } from '../ui/Chart.tsx';
-import { Choice, download, Field, Report, Sure, useForm } from '../ui/pieces.tsx';
+import { PaperHead } from '../ui/Paper.tsx';
+import { CardHead, Chip, Choice, Field, Report, Sure, type Tone, useForm } from '../ui/pieces.tsx';
+import { Consents, CopyButton } from '../ui/Rights.tsx';
+import { Avoid, Initials, STAGE } from './Patients.tsx';
 
-const TABS = [['bilan', 'Bilan'], ['suivi', 'Suivi'], ['plans', 'Plans et fiches'], ['honoraires', 'Honoraires']] as const;
+const TABS: [string, string, IconName][] = [
+  ['bilan', 'Bilan & Antécédents', 'bilan'],
+  ['suivi', 'Suivi & Courbes', 'courbe'],
+  ['plans', 'Plans & Conseils', 'couverts'],
+  ['honoraires', 'Facturation', 'facture'],
+];
 
 export function PatientView({ item, part }: { item?: string; part?: string }) {
   const state = useRecords();
-  const { day, minutes } = useClock();
+  const { day } = useClock();
   const { open } = useDesk();
   const patient = state.patients.find((p) => p.id === item);
   if (!patient) {
     return (
-      <>
+      <div className="carte vide">
         <h1>Dossier introuvable</h1>
         <p>
-          Il a peut-être été effacé. <a href="#patients">Revenir aux patients</a>
+          Il a peut-être été effacé. <a href="#patients">Retour aux patients</a>
         </p>
-      </>
+      </div>
     );
   }
-  const tab = TABS.some(([id]) => id === part) ? (part as (typeof TABS)[number][0]) : 'bilan';
-  const next = nextVisit(patient, state.appointments, day, minutes);
-  const age = ageAt(patient.birthDate, day);
-  const avoid = [...patient.allergies, ...patient.intolerances];
+  const tab = TABS.some(([id]) => id === part) ? part : 'bilan';
 
   return (
     <>
-      <div className="tete">
-        <div>
-          <h1>{fullName(patient)}</h1>
-          <p className="phrase petite">{[[age !== null && `${age} ans`, patient.city].filter(Boolean).join(', '), patient.goal].filter(Boolean).join('. ') || 'Dossier à compléter'}</p>
-        </div>
-        <div className="tete-actions">
-          <button type="button" className="lien" onClick={() => open({ kind: 'patient', patient })}>
-            Modifier
+      <div className="tete milieu">
+        <a className="retour" href="#patients">
+          <Icon name="gauche" /> Retour aux patients
+        </a>
+        <div className="tete-gestes">
+          <button type="button" className="bouton secondaire petit" onClick={() => open({ kind: 'patient', patient })}>
+            <Icon name="modifier" /> Modifier
           </button>
-          <button type="button" className="bouton" onClick={() => open({ kind: 'rendez-vous', patientId: patient.id })}>
-            Prendre rendez-vous
+          <button type="button" className="bouton secondaire petit" onClick={() => open({ kind: 'rendez-vous', patientId: patient.id })}>
+            <Icon name="agenda" /> Rendez-vous
+          </button>
+          <button type="button" className="bouton petit" onClick={() => open({ kind: 'redaction', patientId: patient.id })}>
+            <Icon name="rediger" /> Rédiger pour {patient.firstName}
           </button>
         </div>
       </div>
 
-      <div className="fiche-haut">
-        <p className="eviter" data-vide={!avoid.length || undefined}>
-          {avoid.length ? (
-            <>
-              <strong>Allergies et intolérances</strong> {avoid.join(', ')}
-            </>
-          ) : (
-            'Aucune allergie ni intolérance notée.'
-          )}
-        </p>
-        <dl className="contact">
-          <div>
-            <dt>Prochain rendez-vous</dt>
-            <dd>{next ? `${longDate(next.date)} à ${hour(next.start)}` : 'aucun'}</dd>
-          </div>
-          {patient.phone && (
-            <div>
-              <dt>Téléphone</dt>
-              <dd>
-                <a href={`tel:${patient.phone.replace(/\s/g, '')}`}>{patient.phone}</a>
-              </dd>
-            </div>
-          )}
-          {patient.email && (
-            <div>
-              <dt>E-mail</dt>
-              <dd>
-                <a href={`mailto:${encodeURIComponent(patient.email)}`}>{patient.email}</a>
-              </dd>
-            </div>
-          )}
-        </dl>
+      <div className="carte">
+        <Identity patient={patient} />
+        <nav className="onglets" aria-label="Dossier">
+          {TABS.map(([id, label, icon]) => (
+            <a key={id} href={`#patient/${patient.id}/${id}`} aria-current={tab === id ? 'page' : undefined}>
+              <Icon name={icon} /> {label}
+            </a>
+          ))}
+        </nav>
       </div>
 
-      <nav className="onglets fiche-onglets" aria-label="Dossier">
-        {TABS.map(([id, label]) => (
-          <a key={id} href={`#patient/${patient.id}/${id}`} aria-current={tab === id ? 'page' : undefined}>
-            {label}
-          </a>
-        ))}
-      </nav>
-
-      {tab === 'bilan' && <Overview patient={patient} />}
-      {tab === 'suivi' && <Notes patient={patient} />}
-      {tab === 'plans' && <PlansAndSheets patient={patient} />}
+      {tab === 'bilan' && <Overview patient={patient} day={day} />}
+      {tab === 'suivi' && <FollowUpTab patient={patient} day={day} />}
+      {tab === 'plans' && <PlansAndSheets patient={patient} day={day} />}
       {tab === 'honoraires' && <Bills patient={patient} />}
     </>
   );
 }
 
-// --- Bilan --------------------------------------------------------------------------
-
-const METRICS = {
-  poids: { label: 'Poids', unit: 'kg', of: (m: Measurement) => m.weightKg },
-  taille: { label: 'Tour de taille', unit: 'cm', of: (m: Measurement) => m.waistCm },
-  masse: { label: 'Masse grasse', unit: '%', of: (m: Measurement) => m.fatPct },
-} as const;
-type Metric = keyof typeof METRICS;
-
-function Overview({ patient }: { patient: Patient }) {
-  const { act } = useDesk();
-  const { day } = useClock();
-  const [metric, setMetric] = useState<Metric>('poids');
-  const { label, unit, of } = METRICS[metric];
-  const points = patient.measurements.flatMap((m): Point[] => (of(m) === undefined ? [] : [{ day: m.date, value: of(m)! }]));
-  const last = latest(patient);
+function Identity({ patient }: { patient: Patient }) {
+  const state = useRecords();
+  const { day, minutes } = useClock();
+  const age = ageAt(patient.birthDate, day);
+  const stage = STAGE[followUp(patient, state.appointments, day)];
+  const next = nextVisit(patient, state.appointments, day, minutes);
+  const [first, last] = [patient.measurements[0], latest(patient)];
+  const about = [age !== null && `${age} ans`, { F: 'Femme', M: 'Homme', '': '' }[patient.sex]].filter(Boolean).join(' · ');
   const index = last && bmi(last.weightKg, last.heightCm);
-
   return (
-    <div className="fiche-bilan">
-      <section>
-        <h2>Mesures</h2>
-        {patient.measurements.length > 0 ? (
-          <>
-            <Choice legend="Mesure affichée" options={Object.entries(METRICS).map(([id, m]) => [id as Metric, m.label] as const)} value={metric} onChange={setMetric} small />
-            {points.length ? <Chart points={points} unit={unit} label={label} /> : <p className="discret">Aucun relevé.</p>}
-            <table className="tableau mesures">
-              <thead>
-                <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col" className="nombre">Poids</th>
-                  <th scope="col" className="nombre">Tour de taille</th>
-                  <th scope="col" className="nombre">Masse grasse</th>
-                  <th scope="col">
-                    <span className="lecteur">Corriger</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...patient.measurements].reverse().map((m) => (
-                  <tr key={m.id}>
-                    <th scope="row">{fullDate(m.date)}</th>
-                    <td className="nombre">{decimal(m.weightKg)} kg</td>
-                    <td className="nombre">{m.waistCm ? `${decimal(m.waistCm)} cm` : ''}</td>
-                    <td className="nombre">{m.fatPct ? `${decimal(m.fatPct)} %` : ''}</td>
-                    <td className="nombre">
-                      <button type="button" className="lien discret" onClick={() => act((s) => actions.removeMeasurement(s, patient.id, m.id), 'Mesure retirée.')}>
-                        Retirer
-                      </button>
-                    </td>
-                  </tr>
+    <div className="identite">
+      <Initials patient={patient} large />
+      <div>
+        <div className="identite-nom">
+          <h1>{fullName(patient)}</h1>
+          {about && <Chip>{about}</Chip>}
+          <Chip tone={stage.tone}>{stage.label}</Chip>
+        </div>
+        {patient.goal && <p>{patient.goal}</p>}
+        <p className="contacts">
+          {patient.email && (
+            <a href={`mailto:${encodeURIComponent(patient.email)}`}>
+              <Icon name="courriel" /> {patient.email}
+            </a>
+          )}
+          {patient.phone && (
+            <a href={`tel:${patient.phone.replace(/\s/g, '')}`}>
+              <Icon name="telephone" /> {patient.phone}
+            </a>
+          )}
+          <span>
+            <Icon name="agenda" /> {next ? `Prochain rendez-vous ${longDate(next.date)} à ${hour(next.start)}` : 'Aucun rendez-vous prévu'}
+          </span>
+        </p>
+        <Avoid patient={patient} named />
+      </div>
+      {last && (
+        <dl className="reperes-corps">
+          <Snapshot label="Poids actuel" value={`${decimal(last.weightKg)} kg`}>
+            {first !== last && `${signed(last.weightKg - first.weightKg)} kg depuis J0`}
+          </Snapshot>
+          <Snapshot label="IMC" value={index ? decimal(index) : '–'} plain>
+            {last.heightCm} cm
+          </Snapshot>
+          <Snapshot label="Tour de taille" value={last.waistCm ? `${decimal(last.waistCm)} cm` : '–'}>
+            {last.waistCm && first.waistCm && first !== last ? `${signed(last.waistCm - first.waistCm)} cm` : ''}
+          </Snapshot>
+        </dl>
+      )}
+    </div>
+  );
+}
+
+const Snapshot = ({ label, value, plain, children }: { label: string; value: string; plain?: boolean; children: ReactNode }) => (
+  <div className="encart">
+    <dt>{label}</dt>
+    <dd>
+      <strong>{value}</strong>
+      <span className={plain ? '' : 'baisse'}>{children}</span>
+    </dd>
+  </div>
+);
+
+// --- Bilan & Antécédents -------------------------------------------------------------------
+
+function Overview({ patient, day }: { patient: Patient; day: string }) {
+  const { targets } = patient;
+  const lines: [string, string][] = [
+    ['Énergie cible', `${decimal(targets.kcal)} kcal`],
+    ['Protéines', `${targets.proteinG} g`],
+    ['Glucides', `${targets.carbsG} g`],
+    ['Lipides', `${targets.fatG} g`],
+    ['Fibres alimentaires', `${targets.fiberG} g`],
+  ];
+  return (
+    <div className="colonnes">
+      <div className="pile">
+        <section className="carte">
+          <CardHead title="Antécédents médicaux & contexte clinique" />
+          <p className="long">{patient.history || <Missing />}</p>
+          <div className="deux">
+            <div className="encart uni">
+              <h3>Traitements & compléments</h3>
+              <p>{patient.medications || <Missing />}</p>
+            </div>
+            <div className="encart uni">
+              <h3>Préférences & habitudes</h3>
+              {patient.preferences.length > 0 ? (
+                <p className="puces">
+                  {patient.preferences.map((name) => (
+                    <span key={name} className="puce carree blanche">
+                      {name}
+                    </span>
+                  ))}
+                </p>
+              ) : (
+                <p>
+                  <Missing />
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+        <Labs patient={patient} day={day} />
+      </div>
+
+      <div className="pile">
+        <section className="carte">
+          <CardHead title="Objectifs nutritionnels journaliers" />
+          <dl className="paires">
+            {lines.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="suite">
+            <h3 className="petit-titre">Objectifs comportementaux</h3>
+            {patient.goals.length > 0 ? (
+              <ul className="coches">
+                {patient.goals.map((goal) => (
+                  <li key={goal}>
+                    <Icon name="fait" /> {goal}
+                  </li>
                 ))}
-              </tbody>
-            </table>
-            {index && (
-              <p className="aide">
-                IMC {decimal(index)}, pour {last.heightCm} cm. Le tour de taille et l’état général comptent davantage que ce chiffre.
+              </ul>
+            ) : (
+              <p>
+                <Missing />
               </p>
             )}
-          </>
-        ) : (
-          <p>Aucune mesure au dossier.</p>
-        )}
-        <MeasureForm patient={patient} day={day} />
-      </section>
-
-      <div>
-        <section>
-          <h2>Contexte</h2>
-          <dl className="definitions">
-            <Line term="Objectifs">
-              {patient.goals.length > 0 && (
-                <ul>
-                  {patient.goals.map((goal) => (
-                    <li key={goal}>{goal}</li>
-                  ))}
-                </ul>
-              )}
-            </Line>
-            <Line term="Antécédents">{patient.history}</Line>
-            <Line term="Traitements">{patient.medications}</Line>
-            <Line term="Habitudes">{patient.preferences.join(', ')}</Line>
-            <Line term="Repères du jour">
-              {`${decimal(patient.targets.kcal)} kcal, ${patient.targets.proteinG} g de protéines, ${patient.targets.carbsG} g de glucides, ${patient.targets.fatG} g de lipides, ${patient.targets.fiberG} g de fibres`}
-            </Line>
-          </dl>
+          </div>
         </section>
-        <Labs patient={patient} />
         <Rights patient={patient} />
       </div>
     </div>
   );
 }
 
-function Line({ term, children }: { term: string; children: ReactNode }) {
+const Missing = () => <span className="discret">Non renseigné</span>;
+
+const LAB_STATUS: Record<LabResult['status'], [string, Tone]> = { NORMAL: ['Normal', 'sauge'], LOW: ['Limite basse', 'ambre'], HIGH: ['Élevé', 'rouge'] };
+
+function Labs({ patient, day }: { patient: Patient; day: string }) {
+  const { act } = useDesk();
+  const [adding, setAdding] = useState(false);
+  const form = useForm((field, element) => {
+    act((s) => actions.addLab(s, patient.id, { label: field('nom'), value: field('valeur'), unit: field('unite'), reference: field('norme'), date: field('date'), status: field('etat') as LabResult['status'] }), 'Résultat ajouté.');
+    element.reset();
+  });
+  const box = (name: string, label: string, props: Record<string, unknown> = {}) => (
+    <Field label={label}>{(id) => <input id={id} name={name} autoComplete="off" maxLength={60} required {...props} />}</Field>
+  );
   return (
-    <div>
-      <dt>{term}</dt>
-      <dd>{children || <span className="discret">Non renseigné</span>}</dd>
-    </div>
+    <section className="carte">
+      <CardHead title="Bilans biologiques récents">
+        <button type="button" className="bouton secondaire petit" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+          <Icon name="plus" /> Résultat
+        </button>
+      </CardHead>
+      {adding && (
+        <form className="saisie" onSubmit={form.onSubmit}>
+          {box('nom', 'Marqueur', { placeholder: 'Ferritine' })}
+          {box('valeur', 'Résultat', { placeholder: '24' })}
+          {box('unite', 'Unité', { placeholder: 'µg/L' })}
+          {box('norme', 'Valeurs de référence', { placeholder: '30 à 150' })}
+          {box('date', 'Date', { type: 'date', defaultValue: day, max: day })}
+          <Field label="Interprétation">
+            {(id) => (
+              <select id={id} name="etat" defaultValue="NORMAL">
+                {Object.entries(LAB_STATUS).map(([key, [label]]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <button type="submit" className="bouton">
+            Enregistrer
+          </button>
+        </form>
+      )}
+      {patient.labs.length > 0 ? (
+        <table className="tableau empile">
+          <thead>
+            <tr>
+              <th scope="col">Marqueur</th>
+              <th scope="col">Résultat</th>
+              <th scope="col">Valeurs de réf.</th>
+              <th scope="col">Date</th>
+              <th scope="col">Interprétation</th>
+              <th scope="col">
+                <span className="lecteur">Retirer</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {patient.labs.map((lab) => (
+              <tr key={lab.id}>
+                <th scope="row">{lab.label}</th>
+                <td data-label="Résultat">
+                  <strong>
+                    {lab.value} {lab.unit}
+                  </strong>
+                </td>
+                <td data-label="Valeurs de réf.">{lab.reference}</td>
+                <td data-label="Date">{fullDate(lab.date)}</td>
+                <td data-label="Interprétation">
+                  <Chip tone={LAB_STATUS[lab.status][1]}>{LAB_STATUS[lab.status][0]}</Chip>
+                </td>
+                <td className="tableau-geste">
+                  <Remove label={`Retirer ${lab.label}`} onClick={() => act((s) => actions.removeLab(s, patient.id, lab.id), 'Résultat retiré.')} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="discret">Aucun bilan biologique enregistré pour le moment.</p>
+      )}
+    </section>
+  );
+}
+
+const Remove = ({ label, onClick }: { label: string; onClick: () => void }) => (
+  <button type="button" className="geste" aria-label={label} title="Retirer" onClick={onClick}>
+    <Icon name="corbeille" />
+  </button>
+);
+
+function Rights({ patient }: { patient: Patient }) {
+  const state = useRecords();
+  const { act } = useDesk();
+  const kinds = Object.entries(CONSENTS) as [ConsentKind, string][];
+  const bills = state.invoices.filter((invoice) => invoice.patientId === patient.id).length;
+  return (
+    <section className="carte">
+      <CardHead title="Droits RGPD du patient" icon="bouclier" about={`${kinds.filter(([kind]) => hasConsent(patient, kind)).length}/${kinds.length} consentements actifs.`} />
+      <Consents patient={patient} />
+      <div className="empiles">
+        <CopyButton patient={patient}>
+          <Icon name="telecharger" /> Exporter le dossier complet (JSON)
+        </CopyButton>
+        <p className="aide">L’export contient aussi vos notes de séance : à relire avant de le remettre.</p>
+        <Sure
+          label={
+            <>
+              <Icon name="corbeille" /> Exercer le droit à l’effacement
+            </>
+          }
+          sure={`Oui, effacer le dossier de ${patient.firstName}`}
+          className="lien effacer"
+          onSure={() => {
+            act((s) => actions.erasePatient(s, patient.id), `Dossier effacé.${bills ? ' Les notes d’honoraires restent, la loi l’impose.' : ''}`);
+            go('patients');
+          }}
+        />
+      </div>
+    </section>
+  );
+}
+
+// --- Suivi & Courbes --------------------------------------------------------------------------
+
+function FollowUpTab({ patient, day }: { patient: Patient; day: string }) {
+  const state = useRecords();
+  const today = patient.notes.find((note) => note.date === day);
+  const validated = patient.notes.find((note) => note.status === 'VALIDATED');
+  const visit = state.appointments.find((a) => a.patientId === patient.id && a.date === day);
+  const older = patient.notes.filter((note) => note !== today && (note.text.trim() || note.report));
+  return (
+    <>
+      <Measurements patient={patient} day={day} />
+      <div className="colonnes egales">
+        <LiveNotes patient={patient} day={day} today={today} kind={today?.kind ?? visit?.type ?? 'Suivi'} />
+        <LastReport patient={patient} note={validated} />
+      </div>
+      {older.length > 0 && (
+        <section className="carte">
+          <CardHead title="Séances précédentes" />
+          <div className="encarts">
+            {older.map((note) => (
+              <article key={note.id} className="encart">
+                <h3>
+                  {fullDate(note.date)} <span className="discret">{note.kind}</span>
+                </h3>
+                {note.text && <p className="note-texte">{note.text}</p>}
+                {note.status === 'DRAFT' && <Waiting patient={patient} note={note} />}
+                {note.status === 'VALIDATED' && note !== validated && (
+                  <details className="ajouter">
+                    <summary>Compte rendu validé le {fullDate(note.validatedAt ?? note.date)}</summary>
+                    <Report text={note.report!} />
+                    <ReportActions patient={patient} note={note} />
+                  </details>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+const METRICS = {
+  poids: { label: 'Poids', unit: 'kg', of: (m: Measurement) => m.weightKg },
+  masse: { label: 'Masse grasse', unit: '%', of: (m: Measurement) => m.fatPct },
+  taille: { label: 'Tour de taille', unit: 'cm', of: (m: Measurement) => m.waistCm },
+} as const;
+type Metric = keyof typeof METRICS;
+
+function Measurements({ patient, day }: { patient: Patient; day: string }) {
+  const { act } = useDesk();
+  const [metric, setMetric] = useState<Metric>('poids');
+  const [adding, setAdding] = useState(false);
+  const { label, unit, of } = METRICS[metric];
+  const points = patient.measurements.flatMap((m): Point[] => (of(m) === undefined ? [] : [{ day: m.date, value: of(m)! }]));
+  return (
+    <section className="carte">
+      <CardHead title="Évolution anthropométrique" icon="balance" about="Suivi visuel de la composition corporelle et des mensurations">
+        <Choice legend="Mesure affichée" options={Object.entries(METRICS).map(([id, m]) => [id as Metric, m.label] as const)} value={metric} onChange={setMetric} small />
+        <button type="button" className="bouton secondaire petit" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+          <Icon name="plus" /> Mesure
+        </button>
+      </CardHead>
+      {adding && <MeasureForm patient={patient} day={day} />}
+      {points.length > 0 ? <Chart points={points} unit={unit} label={label} /> : <p className="discret">{patient.measurements.length ? 'Aucun relevé pour cette mesure.' : 'Aucune mesure au dossier.'}</p>}
+      {patient.measurements.length > 0 && (
+        <details className="ajouter">
+          <summary>Toutes les mesures</summary>
+          <table className="tableau">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col" className="nombre">
+                  Poids
+                </th>
+                <th scope="col" className="nombre">
+                  Tour de taille
+                </th>
+                <th scope="col" className="nombre">
+                  Masse grasse
+                </th>
+                <th scope="col">
+                  <span className="lecteur">Retirer</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...patient.measurements].reverse().map((m) => (
+                <tr key={m.id}>
+                  <th scope="row">{fullDate(m.date)}</th>
+                  <td className="nombre">{decimal(m.weightKg)} kg</td>
+                  <td className="nombre">{m.waistCm ? `${decimal(m.waistCm)} cm` : ''}</td>
+                  <td className="nombre">{m.fatPct ? `${decimal(m.fatPct)} %` : ''}</td>
+                  <td className="tableau-geste">
+                    <Remove label={`Retirer la mesure du ${fullDate(m.date)}`} onClick={() => act((s) => actions.removeMeasurement(s, patient.id, m.id), 'Mesure retirée.')} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
+    </section>
   );
 }
 
@@ -218,186 +463,54 @@ function MeasureForm({ patient, day }: { patient: Patient; day: string }) {
     </Field>
   );
   return (
-    <details className="ajouter">
-      <summary>Ajouter une mesure</summary>
-      <form className="rangee" onSubmit={form.onSubmit}>
-        {box('date', 'Date', { type: 'date', defaultValue: day, max: day, required: true })}
-        {box('poids', 'Poids, kg', { required: true })}
-        {box('hauteur', 'Taille, cm', { required: true, defaultValue: last?.heightCm })}
-        {box('tour', 'Tour de taille, cm', {}, true)}
-        {box('masse', 'Masse grasse, %', {}, true)}
-        <button type="submit" className="bouton">
-          Ajouter
-        </button>
-        {form.problem}
-      </form>
-    </details>
+    <form className="saisie" onSubmit={form.onSubmit}>
+      {box('date', 'Date', { type: 'date', defaultValue: day, max: day, required: true })}
+      {box('poids', 'Poids (kg)', { required: true })}
+      {box('hauteur', 'Taille (cm)', { required: true, defaultValue: last?.heightCm })}
+      {box('tour', 'Tour taille (cm)', {}, true)}
+      {box('masse', 'Masse grasse (%)', {}, true)}
+      <button type="submit" className="bouton">
+        Enregistrer
+      </button>
+      {form.problem}
+    </form>
   );
 }
 
-const LAB_STATUS: Record<LabResult['status'], string> = { NORMAL: 'normal', LOW: 'bas', HIGH: 'haut' };
-
-function Labs({ patient }: { patient: Patient }) {
-  const { act } = useDesk();
-  const { day } = useClock();
-  const form = useForm((field, element) => {
-    act((s) => actions.addLab(s, patient.id, { label: field('nom'), value: field('valeur'), unit: field('unite'), reference: field('norme'), date: field('date'), status: field('etat') as LabResult['status'] }), 'Résultat ajouté.');
-    element.reset();
-  });
-  const box = (name: string, label: string, props: Record<string, unknown> = {}) => (
-    <Field label={label}>{(id) => <input id={id} name={name} autoComplete="off" maxLength={60} required {...props} />}</Field>
-  );
+function LiveNotes({ patient, day, today, kind }: { patient: Patient; day: string; today?: Note; kind: VisitKind }) {
+  const { act, open } = useDesk();
   return (
-    <section>
-      <h2>Analyses</h2>
-      {patient.labs.length > 0 ? (
-        <table className="tableau serre analyses">
-          <tbody>
-            {patient.labs.map((lab) => (
-              <tr key={lab.id}>
-                <th scope="row">
-                  {lab.label}
-                  <span className="discret">{shortDate(lab.date)}</span>
-                </th>
-                <td className="nombre">
-                  {lab.value} {lab.unit}
-                </td>
-                <td>
-                  {lab.status === 'NORMAL' ? LAB_STATUS.NORMAL : <strong className="alerte">{LAB_STATUS[lab.status]}</strong>}
-                  <span className="discret">{lab.reference}</span>
-                </td>
-                <td className="nombre">
-                  <button type="button" className="lien discret" onClick={() => act((s) => actions.removeLab(s, patient.id, lab.id), 'Résultat retiré.')}>
-                    Retirer
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p>Aucun résultat au dossier.</p>
-      )}
-      <details className="ajouter">
-        <summary>Ajouter un résultat</summary>
-        <form className="rangee" onSubmit={form.onSubmit}>
-          {box('nom', 'Analyse', { placeholder: 'Ferritine' })}
-          {box('valeur', 'Valeur', { placeholder: '24' })}
-          {box('unite', 'Unité', { placeholder: 'µg/L' })}
-          {box('norme', 'Norme du laboratoire', { placeholder: '30 à 150' })}
-          {box('date', 'Date', { type: 'date', defaultValue: day, max: day })}
-          <Field label="Lecture">
-            {(id) => (
-              <select id={id} name="etat" defaultValue="NORMAL">
-                <option value="NORMAL">Normal</option>
-                <option value="LOW">Bas</option>
-                <option value="HIGH">Haut</option>
-              </select>
-            )}
-          </Field>
-          <button type="submit" className="bouton">
-            Ajouter
-          </button>
-        </form>
-      </details>
-    </section>
-  );
-}
-
-function Rights({ patient }: { patient: Patient }) {
-  const state = useRecords();
-  const { act } = useDesk();
-  const { day } = useClock();
-  const bills = state.invoices.filter((invoice) => invoice.patientId === patient.id).length;
-  return (
-    <section>
-      <h2>Consentements et données</h2>
-      <ul className="lignes accords-donnes">
-        {(Object.entries(CONSENTS) as [ConsentKind, string][]).map(([kind, label]) => {
-          const consent = patient.consents.find((c) => c.kind === kind);
-          return (
-            <li key={kind}>
-              <label className="tache">
-                <input type="checkbox" checked={consent?.granted ?? false} onChange={(event) => act((s) => actions.setConsent(s, patient.id, kind, event.target.checked, day))} />
-                <span>{label}</span>
-              </label>
-              <span className="discret">{consent && `${consent.granted ? 'depuis le' : 'non, le'} ${fullDate(consent.updatedAt)}`}</span>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="actions">
-        <button
-          type="button"
-          className="lien"
-          onClick={() => {
-            download(`dossier-${patient.lastName}-${day}.json`.toLowerCase(), JSON.stringify(actions.patientCopy(state, patient.id, day), null, 2), 'application/json');
-            act((s) => actions.log(s, 'Copie du dossier remise', fullName(patient)));
-          }}
-        >
-          Exporter le dossier
+    <section className="carte">
+      <CardHead title="Notes de consultation en direct" about="Enregistrées et chiffrées pendant que vous écrivez">
+        <button type="button" className="bouton petit" onClick={() => open({ kind: 'redaction', patientId: patient.id })}>
+          <Icon name="rediger" /> {today?.status === 'DRAFT' ? 'Reprendre le brouillon' : 'Compte rendu'}
         </button>
-        <Sure
-          label="Effacer le dossier"
-          sure={`Oui, effacer le dossier de ${patient.firstName}`}
-          onSure={() => {
-            act((s) => actions.erasePatient(s, patient.id), `Dossier effacé.${bills ? ' Les notes d’honoraires restent, la loi l’impose.' : ''}`);
-            go('patients');
-          }}
+      </CardHead>
+      <div className="champ">
+        <label className="lecteur" htmlFor="notes-de-seance">
+          Notes de séance
+        </label>
+        <textarea
+          id="notes-de-seance"
+          rows={10}
+          value={today?.text ?? ''}
+          placeholder="Notez librement les ressentis, l’adhésion, les symptômes digestifs, l’activité physique…"
+          onChange={(event) => act((s) => actions.writeNote(s, patient.id, day, kind, event.target.value))}
         />
-      </p>
-      <p className="aide">L’export contient tout le dossier, y compris vos notes de séance : à relire avant de le remettre.</p>
+      </div>
+      {today?.status === 'DRAFT' && <Waiting patient={patient} note={today} />}
     </section>
   );
 }
 
-// --- Suivi ---------------------------------------------------------------------------
-
-function Notes({ patient }: { patient: Patient }) {
-  const state = useRecords();
+/** Un compte rendu préparé, que personne n'a encore relu. */
+function Waiting({ patient, note }: { patient: Patient; note: Note }) {
   const { act, open } = useDesk();
   const { day } = useClock();
-  const today = patient.notes.find((note) => note.date === day);
-  const visit = state.appointments.find((a) => a.patientId === patient.id && a.date === day);
-  const kind: VisitKind = today?.kind ?? visit?.type ?? 'Suivi';
-  const older = patient.notes.filter((note) => note !== today);
   return (
-    <div className="fiche-suivi">
-      <section>
-        <h2>Aujourd’hui</h2>
-        <Field label="Notes de séance" hint="Enregistrées et chiffrées pendant que vous écrivez.">
-          {(id, hint) => <textarea id={id} rows={12} value={today?.text ?? ''} aria-describedby={hint} onChange={(event) => act((s) => actions.writeNote(s, patient.id, day, kind, event.target.value))} />}
-        </Field>
-        <p className="actions">
-          <button type="button" className="bouton" onClick={() => open({ kind: 'redaction', patientId: patient.id })}>
-            {today?.status === 'DRAFT' ? 'Reprendre le compte rendu' : 'Préparer le compte rendu'}
-          </button>
-        </p>
-        {today?.report && <NoteReport patient={patient} note={today} />}
-      </section>
-      <section>
-        <h2>Séances précédentes</h2>
-        {older.length === 0 && <p>Aucune séance précédente.</p>}
-        {older.map((note) => (
-          <article key={note.id} className="note">
-            <h3>
-              {fullDate(note.date)} <span>{note.kind}</span>
-            </h3>
-            {note.text && <p className="note-texte">{note.text}</p>}
-            {note.report && <NoteReport patient={patient} note={note} />}
-          </article>
-        ))}
-      </section>
-    </div>
-  );
-}
-
-function NoteReport({ patient, note }: { patient: Patient; note: Note }) {
-  const { act, open, print } = useDesk();
-  const { day } = useClock();
-  if (note.status === 'DRAFT') {
-    return (
-      <div className="attention">
+    <div className="note-ambre">
+      <Icon name="alerte" />
+      <div>
         <p>Compte rendu en attente de relecture.</p>
         <p className="actions">
           <button type="button" className="lien" onClick={() => open({ kind: 'redaction', patientId: patient.id })}>
@@ -410,153 +523,212 @@ function NoteReport({ patient, note }: { patient: Patient; note: Note }) {
           )}
         </p>
       </div>
-    );
-  }
-  return (
-    <details className="ajouter">
-      <summary>Compte rendu, relu le {fullDate(note.validatedAt ?? note.date)}</summary>
-      <Report text={note.report!} />
-      <p className="actions">
-        <label className="case">
-          <input type="checkbox" checked={note.visible} onChange={(event) => act((s) => actions.updateNote(s, patient.id, note.id, { visible: event.target.checked }))} /> Dans le livret de {patient.firstName}
-        </label>
-        <button type="button" className="lien" onClick={() => print(<Report text={note.report!} />)}>
-          Imprimer
-        </button>
-      </p>
-    </details>
+    </div>
   );
 }
 
-// --- Plans et fiches, honoraires --------------------------------------------------------
+function LastReport({ patient, note }: { patient: Patient; note?: Note }) {
+  const { open } = useDesk();
+  return (
+    <section className="carte">
+      <CardHead title="Dernier compte rendu validé" about={note && `Séance du ${fullDate(note.date)}`}>
+        {note && <Chip icon="fait">Validé praticien</Chip>}
+      </CardHead>
+      {note ? (
+        <>
+          <div className="encart uni">
+            <Report text={note.report!} />
+          </div>
+          <ReportActions patient={patient} note={note} />
+        </>
+      ) : (
+        <div className="encart uni vide">
+          <p>
+            <strong>Aucun compte rendu validé</strong>
+          </p>
+          <p>Partez de vos notes : la trame reprend le dossier, vous complétez et relisez.</p>
+          <button type="button" className="bouton secondaire petit" onClick={() => open({ kind: 'redaction', patientId: patient.id })}>
+            <Icon name="rediger" /> Préparer un brouillon
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
 
-function PlansAndSheets({ patient }: { patient: Patient }) {
+function ReportActions({ patient, note }: { patient: Patient; note: Note }) {
+  const { act, print } = useDesk();
+  const paper = (
+    <article className="document">
+      <PaperHead kind="Compte rendu">
+        <p>
+          <strong>Pour {fullName(patient)}</strong>
+        </p>
+        <small>Séance du {fullDate(note.date)}</small>
+      </PaperHead>
+      <Report text={note.report!} />
+    </article>
+  );
+  return (
+    <div className="actions">
+      <label className="case">
+        <input type="checkbox" checked={note.visible} onChange={(event) => act((s) => actions.updateNote(s, patient.id, note.id, { visible: event.target.checked }))} /> Dans le livret de {patient.firstName}
+      </label>
+      <button type="button" className="bouton secondaire petit" onClick={() => print(paper)}>
+        <Icon name="imprimer" /> Imprimer
+      </button>
+    </div>
+  );
+}
+
+// --- Plans & Conseils ---------------------------------------------------------------------------
+
+function PlansAndSheets({ patient, day }: { patient: Patient; day: string }) {
   const state = useRecords();
   const { act, open } = useDesk();
-  const { day } = useClock();
   const plans = state.plans.filter((plan) => plan.patientId === patient.id);
   const templates = state.plans.filter((plan) => plan.template);
-  const sheets = state.sheets.filter((sheet) => sheet.patientId === patient.id);
+  const sheets = state.sheets.filter((sheet) => sheet.patientId === patient.id || !sheet.patientId);
+  const start = (id: string) => {
+    const copy = copyPlan(templates.find((plan) => plan.id === id)!, day, patient.id);
+    act((s) => actions.savePlan(s, copy), 'Plan créé à partir du modèle.');
+    go(`plans/${copy.id}`);
+  };
   return (
-    <div className="deux-colonnes">
-      <section>
-        <h2>Plans</h2>
+    <div className="colonnes egales">
+      <section className="carte">
+        <CardHead title="Plans alimentaires assignés">
+          <a className="voir" href={`#livrets/${patient.id}`}>
+            Voir le livret <Icon name="droite" />
+          </a>
+        </CardHead>
         {plans.length ? (
-          <ul className="lignes">
-            {plans.map((plan) => (
-              <li key={plan.id}>
-                <a href={`#plans/${plan.id}`}>{plan.title}</a>
-                <span className="discret">{plan.visible ? 'dans le livret' : 'pas encore dans le livret'}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="encarts">
+            {plans.map((plan) => {
+              const sum = totals(plan.slots.flatMap((slot) => slot.items));
+              return (
+                <article key={plan.id} className="encart assigne">
+                  <div className="assigne-tete">
+                    <h3>{plan.title}</h3>
+                    {plan.visible && <Chip>Dans le livret</Chip>}
+                  </div>
+                  {plan.description && <p className="discret">{plan.description}</p>}
+                  <p className="apports-courts">
+                    <span>{decimal(Math.round(sum.kcal))} kcal</span> <span>P : {Math.round(sum.protein)} g</span> <span>G : {Math.round(sum.carbs)} g</span> <span>L : {Math.round(sum.fat)} g</span> <span>Fibres : {Math.round(sum.fiber)} g</span>
+                  </p>
+                  <p className="actions">
+                    <a className="bouton secondaire petit" href={`#plans/${plan.id}`}>
+                      Ouvrir dans l’éditeur Ciqual & PDF
+                    </a>
+                    <button type="button" className="bouton secondaire petit" onClick={() => open({ kind: 'redaction', patientId: patient.id, mode: 'menu' })}>
+                      Proposer des échanges
+                    </button>
+                  </p>
+                </article>
+              );
+            })}
+          </div>
         ) : (
-          <p>Aucun plan.</p>
+          <p className="discret">Aucun plan alimentaire encore assigné à {patient.firstName}.</p>
         )}
-        <p className="actions">
-          {templates.length > 0 && (
-            <select
-              className="saut"
-              aria-label="Partir d’un modèle"
-              value=""
-              onChange={(event) => {
-                const copy = copyPlan(templates.find((plan) => plan.id === event.target.value)!, day, patient.id);
-                act((s) => actions.savePlan(s, copy), 'Plan créé à partir du modèle.');
-                go(`plans/${copy.id}`);
-              }}
-            >
-              <option value="">Partir d’un modèle</option>
-              {templates.map((plan) => (
-                <option key={plan.id} value={plan.id}>
-                  {plan.title}
-                </option>
-              ))}
-            </select>
-          )}
-          <a href={`#livrets/${patient.id}`}>Voir le livret</a>
-        </p>
-      </section>
-      <section>
-        <h2>Fiches</h2>
-        {sheets.length === 0 && <p>Aucune fiche.</p>}
-        {sheets.map((sheet) => (
-          <details key={sheet.id} className="ajouter">
-            <summary>{sheet.title}</summary>
-            {sheet.summary && <p>{sheet.summary}</p>}
-            <Report text={sheet.sections.map((section) => [section.heading && `### ${section.heading}`, ...section.bullets.map((line) => `- ${line}`)].join('\n')).join('\n')} />
-            <p className="actions">
-              <label className="case">
-                <input type="checkbox" checked={sheet.visible} onChange={(event) => act((s) => actions.saveSheet(s, { ...sheet, visible: event.target.checked }))} /> Dans le livret
+        {templates.length > 0 && (
+          <form
+            className="ajout"
+            onSubmit={(event) => {
+              event.preventDefault();
+              start(String(new FormData(event.currentTarget).get('modele')));
+            }}
+          >
+            <div className="champ">
+              <label className="lecteur" htmlFor="modele-de-plan">
+                Modèle de plan
               </label>
-              <button type="button" className="lien discret" onClick={() => act((s) => actions.removeSheet(s, sheet.id), 'Fiche supprimée.')}>
-                Supprimer
-              </button>
-            </p>
-          </details>
-        ))}
-        <p className="actions">
-          <button type="button" className="lien" onClick={() => open({ kind: 'redaction', patientId: patient.id, mode: 'fiche' })}>
-            Écrire une fiche
+              <select id="modele-de-plan" name="modele">
+                {templates.map((plan) => (
+                  <option key={plan.id} value={plan.id}>
+                    {plan.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button type="submit" className="bouton">
+              <Icon name="plus" /> Créer depuis modèle
+            </button>
+          </form>
+        )}
+      </section>
+
+      <section className="carte">
+        <CardHead title="Fiches conseils pédagogiques">
+          <button type="button" className="bouton secondaire petit" onClick={() => open({ kind: 'redaction', patientId: patient.id, mode: 'fiche' })}>
+            <Icon name="rediger" /> Rédiger une fiche
           </button>
-          <button type="button" className="lien" onClick={() => open({ kind: 'redaction', patientId: patient.id, mode: 'menu' })}>
-            Proposer des échanges
-          </button>
-        </p>
+        </CardHead>
+        {sheets.length === 0 && <p className="discret">Aucune fiche pour l’instant.</p>}
+        <div className="encarts">
+          {sheets.map((sheet) => (
+            <article key={sheet.id} className="encart blanc">
+              <p className="surtitre partage">
+                {sheet.category} <span className="discret">{fullDate(sheet.createdAt)}</span>
+              </p>
+              <h3>{sheet.title}</h3>
+              {sheet.summary && <p className="discret">{sheet.summary}</p>}
+              <details className="ajouter">
+                <summary>Lire la fiche</summary>
+                <Report text={sheet.sections.map((section) => [section.heading && `### ${section.heading}`, ...section.bullets.map((line) => `- ${line}`)].join('\n')).join('\n')} />
+              </details>
+              <div className="actions">
+                <label className="case">
+                  <input type="checkbox" checked={sheet.visible} onChange={(event) => act((s) => actions.saveSheet(s, { ...sheet, visible: event.target.checked }))} /> {sheet.patientId ? 'Dans le livret' : 'Dans tous les livrets'}
+                </label>
+                <Remove label={`Supprimer la fiche ${sheet.title}`} onClick={() => act((s) => actions.removeSheet(s, sheet.id), 'Fiche supprimée.')} />
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
     </div>
   );
 }
 
+// --- Facturation ----------------------------------------------------------------------------------
+
 function Bills({ patient }: { patient: Patient }) {
   const state = useRecords();
   const { open } = useDesk();
-  const { day } = useClock();
   const bills = state.invoices.filter((invoice) => invoice.patientId === patient.id).reverse();
-  const due = bills.filter((invoice) => invoice.status === 'PENDING');
   return (
-    <section>
-      <h2>Honoraires</h2>
-      <p>
-        {bills.length ? `${capital(count(bills.length, 'note émise', 'notes émises', 'f'))}, ${due.length ? `${euros(due.reduce((sum, i) => sum + i.euros, 0))} à recevoir` : 'tout est réglé'}.` : 'Aucune note d’honoraires.'}
-      </p>
-      {bills.length > 0 && (
-        <table className="tableau empile">
-          <thead>
-            <tr>
-              <th scope="col">Numéro</th>
-              <th scope="col">Date</th>
-              <th scope="col">Séance</th>
-              <th scope="col" className="nombre">
-                Montant
-              </th>
-              <th scope="col">État</th>
-            </tr>
-          </thead>
-          <tbody>
+    <div className="colonnes">
+      <section className="carte">
+        <CardHead title={`Notes d’honoraires — ${fullName(patient)}`} />
+        {bills.length > 0 ? (
+          <ul className="encarts">
             {bills.map((invoice) => (
-              <tr key={invoice.id}>
-                <th scope="row">
-                  <button type="button" className="lien" onClick={() => open({ kind: 'note', invoice })}>
-                    {invoice.number}
-                  </button>
-                </th>
-                <td data-label="Date">{fullDate(invoice.issuedAt)}</td>
-                <td data-label="Séance">{invoice.label}</td>
-                <td data-label="Montant" className="nombre">
-                  {euros(invoice.euros)}
-                </td>
-                <td data-label="État">{invoice.status === 'PAID' ? `Payée ${PAID_BY[invoice.method!]}` : isOverdue(invoice, day) ? <strong className="alerte">En retard</strong> : 'À payer'}</td>
-              </tr>
+              <li key={invoice.id} className="encart blanc note">
+                <div>
+                  <p className="note-numero">
+                    <code>{invoice.number}</code> <InvoiceChip invoice={invoice} />
+                  </p>
+                  <p className="note-acte">{invoice.label}</p>
+                  <p className="discret">
+                    Émise le {fullDate(invoice.issuedAt)} · {PRACTICE.vatMention}
+                  </p>
+                </div>
+                <strong className="note-montant">{euros(invoice.euros)}</strong>
+                <button type="button" className={invoice.status === 'PAID' ? 'bouton secondaire petit' : 'bouton petit'} aria-label={`${invoice.status === 'PAID' ? 'Ouvrir' : 'Encaisser'} la note ${invoice.number}`} onClick={() => open({ kind: 'note', invoice })}>
+                  {invoice.status === 'PAID' ? 'Ouvrir' : 'Encaisser'}
+                </button>
+              </li>
             ))}
-          </tbody>
-        </table>
-      )}
-      <p className="actions">
-        <button type="button" className="bouton" onClick={() => open({ kind: 'honoraires', patientId: patient.id })}>
-          Nouvelle note d’honoraires
-        </button>
-      </p>
-    </section>
+          </ul>
+        ) : (
+          <p className="discret">Aucune note d’honoraires émise pour ce patient.</p>
+        )}
+      </section>
+      <section className="carte">
+        <CardHead title="Émettre une note d’honoraires" about={`Mention légale automatique : « ${PRACTICE.vatMention} ».`} />
+        <InvoiceForm patientId={patient.id} />
+      </section>
+    </div>
   );
 }
-

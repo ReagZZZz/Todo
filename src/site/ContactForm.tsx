@@ -3,25 +3,34 @@ import { PLACES, PRACTICE, SUBJECTS } from '../cabinet/practice.ts';
 /** Fonctionne sans JavaScript ; client.ts ne fait qu'éviter le changement de page. */
 export function ContactForm() {
   return (
-    <form className="formulaire" id="formulaire" aria-label="Demande de rendez-vous" action="/api/contact" method="post">
-      <p className="champ">
-        <label htmlFor="f-name">Prénom et nom</label>
-        <input id="f-name" name="name" required minLength={2} maxLength={120} autoComplete="name" />
-      </p>
-      <p className="champ">
-        <label htmlFor="f-email">E-mail</label>
-        <input id="f-email" name="email" type="email" required maxLength={160} autoComplete="email" />
-      </p>
-      <p className="champ">
-        <label htmlFor="f-phone">
-          Téléphone <span className="facultatif">facultatif</span>
-        </label>
-        <input id="f-phone" name="phone" type="tel" maxLength={24} autoComplete="tel" />
-      </p>
-      <p className="champ">
-        <label htmlFor="f-subject">
-          Sujet <span className="facultatif">facultatif</span>
-        </label>
+    <form className="contact-form reveal" id="formulaire" aria-labelledby="formulaire-titre" action="/api/contact" method="post">
+      <h3 id="formulaire-titre">M’écrire un message</h3>
+      <div className="form-grid">
+        <p className="form-field">
+          <label htmlFor="f-name">Prénom et nom *</label>
+          <input id="f-name" name="name" required minLength={2} maxLength={120} autoComplete="name" placeholder="Votre prénom et nom" />
+        </p>
+        <p className="form-field">
+          <label htmlFor="f-email">E-mail *</label>
+          <input id="f-email" name="email" type="email" required maxLength={160} autoComplete="email" placeholder="vous@exemple.fr" />
+        </p>
+        <p className="form-field">
+          <label htmlFor="f-phone">Téléphone (facultatif)</label>
+          <input id="f-phone" name="phone" type="tel" maxLength={24} autoComplete="tel" placeholder="06 ..." />
+        </p>
+        <p className="form-field">
+          <label htmlFor="f-place">Format souhaité</label>
+          <select id="f-place" name="place" defaultValue="cabinet">
+            {Object.entries(PLACES).map(([id, label]) => (
+              <option key={id} value={id}>
+                {id === 'cabinet' ? `${label} (${PRACTICE.area})` : label}
+              </option>
+            ))}
+          </select>
+        </p>
+      </div>
+      <p className="form-field">
+        <label htmlFor="f-subject">Sujet (facultatif)</label>
         <select id="f-subject" name="subject" defaultValue="">
           <option value="">À préciser au rendez-vous</option>
           {Object.entries(SUBJECTS).map(([id, label]) => (
@@ -31,38 +40,37 @@ export function ContactForm() {
           ))}
         </select>
       </p>
-      <fieldset className="champ champ-large champ-lieu">
-        <legend>Lieu de la consultation</legend>
-        {Object.entries(PLACES).map(([id, label]) => (
-          <label key={id}>
-            <input type="radio" name="place" value={id} defaultChecked={id === 'cabinet'} /> {label}
-          </label>
-        ))}
-      </fieldset>
-      <p className="champ champ-large">
-        <label htmlFor="f-message">Votre message</label>
-        <textarea id="f-message" name="message" rows={6} required minLength={10} maxLength={2000} aria-describedby="f-message-aide" />
-        <span className="aide" id="f-message-aide">
-          N’envoyez ni ordonnance ni résultats d’analyses : nous les regarderons ensemble en consultation.
-        </span>
+      <p className="form-field">
+        <label htmlFor="f-message">Votre message *</label>
+        <textarea
+          id="f-message"
+          name="message"
+          rows={4}
+          required
+          minLength={10}
+          maxLength={2000}
+          placeholder="Expliquez-moi en quelques lignes ce que vous recherchez ou les horaires qui vous arrangent."
+        />
       </p>
       {/* Piège à robots : invisible, et ignoré par les lecteurs d'écran comme par la touche Tab. */}
-      <p className="lecteur" aria-hidden="true">
+      <p className="visually-hidden" aria-hidden="true">
         <label htmlFor="f-complement">Laissez ce champ vide</label>
         <input id="f-complement" name="complement" tabIndex={-1} autoComplete="off" />
       </p>
-      <p className="champ champ-large champ-accord">
+      <label className="form-checkbox" htmlFor="f-consent">
         <input id="f-consent" name="consent" type="checkbox" required />
-        <label htmlFor="f-consent">
-          J’accepte que {PRACTICE.fullName} conserve ces informations pour me répondre. <a href="/confidentialite">Politique de confidentialité</a>
-        </label>
-      </p>
-      <p className="champ-large formulaire-envoi">
-        <button className="bouton" type="submit">
-          Envoyer
-        </button>
-        <span className="formulaire-etat" id="formulaire-etat" role="status" />
-      </p>
+        <span>
+          J’accepte que mes coordonnées soient utilisées uniquement par {PRACTICE.fullName} pour répondre à ma demande, selon la{' '}
+          <a href="/confidentialite" className="text-link">
+            politique de confidentialité
+          </a>
+          .&nbsp;*
+        </span>
+      </label>
+      <p className="form-feedback" id="formulaire-etat" role="status" tabIndex={-1} />
+      <button type="submit" className="btn btn-primary">
+        Envoyer mon message
+      </button>
     </form>
   );
 }

@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Installation, SignIn, Unavailable } from '../access/Access.tsx';
-import { PRACTICE, TARIFFS } from '../cabinet/practice.ts';
+import { PRACTICE } from '../cabinet/practice.ts';
 import { Home } from './Home.tsx';
 import { LegalNotice, MessageReceived, MessageRefused, NotFound, Privacy } from './Legal.tsx';
 import { type Entry, Page } from './Shell.tsx';
@@ -21,29 +21,29 @@ export function renderSite(entry: Entry): Record<string, string> {
         entry={entry}
         home
         path="/"
-        title={`${PRACTICE.fullName}, diététicienne-nutritionniste à ${PRACTICE.area} et en visio`}
-        description={`Consultations de diététique au cabinet à ${PRACTICE.area} ou en visio : poids, digestion, grossesse, diabète, sport, enfants. Bilan ${TARIFFS.first.euros} €, suivi ${TARIFFS.followUp.euros} €, sans ordonnance.`}
+        title={`${PRACTICE.fullName} — Diététicienne-Nutritionniste à ${PRACTICE.area} & en visio`}
+        description={`Diététicienne-nutritionniste diplômée d’État (RPPS ${PRACTICE.rpps}) à ${PRACTICE.area} et en téléconsultation. Suivi personnalisé sans régime : poids, digestion, grossesse, sport, pathologies métaboliques. Tarif étudiant disponible.`}
       >
         <Home />
       </Page>
     ),
     'mentions-legales.html': html(
-      <Page entry={entry} path="/mentions-legales" title={`Mentions légales, ${PRACTICE.fullName}`}>
+      <Page entry={entry} path="/mentions-legales" title={`Mentions légales — ${PRACTICE.fullName}`}>
         <LegalNotice />
       </Page>
     ),
     'confidentialite.html': html(
-      <Page entry={entry} path="/confidentialite" title={`Confidentialité, ${PRACTICE.fullName}`}>
+      <Page entry={entry} path="/confidentialite" title={`Politique de confidentialité — ${PRACTICE.fullName}`}>
         <Privacy />
       </Page>
     ),
     'message-recu.html': html(
-      <Page entry={entry} title={`Message envoyé, ${PRACTICE.fullName}`}>
+      <Page entry={entry} title={`Message envoyé — ${PRACTICE.fullName}`}>
         <MessageReceived />
       </Page>
     ),
     '404.html': html(
-      <Page entry={entry} title={`Page introuvable, ${PRACTICE.fullName}`}>
+      <Page entry={entry} title={`Page introuvable — ${PRACTICE.fullName}`}>
         <NotFound />
       </Page>
     ),
@@ -64,7 +64,7 @@ export const renderAccess = (entry: Entry) => ({
 /** La page qui répond à un envoi du formulaire sans JavaScript, quand le message est refusé. */
 export const renderRefusal = (entry: Entry) =>
   html(
-    <Page entry={entry} title={`Message non envoyé, ${PRACTICE.fullName}`}>
+    <Page entry={entry} title={`Message non envoyé — ${PRACTICE.fullName}`}>
       <MessageRefused reason={REASON_SLOT} />
     </Page>
   );
@@ -78,7 +78,7 @@ export const renderGestion = (entry: Entry) =>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Diétia</title>
         <meta name="robots" content="noindex" />
-        <meta name="theme-color" content="#143b59" />
+        <meta name="theme-color" content="#2f6f5e" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         {entry.styles.map((href) => (
           <link key={href} rel="stylesheet" href={href} />

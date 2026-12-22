@@ -2,7 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { csv } from '../../src/gestion/model/csv.ts';
 import { addDays, daysBetween, hour, inWords, since, weekStart } from '../../src/gestion/model/dates.ts';
-import { invoiceRows, isOverdue, nextInvoiceNumber } from '../../src/gestion/model/invoices.ts';
+import { invoiceRows, isOverdue, nextInvoiceNumber, received } from '../../src/gestion/model/invoices.ts';
 import { ageAt, bmi, followUp, lastVisit, nextVisit } from '../../src/gestion/model/patients.ts';
 import { shoppingList, swaps, totals } from '../../src/gestion/model/plans.ts';
 import { reportDraft } from '../../src/gestion/model/drafts.ts';
@@ -82,6 +82,13 @@ describe('notes d’honoraires', () => {
     assert.equal(nextInvoiceNumber([invoice()], '2027-01-04'), 'FAC-2027-0001');
     assert.equal(nextInvoiceNumber([], '2026-12-22'), 'FAC-2026-0001');
     assert.equal(nextInvoiceNumber([invoice({ number: 'FAC-2026-9999' })], '2026-12-22'), 'FAC-2026-10000');
+  });
+  test('les recettes de l’année sont celles encaissées dans l’année, pas celles facturées', () => {
+    const paid = (paidAt: string, euros: number) => invoice({ status: 'PAID', method: 'CB', paidAt, euros });
+    const list = [paid('2026-01-02', 70), paid('2026-12-22', 45), paid('2025-12-31', 100), invoice({ euros: 30 }), invoice({ issuedAt: '2025-12-30', status: 'PAID', method: 'CB', paidAt: '2026-01-04', euros: 5 })];
+    assert.equal(received(list, TODAY), 120);
+    assert.equal(received(list, '2025-06-01'), 100);
+    assert.equal(received([], TODAY), 0);
   });
   test('le retard se calcule, il ne se stocke pas', () => {
     assert.equal(isOverdue(invoice({ dueAt: '2026-12-21' }), TODAY), true);

@@ -25,7 +25,7 @@ Ce que cela implique :
 
 ## Mettre en service
 
-1. **Vérifier l'identité** dans `src/cabinet/practice.ts` : nom, RPPS, SIRET, adresse, téléphone, e-mail, horaires, tarifs, diplômes. Remplir `bookingUrl` (la fiche de réservation en ligne) et `mediator` (le médiateur de la consommation, obligatoire).
+1. **Vérifier l'identité** dans `src/cabinet/practice.ts` : nom, RPPS, SIRET, adresse, téléphone, e-mail, horaires, tarifs, diplômes. Remplacer `bookingUrl`, qui ouvre pour l'instant l'accueil de Doctolib et non la fiche du cabinet. Remplir `mediator` (le médiateur de la consommation, obligatoire).
 2. **Envoyer sur `main`.** Cloudflare construit et publie le site. La vitrine marche tout de suite. `/gestion` reste fermée et le formulaire invite à téléphoner, tant que l'étape 3 n'est pas faite.
 3. **Poser les deux secrets.** Depuis un terminal :
 
@@ -40,7 +40,7 @@ Ce que cela implique :
 
 ## Au quotidien
 
-**Sauvegarder.** Sécurité → « Télécharger une sauvegarde ». Le fichier est chiffré et ne s'ouvre que dans Diétia, avec la même clé maîtresse. Le garder ailleurs que sur l'ordinateur du cabinet.
+**Sauvegarder.** RGPD & sécurité → « Télécharger une sauvegarde ». Le fichier est chiffré et ne s'ouvre que dans Diétia, avec la même clé maîtresse. Le garder ailleurs que sur l'ordinateur du cabinet.
 
 **Téléphone oublié.** Sur la page de connexion, « Utiliser un code de secours ».
 
@@ -59,11 +59,11 @@ Ce que cela implique :
 | Identité, horaires, tarifs, sujets du formulaire | `src/cabinet/practice.ts` |
 | Textes de la vitrine | `src/site/Home.tsx`, `src/site/Legal.tsx` |
 | Motifs de consultation | `src/cabinet/reasons.ts` |
-| Photo de l'accueil | `public/images/` : deux largeurs, 1200 et 720 pixels. Crédit dans `src/site/Legal.tsx`. |
-| Icône, image des liens partagés | `public/icon.svg`, `public/icon-180.png` et `public/partage.jpg` |
-| Couleurs et caractères | `src/styles/tokens.css` |
+| Photo de l'accueil et des liens partagés | `public/images/portrait-dieteticienne.jpg` |
+| Icône | `public/icon.svg` et `public/icon-180.png` |
+| Couleurs et caractères | `src/site/site.css` (vitrine), `src/styles/tokens.css` (Diétia et sa connexion) |
 | Aliments et valeurs nutritionnelles | `src/gestion/model/foods.ts` |
-| Plan du quartier, après un déménagement | `coordinates` dans `practice.ts`, puis `npm run map`. Le texte « Accès au cabinet » est dans `src/site/Home.tsx`. |
+| Plan du quartier, après un déménagement | `coordinates` dans `practice.ts`, puis `npm run map`. Le texte « Venir au cabinet » est dans `src/site/Home.tsx`. |
 | Durée des sessions, blocage après des échecs | `src/worker/policy.ts` et `src/gestion/session/rules.ts` |
 | En-têtes de sécurité | `public/_headers` (vitrine), `src/worker/headers.ts` (le reste) |
 
@@ -93,6 +93,7 @@ Ce que cela implique :
 | `src/site/` | La vitrine, écrite en HTML une fois pour toutes. Elle fonctionne sans JavaScript. |
 | `src/access/` | Les pages devant Diétia : connexion, installation, fermeture |
 | `src/gestion/` | Diétia. Les règles sont dans `model/`, le coffre chiffré dans `store/`. |
+| `src/ui/`, `src/styles/` | Les icônes, et l'habillage commun à Diétia et à ses pages de connexion |
 | `src/worker/` | Le serveur. `index.ts` trie les demandes, `vault.ts` garde le compte, les sessions et les messages. |
 | `database/schema.sql` | Un brouillon PostgreSQL de la première version. Rien ne l'utilise. |
 

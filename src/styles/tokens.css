@@ -1,39 +1,48 @@
-/* Couleurs, caractères et réglages communs à la vitrine, à la page de connexion et à Diétia. */
+/* Couleurs, caractères et réglages de Diétia et de sa page de connexion : vert sauge, sable et terre cuite. */
 
-@font-face {
-  font-family: 'Source Sans 3';
-  src: url('/fonts/source-sans-3-5.3.2.woff2') format('woff2');
-  font-weight: 200 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Source Serif 4';
-  src: url('/fonts/source-serif-4-5.3.2.woff2') format('woff2');
-  font-weight: 200 900;
-  font-display: swap;
+/* Une feuille à imprimer garde ces couleurs, même quand l'écran est sombre. */
+:root,
+.papier,
+#papier {
+  --sauge: #2f6f5e;
+  --sauge-fonce: #26594c;
+  --sauge-pale: #f2f7f5;
+  --sauge-bord: #c3dfd6;
+  --sable: #f4f1ea;
+  --terre: #a34f36;
+  --terre-pale: #fdf5f2;
+  --terre-bord: #f3d5c9;
+  --rouge: #b42318;
+  --rouge-pale: #fef3f2;
+  --rouge-bord: #fbcfca;
+  --ambre: #7c3a06;
+  --ambre-pale: #fffbeb;
+  --ambre-bord: #f5dc8f;
+  --ciel: #075985;
+  --ciel-pale: #eff8ff;
+  --ciel-bord: #bfe0f7;
+  --encre: #182621;
+  --encre-douce: #4d5e57;
+  --encre-pale: #5e6f68;
+  --filet: #e5e0d5;
+  --bord: #cfc8b8;
+  /* Le fond de la page, puis celui des cartes, des encadrés dans une carte, et des champs. */
+  --page: #faf9f6;
+  --fond: #ffffff;
+  --encart: #faf9f6;
+  --saisie: #ffffff;
+  /* Le vert quand il sert à écrire : il s'éclaircit en mode sombre pour rester lisible. */
+  --accent: #26594c;
+  --foyer: #498a78;
 }
 
 :root {
-  --bleu: #1d5077;
-  --bleu-fonce: #143b59;
-  --bleu-pale: #e4edf4;
-  --voile: #f4f7fa;
-  --vert: #2b7655;
-  --vert-pale: #e2f0e9;
-  --rouge: #b3261e;
-  --rouge-pale: #fcecea;
-  --note: #fcf3da;
-  --encre: #1e2a35;
-  --encre-douce: #52616e;
-  --filet: #d5dee6;
-  --bord: #7b8c9a;
-  --fond: #ffffff;
-  /* Le bleu quand il sert à écrire : il s'éclaircit en mode sombre pour rester lisible. */
-  --accent: #1d5077;
-  --foyer: #1d5077;
-  --rayon: 4px;
-  --titre: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --texte: 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
+  --rayon: 12px;
+  --rayon-carte: 16px;
+  --ombre: 0 1px 3px rgb(24 38 33 / 0.05), 0 1px 2px rgb(24 38 33 / 0.03);
+  --titre: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --texte: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --chiffres: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 }
 
 *,
@@ -49,19 +58,25 @@ html {
 
 body {
   margin: 0;
-  background: var(--fond);
+  background: var(--page);
   color: var(--encre);
-  font: 400 1.125rem/1.6 var(--texte);
+  font: 400 0.875rem/1.55 var(--texte);
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3 {
   margin: 0;
-  font-family: var(--titre);
+  font-size: 1rem;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.35;
   text-wrap: balance;
+}
+h1 {
+  font-family: var(--titre);
+  font-size: 1.5rem;
+  line-height: 1.25;
 }
 
 p {
@@ -71,10 +86,7 @@ p {
 
 a {
   color: var(--accent);
-  text-underline-offset: 0.18em;
-}
-a:hover {
-  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
 
 button,
@@ -86,13 +98,13 @@ textarea {
 }
 
 :focus-visible {
-  outline: 3px solid var(--foyer);
+  outline: 2px solid var(--foyer);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: #c9dcea;
-  color: #1e2a35;
+  background: #c3dfd6;
+  color: #1d3c34;
 }
 
 .lecteur {
@@ -103,4 +115,46 @@ textarea {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Une icône accompagne toujours un mot : elle en prend la couleur et la taille. */
+.icone {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.marque {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--encre);
+  text-decoration: none;
+}
+.marque strong {
+  display: block;
+  font: 600 1.125rem/1.1 var(--titre);
+}
+.marque small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--encre-douce);
+}
+.marque-feuille {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--rayon);
+  background: var(--sauge);
+  color: #fff;
+  font-size: 1.1rem;
 }

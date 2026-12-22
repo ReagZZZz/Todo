@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Brand, Icon, type IconName } from '../../ui/Icon.tsx';
 import { get, post, whenClosed } from '../api.ts';
 import { today } from '../model/dates.ts';
 import { demoState } from '../model/demo.ts';
@@ -110,8 +111,10 @@ export function Boot() {
   if (stage.kind === 'ouvert') return <App store={stage.store} locker={stage.locker} leave={leave} closingSoon={closingSoon} />;
   if (stage.kind === 'ouverture' || stage.kind === 'fermeture') return <p className="seuil-attente">{stage.kind === 'ouverture' ? 'Ouverture' : 'Fermeture'}</p>;
   return (
-    <main className="seuil">
-      <p className="marque">Diétia</p>
+    <main className="carte seuil">
+      <p className="marque">
+        <Brand />
+      </p>
       {stage.kind === 'panne' && (
         <>
           <h1>Diétia ne s’ouvre pas</h1>
@@ -164,20 +167,31 @@ async function begin(locker: Locker, state: State, onReady: (state: State) => vo
   onReady(state);
 }
 
+const Start = ({ icon, title, onClick, children }: { icon: IconName; title: string; onClick: () => void; children: string }) => (
+  <button type="button" className="encart depart" onClick={onClick}>
+    <span className="carre-icone">
+      <Icon name={icon} />
+    </span>
+    <span>
+      <strong>{title}</strong>
+      <small>{children}</small>
+    </span>
+    <Icon name="droite" />
+  </button>
+);
+
 function FirstTime({ locker, onReady }: { locker: Locker; onReady: (state: State) => void }) {
   return (
     <>
       <h1>Bienvenue dans Diétia</h1>
       <p>Aucun dossier n’est enregistré dans ce navigateur. Les vôtres y seront conservés, chiffrés, sans passer par internet.</p>
-      <div className="seuil-choix">
-        <button type="button" onClick={() => void begin(locker, demoState(today()), onReady)}>
-          <strong>Essayer avec des exemples</strong>
+      <div className="encarts">
+        <Start icon="patients" title="Essayer avec des exemples" onClick={() => void begin(locker, demoState(today()), onReady)}>
           Sept patients inventés, avec leurs rendez-vous et leurs menus.
-        </button>
-        <button type="button" onClick={() => void begin(locker, emptyState(), onReady)}>
-          <strong>Commencer avec un cabinet vide</strong>
+        </Start>
+        <Start icon="nouveau" title="Commencer avec un cabinet vide" onClick={() => void begin(locker, emptyState(), onReady)}>
           Vous créez vous-même votre premier dossier.
-        </button>
+        </Start>
       </div>
       <BackupInput locker={locker} onReady={onReady} />
     </>
@@ -213,8 +227,8 @@ function BackupInput({ locker, onReady }: { locker: Locker; onReady: (state: Sta
   const [problem, setProblem] = useState('');
   return (
     <>
-      <button type="button" className="lien" onClick={() => input.current!.click()}>
-        Restaurer une sauvegarde
+      <button type="button" className="bouton secondaire" onClick={() => input.current!.click()}>
+        <Icon name="televerser" /> Restaurer une sauvegarde
       </button>
       <input
         ref={input}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '../../ui/Icon.tsx';
 import * as actions from '../model/actions.ts';
 import { hour, longDate, toClock, toMinutes } from '../model/dates.ts';
 import { fullName, hasConsent, lastVisit } from '../model/patients.ts';
@@ -6,7 +7,7 @@ import { newId } from '../model/plans.ts';
 import type { Appointment, AppointmentStatus, VisitKind } from '../model/types.ts';
 import { type Panel, useClock, useDesk, useRecords } from '../app/desk.tsx';
 import { Choice, Dialog, Field, Sure } from '../ui/pieces.tsx';
-import { STATUS } from '../ui/Timeline.tsx';
+import { STATUS } from '../ui/Visit.tsx';
 
 type Props = Extract<Panel, { kind: 'rendez-vous' }> & { onClose: () => void };
 
@@ -39,7 +40,7 @@ export function AppointmentPanel({ appointment, onClose, ...wanted }: Props) {
 
   if (!people.length) {
     return (
-      <Dialog title="Nouveau rendez-vous" onClose={onClose}>
+      <Dialog title="Nouveau rendez-vous" icon="agenda" onClose={onClose}>
         <p>Créez d’abord un dossier patient.</p>
         <button type="button" className="bouton" onClick={() => open({ kind: 'patient' })}>
           Créer un dossier
@@ -49,7 +50,7 @@ export function AppointmentPanel({ appointment, onClose, ...wanted }: Props) {
   }
 
   return (
-    <Dialog title={appointment ? 'Rendez-vous' : 'Nouveau rendez-vous'} onClose={onClose}>
+    <Dialog title={appointment ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous'} icon="agenda" onClose={onClose}>
       <form
         className="grille-champs"
         onSubmit={(event) => {
@@ -73,7 +74,7 @@ export function AppointmentPanel({ appointment, onClose, ...wanted }: Props) {
               <option value="">Choisir un dossier</option>
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.lastName} {p.firstName}
+                  {fullName(p)}
                 </option>
               ))}
             </select>
@@ -96,23 +97,27 @@ export function AppointmentPanel({ appointment, onClose, ...wanted }: Props) {
         </Field>
 
         {clash.length > 0 && (
-          <p className="attention large" role="status">
+          <p className="note-ambre large" role="status">
             Ce créneau est déjà occupé : {clash.map((other) => `${nameOf(other.patientId)} de ${hour(other.start)} à ${hour(other.end)}`).join(' et ')}.
           </p>
         )}
         {draft.channel === 'VIDEO' && patient && !hasConsent(patient, 'TELECONSULTATION') && (
-          <p className="attention large">{patient.firstName} n’a pas encore donné son consentement pour la visio.</p>
+          <p className="note-ambre large">{patient.firstName} n’a pas encore donné son consentement pour la visio.</p>
         )}
 
         <div className="actions large">
           <button type="submit" className="bouton">
-            {appointment ? 'Enregistrer' : 'Ajouter le rendez-vous'}
+            <Icon name={appointment ? 'fait' : 'plus'} /> {appointment ? 'Enregistrer' : 'Ajouter le rendez-vous'}
           </button>
-          {appointment && patient && <a href={`#patient/${patient.id}`} onClick={onClose}>Ouvrir le dossier</a>}
+          {appointment && patient && (
+            <a className="bouton secondaire" href={`#patient/${patient.id}`} onClick={onClose}>
+              Ouvrir le dossier
+            </a>
+          )}
           {appointment && patient && draft.status === 'COMPLETED' && (
             <button
               type="button"
-              className="lien"
+              className="bouton secondaire"
               onClick={() => {
                 act((s) => actions.saveAppointment(s, draft));
                 open({ kind: 'honoraires', patientId: patient.id, type: draft.type });
@@ -123,8 +128,13 @@ export function AppointmentPanel({ appointment, onClose, ...wanted }: Props) {
           )}
           {appointment && (
             <Sure
-              label="Supprimer"
+              label={
+                <>
+                  <Icon name="corbeille" /> Supprimer
+                </>
+              }
               sure="Oui, supprimer"
+              className="lien effacer"
               onSure={() => {
                 act((s) => actions.removeAppointment(s, appointment.id), 'Rendez-vous supprimé.');
                 onClose();

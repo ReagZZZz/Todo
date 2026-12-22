@@ -1,3 +1,4 @@
+import { Icon } from '../../ui/Icon.tsx';
 import * as actions from '../model/actions.ts';
 import { parseDecimal } from '../model/numbers.ts';
 import { CONSENTS, fullName } from '../model/patients.ts';
@@ -59,44 +60,45 @@ export function PatientPanel({ patient, prefill, onClose }: Props) {
   );
 
   return (
-    <Dialog title={patient ? `Dossier de ${fullName(patient)}` : 'Nouveau dossier'} onClose={onClose} size="large">
+    <Dialog title={patient ? `Dossier de ${fullName(patient)}` : 'Nouveau dossier patient'} icon={patient ? 'modifier' : 'nouveau'} onClose={onClose} size="large">
       <form className="grille-champs" onSubmit={form.onSubmit}>
         {text('firstName', 'Prénom', { required: true }, false)}
         {text('lastName', 'Nom', { required: true }, false)}
-        {text('birthDate', 'Date de naissance', { type: 'date', min: '1900-01-01', max: day })}
-        <Field label="Sexe" optional hint="Sert aux repères nutritionnels">
-          {(id, hint) => (
-            <select id={id} name="sex" defaultValue={from.sex ?? ''} aria-describedby={hint}>
-              <option value="">Non précisé</option>
-              <option value="F">Féminin</option>
-              <option value="M">Masculin</option>
-            </select>
-          )}
-        </Field>
-        {text('phone', 'Téléphone', { type: 'tel' })}
+        <div className="trois large">
+          {text('birthDate', 'Date de naissance', { type: 'date', min: '1900-01-01', max: day })}
+          <Field label="Sexe" optional>
+            {(id) => (
+              <select id={id} name="sex" defaultValue={from.sex ?? ''}>
+                <option value="">Non précisé</option>
+                <option value="F">Féminin</option>
+                <option value="M">Masculin</option>
+              </select>
+            )}
+          </Field>
+          <Field label="Mode de suivi">
+            {(id) => (
+              <select id={id} name="mode" defaultValue={from.mode ?? 'IN_PERSON'}>
+                <option value="IN_PERSON">Cabinet</option>
+                <option value="VIDEO">Visio</option>
+                <option value="MIXED">Mixte</option>
+              </select>
+            )}
+          </Field>
+        </div>
         {text('email', 'E-mail', { type: 'email' })}
+        {text('phone', 'Téléphone', { type: 'tel' })}
         {text('city', 'Ville')}
-        <Field label="Consultations">
-          {(id) => (
-            <select id={id} name="mode" defaultValue={from.mode ?? 'IN_PERSON'}>
-              <option value="IN_PERSON">Au cabinet</option>
-              <option value="VIDEO">En visio</option>
-              <option value="MIXED">Les deux</option>
-            </select>
-          )}
-        </Field>
-        <div className="large">{text('goal', 'Motif de consultation')}</div>
-        {list('allergies', 'Allergies', 'Arachide, œuf')}
+        {text('goal', 'Motif et objectif principal', { placeholder: 'Rééquilibrage alimentaire' })}
+        {list('allergies', 'Allergies', 'Arachide, sésame')}
         {list('intolerances', 'Intolérances', 'Lactose')}
 
         {patient ? (
           <>
-            <h3 className="large">Contexte</h3>
-            {area('goals', 'Objectifs, un par ligne')}
-            {list('preferences', 'Goûts et habitudes', 'Végétarien, petit budget')}
+            <div className="large">{list('preferences', 'Goûts et habitudes', 'Végétarien, petit budget')}</div>
+            <div className="large">{area('goals', 'Objectifs, un par ligne')}</div>
             {area('history', 'Antécédents')}
             {area('medications', 'Traitements')}
-            <h3 className="large">Repères pour une journée</h3>
+            <h3 className="petit-titre large">Objectifs nutritionnels journaliers</h3>
             <div className="reperes large">
               {TARGETS.map(([key, label]) => (
                 <Field key={key} label={label}>
@@ -106,21 +108,25 @@ export function PatientPanel({ patient, prefill, onClose }: Props) {
             </div>
           </>
         ) : (
-          <fieldset className="champ large">
-            <legend>Consentements</legend>
+          <fieldset className="note-verte consentements large">
+            <legend className="lecteur">Consentements</legend>
+            <strong>La personne a été informée de ses droits RGPD, et accepte :</strong>
             {(Object.entries(CONSENTS) as [ConsentKind, string][]).map(([kind, label]) => (
               <label key={kind} className="case">
-                <input type="checkbox" name={kind} /> {label}
+                <input type="checkbox" name={kind} /> <span>{label}</span>
               </label>
             ))}
-            <span className="aide">Ne cochez que ce que la personne a accepté. La date du jour est enregistrée.</span>
+            <small>Ne cochez que ce qu’elle a accepté. La date du jour est enregistrée.</small>
           </fieldset>
         )}
 
         <div className="large">{form.problem}</div>
-        <div className="actions large">
+        <div className="actions a-droite large">
+          <button type="button" className="bouton secondaire" onClick={onClose}>
+            Annuler
+          </button>
           <button type="submit" className="bouton">
-            {patient ? 'Enregistrer' : 'Créer le dossier'}
+            <Icon name={patient ? 'fait' : 'plus'} /> {patient ? 'Enregistrer' : 'Créer le dossier'}
           </button>
         </div>
       </form>

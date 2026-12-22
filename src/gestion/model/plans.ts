@@ -54,6 +54,16 @@ export const isExcluded = (food: Food, avoid: string[]): boolean =>
     return EXCLUSIONS.some(([pattern, matches]) => pattern.test(word) && matches(food)) || (word.length > 3 && plain(food.name).includes(word));
   });
 
+/** Les aliments d'une famille, ou de toutes, où chaque mot cherché commence un mot du nom ou d'un repère (« ig bas »). */
+export function matchFoods(query: string, category: string): Food[] {
+  const parts = (text: string) => plain(text).split(/[^a-z0-9]+/).filter(Boolean);
+  const words = parts(query);
+  return FOODS.filter((food) => {
+    const own = parts(`${food.name} ${food.tags.join(' ')}`);
+    return (!category || food.category === category) && words.every((word) => own.some((part) => part.startsWith(word)));
+  });
+}
+
 /** De quoi remplacer un aliment : même famille, même énergie, rien de ce que le patient évite. */
 export function swaps(foodId: string, grams: number, { avoid, cheap }: { avoid: string[]; cheap: boolean }): { food: Food; grams: number }[] {
   const from = findFood(foodId);

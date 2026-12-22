@@ -1,23 +1,57 @@
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { Icon, type IconName } from '../../ui/Icon.tsx';
 import { reader } from './fields.ts';
 
+export type Tone = 'sauge' | 'ciel' | 'terre' | 'rouge' | 'ambre' | 'sable';
+
+/** Une pastille : un état, un lieu, une allergie. La couleur ne fait que souligner le mot. */
+export const Chip = ({ tone = 'sauge', icon, square, children }: { tone?: Tone; icon?: IconName; square?: boolean; children: ReactNode }) => (
+  <span className={square ? 'puce carree' : 'puce'} data-ton={tone}>
+    {icon && <Icon name={icon} />}
+    {children}
+  </span>
+);
+
+/** Le titre d'une carte, son explication, et ce qu'on peut y faire. */
+export const CardHead = ({ title, about, icon, level: Title = 'h2', children }: { title: ReactNode; about?: ReactNode; icon?: IconName; level?: 'h2' | 'h3'; children?: ReactNode }) => (
+  <div className="carte-tete">
+    <div>
+      <Title>
+        {icon && <Icon name={icon} />}
+        {title}
+      </Title>
+      {about && <p>{about}</p>}
+    </div>
+    {children && <div className="carte-gestes">{children}</div>}
+  </div>
+);
+
 /** Une fenêtre par-dessus la page. Le navigateur gère le focus et la touche Échap. */
-export function Dialog({ title, onClose, children, size = '' }: { title: string; onClose: () => void; children: ReactNode; size?: '' | 'large' | 'papier' }) {
+export function Dialog({ title, about, icon, search, onClose, children, size = '' }: { title: string; about?: string; icon?: IconName; search?: ReactNode; onClose: () => void; children: ReactNode; size?: '' | 'large' | 'papier' | 'cote' | 'palette' }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
     // On écrit tout de suite : le navigateur, lui, viserait le bouton « Fermer ».
-    dialog.querySelector<HTMLElement>(':scope > :not(header):is(input, select, textarea, button), :scope > :not(header) :is(input, select, textarea, button)')?.focus();
+    dialog.querySelector<HTMLElement>(':is(input, select, textarea), :scope > :not(header) button')?.focus();
     return () => dialog.close();
   }, []);
   return (
-    <dialog ref={ref} className={`fenetre ${size}`} aria-labelledby={id} onClose={onClose}>
+    <dialog ref={ref} className={`fenetre ${size}`} aria-labelledby={id} onClose={onClose} onClick={(event) => size === 'palette' && event.target === ref.current && onClose()}>
       <header>
-        <h2 id={id}>{title}</h2>
-        <button type="button" className="lien" onClick={onClose}>
-          Fermer
+        {icon && (
+          <span className="carre-icone plein">
+            <Icon name={icon} />
+          </span>
+        )}
+        <div className={search ? 'lecteur' : undefined}>
+          <h2 id={id}>{title}</h2>
+          {about && <p>{about}</p>}
+        </div>
+        {search}
+        <button type="button" className="fermer" aria-label="Fermer" onClick={onClose}>
+          <Icon name="fermer" />
         </button>
       </header>
       {children}
@@ -45,16 +79,19 @@ export function Field({ label, hint, optional, className = '', children }: { lab
   );
 }
 
-/** Un choix exclusif, présenté comme une rangée de boutons. */
-export function Choice<T extends string>({ legend, options, value, onChange, small }: { legend: string; options: readonly (readonly [T, string])[]; value: T; onChange: (value: T) => void; small?: boolean }) {
+/** Un choix exclusif : une rangée de boutons dans une fenêtre, des pastilles au-dessus d'une liste ou d'une courbe. */
+export function Choice<T extends string>({ legend, options, value, onChange, small }: { legend: string; options: readonly (readonly [T, string, IconName?])[]; value: T; onChange: (value: T) => void; small?: boolean }) {
   const name = useId();
   return (
-    <fieldset className={small ? 'choix petit' : 'choix'}>
+    <fieldset className={small ? 'choix pastilles' : 'choix'}>
       <legend className="lecteur">{legend}</legend>
-      {options.map(([option, label]) => (
+      {options.map(([option, label, icon]) => (
         <span key={option}>
           <input type="radio" className="lecteur" name={name} id={`${name}-${option}`} checked={value === option} onChange={() => onChange(option)} />
-          <label htmlFor={`${name}-${option}`}>{label}</label>
+          <label htmlFor={`${name}-${option}`}>
+            {icon && <Icon name={icon} />}
+            {label}
+          </label>
         </span>
       ))}
     </fieldset>
@@ -62,7 +99,7 @@ export function Choice<T extends string>({ legend, options, value, onChange, sma
 }
 
 /** Pour ce qui ne se rattrape pas : le premier clic demande, le second fait. */
-export function Sure({ label, sure, onSure, className = 'lien' }: { label: string; sure: string; onSure: () => void; className?: string }) {
+export function Sure({ label, sure, onSure, className = 'lien' }: { label: ReactNode; sure: string; onSure: () => void; className?: string }) {
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (
